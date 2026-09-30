@@ -1,15 +1,57 @@
-[Ll]ibrary/
-[Tt]emp/
-[Oo]bj/
-[Bb]uild/
-[Bb]uilds/
-[Ll]ogs/
-UserSettings/
+# ---- Unity-generated folders (rebuilt on each machine; never commit) ----
+# Leading "/" = only the project root, so a folder called "Build" or "Library"
+# inside an Asset Store pack is NOT silently ignored.
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
 
+# .meta files must always be committed (they hold the GUIDs prefabs/scenes use)
+!/[Aa]ssets/**/*.meta
+
+# ---- IDE / solution files (Unity regenerates these) ----
 .vs/
+.vscode/
 .idea/
-
+.gradle/
+.consulo/
+ExportedObj/
 *.csproj
-*.sln
-*.user
 *.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# ---- Crash reports ----
+sysinfo.txt
+mono_crash.*
+crashlytics-build.properties
+
+# ---- Builds and exported packages ----
+*.apk
+*.aab
+*.app
+*.unitypackage
+*.unitypackage.meta
+
+# ---- OS junk ----
+.DS_Store
+Thumbs.db
+desktop.ini
