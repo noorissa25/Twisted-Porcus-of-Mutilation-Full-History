@@ -1,4 +1,3 @@
-using LightMaster;
 using UnityEngine;
 
 public class LightAttraction : MonoBehaviour
@@ -21,16 +20,13 @@ public class LightAttraction : MonoBehaviour
 
     void DetectPlayer()
     {
-        // Check if the lights are on 
-        if(LightManager.Instance != null) {
-            return;
-        }
 
         // Check player distance
         float distanceToPlayer = Vector3.Distance(transform.position, player.position);
+        bool areLightsOn = PlayerLightManager.Instance != null && PlayerLightManager.Instance.lightsAreOn; 
 
         // --- LIGHTS ON DETECTION --- 
-        if(distanceToPlayer <= viewDistance)
+        if(distanceToPlayer <= lightViewDistance)
         {
             // Raycast to ensure no walls are blocking the view
             Vector3 directionToPlayer = (player.position - transform.position).normalized;
