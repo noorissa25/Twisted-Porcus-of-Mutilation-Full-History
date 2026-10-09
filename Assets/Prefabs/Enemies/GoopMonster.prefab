@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 1553852495412550689}
   - component: {fileID: 1721397075294687671}
   - component: {fileID: 1221638120567667982}
+  - component: {fileID: 5135705369626042731}
   m_Layer: 0
   m_Name: GoopMonster
   m_TagString: Untagged
@@ -35,6 +36,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4199214866644573823}
+  - {fileID: 6529185362107710125}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!136 &4585142316567595757
@@ -148,6 +150,18 @@ MonoBehaviour:
   hearingMultiplier: 1
   searchDuration: 5
   unknownAttackerDistance: 6
+  sightRange: 14
+  darkSightRange: 5
+  sightAngle: 140
+  closeSenseRange: 2.5
+  loseSightTime: 3
+  sightBlockers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  thrower: {fileID: 5135705369626042731}
+  heldBallRenderer: {fileID: 85343309997069603}
+  throwReleaseTime: 0.9
+  throwDuration: 1.3
   emergeOnSpawn: 1
   emergeDuration: 2
   hurtStunDuration: 1
@@ -156,6 +170,57 @@ MonoBehaviour:
   damagedLookThreshold: 0.5
   bodyRenderer: {fileID: 3761558324225838168}
   logStateChanges: 0
+--- !u!114 &5135705369626042731
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1243687952366731740}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 139f2f87937ac584aaccff8f9828ea79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  projectilePrefab: {fileID: 2061665133228290354, guid: 2ffd9a0e113ca8a4a97e78510d0cd8c8, type: 3}
+  throwPoint: {fileID: 6529185362107710125}
+  damage: 15
+  throwSpeed: 11
+  minRange: 0.5
+  maxRange: 12
+  cooldown: 3
+  clearShotRadius: 0.15
+--- !u!1 &2763569540442915788
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6529185362107710125}
+  m_Layer: 0
+  m_Name: ThrowPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6529185362107710125
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2763569540442915788}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.35, y: 1.55, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7505916119184436258}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &7903616216417478229
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -241,6 +306,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5bba62d8b65dae44898012275d24ba9e, type: 3}
+--- !u!137 &85343309997069603 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 7818383484656841590, guid: 5bba62d8b65dae44898012275d24ba9e, type: 3}
+  m_PrefabInstance: {fileID: 7903616216417478229}
+  m_PrefabAsset: {fileID: 0}
 --- !u!137 &3761558324225838168 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: 6457304586317310477, guid: 5bba62d8b65dae44898012275d24ba9e, type: 3}

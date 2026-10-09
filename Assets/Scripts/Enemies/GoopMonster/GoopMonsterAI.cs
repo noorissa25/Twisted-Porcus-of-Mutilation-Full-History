@@ -16,6 +16,8 @@ namespace MagiciansForHire.Enemies
     //   Patrol: walks to the next waypoint, or a random spot near home if it has no waypoints
     //   Investigate: runs toward a noise (using the NoiseSystem) or toward whoever just hurt it
     //   Search: looks around where the noise was, then goes back to patrolling
+    //   Chase: it saw the player, so it runs after them until it's close enough to throw
+    //   Attack: stops, faces the player and throws a goop ball at them (ProjectileThrower)
     //   Hurt: flinches and turns toward the attacker
     //   Dead: death animation, then melts into the floor
 
@@ -24,7 +26,7 @@ namespace MagiciansForHire.Enemies
     [DisallowMultipleComponent]
     public class GoopMonsterAI : MonoBehaviour, INoiseListener
     {
-        public enum State { Emerging, Idle, Patrol, Investigate, Search, Hurt, Dead }
+        public enum State { Emerging, Idle, Patrol, Investigate, Search, Chase, Attack, Hurt, Dead }
 
         [Header("References")]
         [Tooltip("Animator on the model child. Found automatically if empty.")]
@@ -53,6 +55,30 @@ namespace MagiciansForHire.Enemies
         [Tooltip("If it's hit and doesn't know who did it, it assumes the attacker is this far back along the shot.")]
         [SerializeField, Min(1f)] private float unknownAttackerDistance = 6f;
 
+        [Header("Sight / Chase")]
+        [Tooltip("How far away it can see the player (meters).")]
+        [SerializeField, Min(0f)] private float sightRange = 14f;
+        [Tooltip("How far it can see the player when the player's lights are off (uses PlayerLightManager if the scene has one).")]
+        [SerializeField, Min(0f)] private float darkSightRange = 5f;
+        [Tooltip("Field of view in degrees. The player has to be inside this cone in front of the monster to be seen.")]
+        [SerializeField, Range(10f, 360f)] private float sightAngle = 140f;
+        [Tooltip("If the player is this close it notices them even from behind.")]
+        [SerializeField, Min(0f)] private float closeSenseRange = 2.5f;
+        [Tooltip("Seconds it keeps chasing after losing sight of the player. Then it searches where it last saw them.")]
+        [SerializeField, Min(0f)] private float loseSightTime = 3f;
+        [Tooltip("Layers that block the monster's view (walls, doors...).")]
+        [SerializeField] private LayerMask sightBlockers = ~0;
+
+        [Header("Goop Throw")]
+        [Tooltip("Does the actual throwing. Lives on this same object.")]
+        [SerializeField] private ProjectileThrower thrower;
+        [Tooltip("The goop ball the monster holds. Hidden while the thrown one is in the air. Optional.")]
+        [SerializeField] private Renderer heldBallRenderer;
+        [Tooltip("Seconds into the throw animation when the goop ball leaves the hand.")]
+        [SerializeField, Min(0f)] private float throwReleaseTime = 0.9f;
+        [Tooltip("Total length of the throw (the Goop|Throw clip is ~1.3 s).")]
+        [SerializeField, Min(0.1f)] private float throwDuration = 1.3f;
+
         [Header("Spawn / Hurt / Death")]
         [Tooltip("Play the rise-out-of-the-floor animation when spawned.")]
         [SerializeField] private bool emergeOnSpawn = true;
@@ -75,10 +101,23 @@ namespace MagiciansForHire.Enemies
         private static readonly int SpeedParam = Animator.StringToHash("Speed");
         private static readonly int HitParam = Animator.StringToHash("Hit");
         private static readonly int DeadParam = Animator.StringToHash("Dead");
+        private static readonly int ThrowParam = Animator.StringToHash("Throw");
         private static readonly int EmergeState = Animator.StringToHash("Emerge");
 
         private const float ArriveTolerance = 0.25f;
         private const float StuckTimeout = 2.5f;
+
+        // Aim at the player's chest instead of their feet
+        private const float PlayerChestHeight = 1.1f;
+
+        // Where the monster's eyes are, used for line of sight
+        private const float EyeHeight = 1.7f;
+
+        // How often (seconds) we look for the player object again if we don't have one yet
+        private const float PlayerSearchInterval = 1f;
+
+        // How often (seconds) the chase path is recalculated. Every frame would be wasteful
+        private const float ChaseRepathInterval = 0.25f;
 
         private NavMeshAgent agent;
         private Health health;
@@ -97,6 +136,17 @@ namespace MagiciansForHire.Enemies
         private Vector3 threatPosition;
         private bool hasThreat;
         private bool damagedLookApplied;
+
+        // The player we are hunting. Found using the "Player" tag
+        private Transform player;
+        private IDamageable playerDamageable;
+        private float nextPlayerSearchTime;
+        private Vector3 lastKnownPlayerPosition;
+        private float timeSinceSawPlayer;
+        private float nextRepathTime;
+
+        // Did we already let go of the goop ball during this throw?
+        private bool hasReleasedThrow;
 
         public State CurrentState => state;
         public Health Health => health;
@@ -142,6 +192,12 @@ namespace MagiciansForHire.Enemies
             if (animator == null)
             {
                 animator = GetComponentInChildren<Animator>();
+            }
+
+            // If the thrower wasn't set in the Inspector, look for it on this object
+            if (thrower == null)
+            {
+                thrower = GetComponent<ProjectileThrower>();
             }
 
             // path for the nav mesh calculations
@@ -217,6 +273,15 @@ namespace MagiciansForHire.Enemies
                 return;
             }
 
+            FindPlayerIfNeeded();
+
+            // While it's calm (idle, patrolling, investigating, searching) it keeps an eye out for the player.
+            // Spotting the player beats everything else it was doing.
+            if (IsCalm() && CanSeePlayer())
+            {
+                EnterChase();
+            }
+
             switch (state)
             {
                 case State.Emerging:
@@ -253,6 +318,14 @@ namespace MagiciansForHire.Enemies
                     {
                         EnterIdle();
                     }
+                    break;
+
+                case State.Chase:
+                    UpdateChase();
+                    break;
+
+                case State.Attack:
+                    UpdateAttack();
                     break;
 
                 case State.Hurt:
@@ -292,6 +365,12 @@ namespace MagiciansForHire.Enemies
         public void OnNoiseHeard(NoiseEvent noise)
         {
             if (state == State.Dead || noise.Source == gameObject)
+            {
+                return;
+            }
+
+            // Already fighting the player, so noises don't matter right now
+            if (state == State.Chase || state == State.Attack)
             {
                 return;
             }
@@ -379,6 +458,12 @@ namespace MagiciansForHire.Enemies
                 Debug.Log($"{name}: {state} -> {next}", this);
             }
 
+            // If a throw got interrupted (hit, died, lost the player) the goop ball comes back
+            if (state == State.Attack && next != State.Attack)
+            {
+                SetHeldBallVisible(true);
+            }
+
             state = next;
             timeInState = 0f;
             stuckTimer = 0f;
@@ -428,12 +513,37 @@ namespace MagiciansForHire.Enemies
             searchBaseYaw = transform.eulerAngles.y;
         }
 
+        private void EnterChase()
+        {
+            SetState(State.Chase);
+            lastKnownPlayerPosition = player.position;
+            timeSinceSawPlayer = 0f;
+
+            // Force a new path right away
+            nextRepathTime = 0f;
+        }
+
+        private void EnterAttack()
+        {
+            SetState(State.Attack);
+            StopMoving();
+            hasReleasedThrow = false;
+
+            if (animator != null)
+            {
+                animator.SetTrigger(ThrowParam);
+            }
+        }
+
         private void EnterHurt()
         {
             SetState(State.Hurt);
             StopMoving();
             if (animator != null)
+            {
+                animator.ResetTrigger(ThrowParam);
                 animator.SetTrigger(HitParam);
+            }
         }
 
         private void EnterDead()
@@ -445,7 +555,10 @@ namespace MagiciansForHire.Enemies
 
             foreach (Collider c in colliders)
             {
-                if (c != null) c.enabled = false;
+                if (c != null)
+                {
+                    c.enabled = false;
+                }
             }
                 
             ApplyDamagedLookIfNeeded();
@@ -453,24 +566,130 @@ namespace MagiciansForHire.Enemies
             if (animator != null)
             {
                 animator.ResetTrigger(HitParam);
+                animator.ResetTrigger(ThrowParam);
                 animator.SetFloat(SpeedParam, 0f);
                 animator.SetBool(DeadParam, true);
             }
 
             if (corpseLifetime > 0f)
+            {
                 StartCoroutine(MeltAway());
+            }
         }
 
-        // After either emerging or flinching, go check the last threat. Otherwise we can just carry on
+        // After either emerging or flinching, go after the player if we can see them.
+        // Otherwise go check the last threat. Otherwise we can just carry on
         private void ResumeAfterInterruption()
         {
+            if (CanSeePlayer())
+            {
+                EnterChase();
+                return;
+            }
+
             if (hasThreat)
             {
                 hasThreat = false;
                 if (Investigate(threatPosition))
+                {
                     return;
+                }
             }
             EnterIdle();
+        }
+
+        // Runs toward the player. Once it's close enough (and the throw is ready) it attacks.
+        // If it loses sight of the player for too long, it goes to search where it last saw them.
+        private void UpdateChase()
+        {
+            if (player == null || !IsPlayerAlive())
+            {
+                EnterIdle();
+                return;
+            }
+
+            float distance = Vector3.Distance(transform.position, player.position);
+            bool canSee = CanSeePlayer();
+
+            if (canSee)
+            {
+                lastKnownPlayerPosition = player.position;
+                timeSinceSawPlayer = 0f;
+            }
+            else
+            {
+                timeSinceSawPlayer += Time.deltaTime;
+                if (timeSinceSawPlayer >= loseSightTime)
+                {
+                    // Lost them. Go look where we last saw them
+                    if (!Investigate(lastKnownPlayerPosition))
+                    {
+                        EnterIdle();
+                    }
+                    return;
+                }
+            }
+
+            // Can we hit the player from here? (we can see them, they're in range, and nothing like a shelf is in the way)
+            bool goodThrowSpot = false;
+            if (canSee && thrower != null && thrower.IsInRange(distance))
+            {
+                goodThrowSpot = thrower.HasClearShot(GetPlayerAimPoint(), player);
+            }
+
+            // Good spot and the throw is ready, so throw
+            if (goodThrowSpot && thrower.IsReady)
+            {
+                EnterAttack();
+                return;
+            }
+
+            // Good spot but still on cooldown, so stand still and wait.
+            // The goop monster is a ranged attacker so it doesn't need to get right up in the player's face.
+            if (goodThrowSpot)
+            {
+                StopMoving();
+                TurnTowards(player.position, 360f);
+                return;
+            }
+
+            // Otherwise keep running toward where the player is (or was last seen)
+            if (Time.time >= nextRepathTime)
+            {
+                MoveTo(lastKnownPlayerPosition, runSpeed);
+                nextRepathTime = Time.time + ChaseRepathInterval;
+            }
+        }
+
+        // Faces the player, lets go of the goop ball at the right moment in the animation,
+        // then goes back to chasing once the throw animation is done.
+        private void UpdateAttack()
+        {
+            if (player == null || !IsPlayerAlive())
+            {
+                EnterIdle();
+                return;
+            }
+
+            // Keep facing the player during the wind up, so the throw goes where they are now
+            if (!hasReleasedThrow)
+            {
+                TurnTowards(player.position, 360f);
+            }
+
+            if (!hasReleasedThrow && timeInState >= throwReleaseTime)
+            {
+                hasReleasedThrow = true;
+
+                // Hide the ball in the hand, since that's the one being thrown
+                SetHeldBallVisible(false);
+                thrower.ThrowAt(GetPlayerAimPoint());
+            }
+
+            if (timeInState >= throwDuration)
+            {
+                EnterChase();
+            }
         }
 
         private IEnumerator MeltAway()
@@ -486,6 +705,111 @@ namespace MagiciansForHire.Enemies
                 yield return null;
             }
             Destroy(gameObject);
+        }
+
+        // Is the monster doing something where it should notice the player?
+        // (not dead, not climbing out of the floor, not flinching, not already fighting)
+        private bool IsCalm()
+        {
+            return state == State.Idle || state == State.Patrol || state == State.Investigate || state == State.Search;
+        }
+
+        // Looks for the object tagged "Player". Only checks once a second so it isn't slow
+        private void FindPlayerIfNeeded()
+        {
+            if (player != null || Time.time < nextPlayerSearchTime)
+            {
+                return;
+            }
+
+            nextPlayerSearchTime = Time.time + PlayerSearchInterval;
+
+            GameObject playerObject = GameObject.FindWithTag("Player");
+            if (playerObject != null)
+            {
+                player = playerObject.transform;
+                playerDamageable = playerObject.GetComponentInParent<IDamageable>();
+            }
+        }
+
+        // Aim at the player's chest instead of their feet
+        private Vector3 GetPlayerAimPoint()
+        {
+            return player.position + Vector3.up * PlayerChestHeight;
+        }
+
+        // If the player can't take damage (no Health on them yet) we treat them as alive
+        private bool IsPlayerAlive()
+        {
+            if (playerDamageable == null)
+            {
+                return true;
+            }
+
+            return playerDamageable.IsAlive;
+        }
+
+        // Can the monster see the player right now?
+        //   1. The player has to be within sight range (shorter if the player's lights are off)
+        //   2. The player has to be in front of the monster (inside the field of view), unless they're really close
+        //   3. Nothing (like a wall) can be in between
+        private bool CanSeePlayer()
+        {
+            if (player == null || !IsPlayerAlive())
+            {
+                return false;
+            }
+
+            Vector3 eyes = transform.position + Vector3.up * EyeHeight;
+            Vector3 target = player.position + Vector3.up * PlayerChestHeight;
+            Vector3 toPlayer = target - eyes;
+            float distance = toPlayer.magnitude;
+
+            if (distance > GetSightRange())
+            {
+                return false;
+            }
+
+            // Field of view check (ignoring height)
+            if (distance > closeSenseRange)
+            {
+                Vector3 flat = new Vector3(toPlayer.x, 0f, toPlayer.z);
+                if (Vector3.Angle(transform.forward, flat) > sightAngle * 0.5f)
+                {
+                    return false;
+                }
+            }
+
+            // Line of sight check. If the first thing the ray hits isn't the player, something is in the way.
+            if (Physics.Raycast(eyes, toPlayer.normalized, out RaycastHit hit, distance, sightBlockers, QueryTriggerInteraction.Ignore))
+            {
+                if (!hit.transform.IsChildOf(player))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        // Ishmael's light system: when the player's lights are off the monster can only see them up close.
+        // If the scene has no PlayerLightManager, we act like the lights are on.
+        private float GetSightRange()
+        {
+            if (PlayerLightManager.Instance != null && !PlayerLightManager.Instance.lightsAreOn)
+            {
+                return darkSightRange;
+            }
+
+            return sightRange;
+        }
+
+        private void SetHeldBallVisible(bool visible)
+        {
+            if (heldBallRenderer != null)
+            {
+                heldBallRenderer.enabled = visible;
+            }
         }
 
         private void MoveTo(Vector3 destination, float speed)
@@ -526,7 +850,17 @@ namespace MagiciansForHire.Enemies
             }
 
             bool tryingToMove = agent.hasPath && agent.desiredVelocity.sqrMagnitude > 0.04f;
-            stuckTimer = tryingToMove && agent.velocity.sqrMagnitude < 0.01f ? stuckTimer + Time.deltaTime : 0f;
+
+            // If it's trying to move but not actually moving, count up. Otherwise reset the timer
+            if (tryingToMove && agent.velocity.sqrMagnitude < 0.01f)
+            {
+                stuckTimer += Time.deltaTime;
+            }
+            else
+            {
+                stuckTimer = 0f;
+            }
+
             return stuckTimer > StuckTimeout;
         }
 
@@ -718,9 +1052,13 @@ namespace MagiciansForHire.Enemies
                 DrawCircle(center, wanderRadius);
             }
 
+            // Draw how far it can see in red
+            Gizmos.color = new Color(1f, 0.2f, 0.2f, 0.6f);
+            DrawCircle(transform.position, sightRange);
+
             if (Application.isPlaying && agent != null && agent.enabled && agent.hasPath)
             {
-                if (state == State.Investigate)
+                if (state == State.Investigate || state == State.Chase)
                 {
                     Gizmos.color = Color.red;
                 }
