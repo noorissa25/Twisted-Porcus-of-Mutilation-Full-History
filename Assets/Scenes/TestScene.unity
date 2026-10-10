@@ -128,7 +128,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 27511301}
-  - component: {fileID: 27511302}
   - component: {fileID: 27511304}
   - component: {fileID: 27511303}
   m_Layer: 0
@@ -147,7 +146,7 @@ Transform:
   m_GameObject: {fileID: 27511300}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -100.07814, y: -37.680363, z: 9.256489}
+  m_LocalPosition: {x: -100.07814, y: 0.1, z: 9.256489}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -155,29 +154,6 @@ Transform:
   - {fileID: 1686820703}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!136 &27511302
-CapsuleCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 27511300}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.55
-  m_Height: 1.8
-  m_Direction: 1
-  m_Center: {x: 58.2, y: 5.08, z: -13.3}
 --- !u!114 &27511303
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -191,6 +167,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playerCamera: {fileID: 1686820702}
+  animator: {fileID: 0}
   walkSpeed: 6
   runSpeed: 12
   gravity: 10
@@ -327,7 +304,7 @@ Transform:
   m_GameObject: {fileID: 764130140}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -101.44476, y: -33.670845, z: 21.3}
+  m_LocalPosition: {x: -101.44476, y: 0, z: 21.3}
   m_LocalScale: {x: 20, y: 20, z: 20}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -347,7 +324,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: bbefcb0906ad26647a3aaa7d975a1650, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 4.00951
+      value: 4.01
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: bbefcb0906ad26647a3aaa7d975a1650, type: 3}
       propertyPath: m_LocalPosition.z
@@ -383,12 +360,33 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: bbefcb0906ad26647a3aaa7d975a1650, type: 3}
       propertyPath: m_Name
-      value: Ch23_nonPBR
+      value: PlayerCharacter
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: bbefcb0906ad26647a3aaa7d975a1650, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 95223926306d74942b47399d61d249d1, type: 2}
+    - target: {fileID: 5866666021909216657, guid: bbefcb0906ad26647a3aaa7d975a1650, type: 3}
+      propertyPath: m_WarningMessage
+      value: "\nBinding warning: Some generic clip(s) animate transforms that are
+        already bound by a Humanoid avatar. These transforms can only be changed
+        by Humanoid clips.\n\tTransform 'mixamorig:Hips'\n\tTransform 'mixamorig:LeftFoot'\n\tTransform
+        'mixamorig:LeftHandIndex1'\n\tTransform 'mixamorig:LeftHandPinky2'\n\tTransform
+        'mixamorig:RightHandRing2'\n\tTransform 'mixamorig:Spine1'\n\tTransform 'mixamorig:RightArm'\n\tTransform
+        'mixamorig:LeftLeg'\n\tTransform 'mixamorig:LeftShoulder'\n\tTransform 'mixamorig:RightHandRing1'\n\tand
+        more ...\n\tFrom animation clip 'mixamo.com'"
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: bbefcb0906ad26647a3aaa7d975a1650, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bbefcb0906ad26647a3aaa7d975a1650, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1494880200}
   m_SourcePrefab: {fileID: 100100000, guid: bbefcb0906ad26647a3aaa7d975a1650, type: 3}
 --- !u!4 &822504980 stripped
 Transform:
@@ -516,6 +514,34 @@ MonoBehaviour:
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
   m_SoftShadowQuality: 0
+--- !u!1 &1494880198 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: bbefcb0906ad26647a3aaa7d975a1650, type: 3}
+  m_PrefabInstance: {fileID: 822504979}
+  m_PrefabAsset: {fileID: 0}
+--- !u!136 &1494880200
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1494880198}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 1.88
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.95, z: 0}
 --- !u!1 &1686820700
 GameObject:
   m_ObjectHideFlags: 0

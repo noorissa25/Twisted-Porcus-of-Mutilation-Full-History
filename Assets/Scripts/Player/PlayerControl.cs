@@ -6,6 +6,7 @@ public class PlayerControl : MonoBehaviour
 {
     [Header("References")]
     public Camera playerCamera;
+    public Animator animator;
 
     [Header("Movement")]
     public float walkSpeed = 6f;
@@ -25,10 +26,13 @@ public class PlayerControl : MonoBehaviour
     private float rotationX;
     private CharacterController characterController;
     private bool canMove = true;
+    private float speed;
 
     private void Start()
     {
         characterController = GetComponent<CharacterController>();
+
+        animator = GetComponentInChildren<Animator>();
 
         // Match the controller height to the standing height.
         characterController.height = defaultHeight;
@@ -120,6 +124,15 @@ public class PlayerControl : MonoBehaviour
                 mouseDelta.x * lookSpeed * Time.deltaTime * 60f,
                 0f
             );
+        }
+
+        if(animator != null)
+        {
+            Vector3 horizontalVelocity = characterController.velocity;
+            horizontalVelocity.y = 0f;
+
+            speed = horizontalVelocity.magnitude;
+            animator.SetFloat("Speed", speed);
         }
     }
 }
