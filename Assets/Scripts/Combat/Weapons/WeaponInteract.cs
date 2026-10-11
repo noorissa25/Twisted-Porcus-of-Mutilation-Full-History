@@ -1,15 +1,14 @@
-using System.Runtime.CompilerServices;
-using Unity.VisualScripting;
+
 using UnityEngine;
 
 public class WeaponInteract : MonoBehaviour
 {
-    [SerializeField] Canvas interactCanvas;
-    private PlayerControl playerControl;
+    [Header("Interaction")]
+    [SerializeField] private Canvas interactCanvas;
 
-    protected bool canHandleInteraction = false;
+    private PlayerControl playerInRange;
 
-    private void Awake()
+    protected virtual void Awake()
     {
         if (interactCanvas != null)
         {
@@ -17,62 +16,71 @@ public class WeaponInteract : MonoBehaviour
         }
     }
 
-    private void AllowInteraction(bool interactionAllowed)
+    protected virtual void OnTriggerEnter(Collider other)
     {
-        canHandleInteraction = interactionAllowed;
+        PlayerControl detectedPlayer =
+            other.GetComponentInParent<PlayerControl>();
+
+        if (detectedPlayer == null)
+            return;
+
+        if (playerInRange == detectedPlayer)
+            return;
+
+        playerInRange = detectedPlayer;
+
+        playerInRange.SetNearbyInteractable(this);
 
         if (interactCanvas != null)
         {
-            interactCanvas.gameObject.SetActive(interactionAllowed);
+            interactCanvas.gameObject.SetActive(true);
         }
+
+        Debug.Log(name + ": Player entered interaction range.");
+    }
+
+    protected virtual void OnTriggerExit(Collider other)
+    {
+        PlayerControl detectedPlayer =
+            other.GetComponentInParent<PlayerControl>();
+
+        if (detectedPlayer == null ||
+            detectedPlayer != playerInRange)
+        {
+            return;
+        }
+
+        playerInRange.ClearNearbyInteractable(this);
+
+        playerInRange = null;
+
+        if (interactCanvas != null)
+        {
+            interactCanvas.gameObject.SetActive(false);
+        }
+
+        Debug.Log(name + ": Player left interaction range.");
+    }
+
+    public void Interact()
+    {
+        if (playerInRange == null)
+            return;
+
+        HandleInteraction();
     }
 
     protected virtual void HandleInteraction()
     {
-        // Overriden by children classes
+        Debug.Log("Interacted with " + gameObject.name);
     }
 
-    private void OnTriggerEnter(Collider other)
+    protected virtual void OnDisable()
     {
-        if (!other.CompareTag("Player"))
-            return;
-
-        playerControl = other.GetComponent<PlayerControl>();
-
-        if (playerControl == null)
-            playerControl = other.GetComponentInParent<PlayerControl>();
-
-        if (playerControl == null)
-            return;
-
-        playerControl.interactWithObject += TryHandleInteraction;
-
-        AllowInteraction(true);
-    }
-
-    private void OnTriggerExit(Collider other)
-    {
-        if (!other.CompareTag("Player"))
-            return;
-
-        if (playerControl != null)
-            playerControl.interactWithObject -= TryHandleInteraction;
-
-        playerControl = null;
-        AllowInteraction(false);
-    }
-
-    private void TryHandleInteraction()
-    {
-        if (canHandleInteraction)
-            HandleInteraction();
-    }
-
-    private void OnDisable()
-    {
-        if (playerControl != null)
-            playerControl.interactWithObject -= TryHandleInteraction;
-
-        playerControl = null;
+        if (playerInRange != null)
+        {
+            playerInRange.ClearNearbyInteractable(this);
+            playerInRange = null;
+        }
     }
 }

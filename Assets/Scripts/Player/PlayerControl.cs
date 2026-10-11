@@ -1,4 +1,4 @@
-using System;
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -24,17 +24,13 @@ public class PlayerControl : MonoBehaviour
     public float crouchHeight = 1f;
     public float crouchSpeed = 3f;
 
-    //Events 
-    public Action interactWithObject;
-
     private Vector3 moveDirection = Vector3.zero;
     private float rotationX;
+    private float rotationY;
+
     private CharacterController characterController;
     private bool canMove = true;
-    private float horizontal;
-    private float vertical;
-    private PlayerInput playerInput;
-    private float rotationY;
+    private WeaponInteract nearbyInteractable;
 
     private void Start()
     {
@@ -42,7 +38,6 @@ public class PlayerControl : MonoBehaviour
 
         animator = GetComponentInChildren<Animator>();
 
-        // Match the controller height to the standing height.
         characterController.height = defaultHeight;
 
         Cursor.lockState = CursorLockMode.Locked;
@@ -54,7 +49,6 @@ public class PlayerControl : MonoBehaviour
         if (characterController == null)
             return;
 
-        // Read keyboard input using the new Input System.
         Keyboard keyboard = Keyboard.current;
         Mouse mouse = Mouse.current;
 
@@ -66,6 +60,23 @@ public class PlayerControl : MonoBehaviour
             if (keyboard.sKey.isPressed) movement.y -= 1f;
             if (keyboard.dKey.isPressed) movement.x += 1f;
             if (keyboard.aKey.isPressed) movement.x -= 1f;
+
+            // Interact with the nearby object by pressing E.
+            if (keyboard.eKey.wasPressedThisFrame)
+            {
+                if (nearbyInteractable != null)
+                {
+                    Debug.Log("E pressed - interacting with "
+                              + nearbyInteractable.name);
+
+                    nearbyInteractable.Interact();
+                }
+                else
+                {
+                    Debug.Log(
+                        "E pressed, but no interactable is in range.");
+                }
+            }
         }
 
         if (movement.sqrMagnitude > 1f)
@@ -75,7 +86,9 @@ public class PlayerControl : MonoBehaviour
             keyboard != null && keyboard.leftShiftKey.isPressed;
 
         bool isCrouching =
-            keyboard != null && keyboard.rKey.isPressed && canMove;
+            keyboard != null &&
+            keyboard.rKey.isPressed &&
+            canMove;
 
         float speed = isCrouching
             ? crouchSpeed
@@ -101,7 +114,7 @@ public class PlayerControl : MonoBehaviour
             moveDirection.z = 0f;
         }
 
-        // Keep the character grounded and apply gravity while airborne.
+        // Gravity
         if (characterController.isGrounded && moveDirection.y < 0f)
         {
             moveDirection.y = -2f;
@@ -113,56 +126,46 @@ public class PlayerControl : MonoBehaviour
 
         characterController.Move(moveDirection * Time.deltaTime);
 
-        // Third-person orbit camera.
+        // Third-person camera
         if (canMove && mouse != null && cameraPivot != null)
         {
             Vector2 mouseDelta = mouse.delta.ReadValue();
 
-            // Horizontal orbit.
             rotationY += mouseDelta.x * lookSpeed;
 
-            // Vertical orbit.
             rotationX -= mouseDelta.y * lookSpeed;
-            rotationX = Mathf.Clamp(rotationX, -lookXLimit, lookXLimit);
+            rotationX = Mathf.Clamp(
+                rotationX, -lookXLimit, lookXLimit);
 
-            // Rotate the pivot around the player's position.
             cameraPivot.localRotation =
                 Quaternion.Euler(rotationX, rotationY, 0f);
         }
 
-        // Update directional locomotion animations.
+        // Locomotion animations
         if (animator != null)
         {
-            animator.SetFloat("MoveX", movement.x, 0.1f, Time.deltaTime);
-            animator.SetFloat("MoveY", movement.y, 0.1f, Time.deltaTime);
+            animator.SetFloat(
+                "MoveX", movement.x, 0.1f, Time.deltaTime);
+
+            animator.SetFloat(
+                "MoveY", movement.y, 0.1f, Time.deltaTime);
         }
     }
 
-    private void OnEnable()
+    // Called by an interactable when the player enters its range.
+    public void SetNearbyInteractable(
+        WeaponInteract interactable)
     {
-        playerInput = GetComponent<PlayerInput>();
-
-        if (playerInput != null)
-            playerInput.onActionTriggered += OnInteract;
-
+        nearbyInteractable = interactable;
     }
 
-    private void OnDisable()
+    // Called when the player leaves that object's range.
+    public void ClearNearbyInteractable(
+        WeaponInteract interactable)
     {
-        if (playerInput != null)
-            playerInput.onActionTriggered -= OnInteract;
-    }
-
-    private void OnInteract(InputAction.CallbackContext context)
-    {
-        if (context.action.name != "Interact")
-            return;
-
-        if (context.performed)
+        if (nearbyInteractable == interactable)
         {
-            Debug.Log("Weapon picked up!");
-            interactWithObject?.Invoke();
+            nearbyInteractable = null;
         }
-
     }
 }
