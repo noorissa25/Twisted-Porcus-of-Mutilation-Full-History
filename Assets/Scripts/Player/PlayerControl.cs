@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -26,7 +25,11 @@ public class PlayerControl : MonoBehaviour
 
     [Header("Weapon")]
     public Transform weaponHoldPoint;
-    private Transform equippedWeapon; 
+    private Transform equippedWeapon;
+
+    [Header("Inventory")]
+    public GameObject inventoryPanel;
+    private bool inventoryOpen;
 
     private Vector3 moveDirection = Vector3.zero;
     private float rotationX;
@@ -57,6 +60,11 @@ public class PlayerControl : MonoBehaviour
         Mouse mouse = Mouse.current;
 
         Vector2 movement = Vector2.zero;
+
+        if (keyboard != null && keyboard.pKey.wasPressedThisFrame) 
+        {
+            ToggleInventory();
+        }
 
         if (keyboard != null)
         {
@@ -220,5 +228,30 @@ public class PlayerControl : MonoBehaviour
         }
 
         Debug.Log("Weapon equipped!");
+    }
+
+    private void ToggleInventory()
+    {
+        if (inventoryPanel == null)
+        {
+            Debug.LogWarning("Inventory Panel is not assigned.");
+            return;
+        }
+
+        inventoryOpen = !inventoryOpen;
+        inventoryPanel.SetActive(inventoryOpen);
+
+        if (inventoryOpen)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+        else
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
+
+        Debug.Log(inventoryOpen ? "Inventory opened." : "Inventory closed");
     }
 }
