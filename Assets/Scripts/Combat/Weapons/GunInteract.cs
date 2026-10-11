@@ -4,6 +4,11 @@ public class GunInteract : WeaponInteract
 {
     protected override void HandleInteraction()
     {
-        Debug.Log("You interacted with the Gun!");
+        if(playerInRange == null)
+        {
+            return;
+        }
+
+        playerInRange.EquipWeapon(transform);
     }
 }

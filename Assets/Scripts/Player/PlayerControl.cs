@@ -24,6 +24,10 @@ public class PlayerControl : MonoBehaviour
     public float crouchHeight = 1f;
     public float crouchSpeed = 3f;
 
+    [Header("Weapon")]
+    public Transform weaponHoldPoint;
+    private Transform equippedWeapon; 
+
     private Vector3 moveDirection = Vector3.zero;
     private float rotationX;
     private float rotationY;
@@ -167,5 +171,54 @@ public class PlayerControl : MonoBehaviour
         {
             nearbyInteractable = null;
         }
+    }
+
+    public void EquipWeapon(Transform weaponRoot)
+    {
+        if ((weaponRoot == null) || weaponHoldPoint == null)
+        {
+            Debug.LogWarning(
+                "Cannot equip weapon: hold pint is not assigned.");
+            return;
+        }
+
+        // Stop tracking this weapon as a nearby pickup
+        WeaponInteract interaction = weaponRoot.GetComponent<WeaponInteract>();
+
+        if (interaction != null)
+        {
+            ClearNearbyInteractable(interaction);
+        }
+
+        // Stop physics from fighting the hand animation
+        Rigidbody rb = weaponRoot.GetComponent<Rigidbody>();
+
+        if(rb != null)
+        {
+            rb.isKinematic = true;
+            rb.useGravity = false;
+            rb.detectCollisions = false;
+        }
+
+        // Disable the pickup and physical colliders while held
+        foreach (Collider col in weaponRoot.GetComponentsInChildren<Collider>(true))
+        {
+            col.enabled = false;
+        }
+
+        // Attach the weapon to the hand 
+        weaponRoot.SetParent(weaponHoldPoint, false);
+        weaponRoot.localPosition = Vector3.zero;
+        weaponRoot.localRotation = Quaternion.identity;
+
+        equippedWeapon = weaponRoot;
+        
+        // Switch to the armed animation state 
+        if (animator != null)
+        {
+            animator.SetBool("IsArmed", true);
+        }
+
+        Debug.Log("Weapon equipped!");
     }
 }

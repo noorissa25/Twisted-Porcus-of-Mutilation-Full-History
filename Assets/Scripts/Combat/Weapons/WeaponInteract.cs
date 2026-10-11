@@ -6,7 +6,7 @@ public class WeaponInteract : MonoBehaviour
     [Header("Interaction")]
     [SerializeField] private Canvas interactCanvas;
 
-    private PlayerControl playerInRange;
+    protected PlayerControl playerInRange { get; private set; }
 
     protected virtual void Awake()
     {
