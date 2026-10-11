@@ -11,7 +11,7 @@ namespace MagiciansForHire.DebugTools
     // Left click on the monster to damage it (like shooting it)
     // Click N to make a noise where the cursor points. The goal for this 
     // is to test the monster to see if it can hear the sound, then investigate
-    // Debug box on the top left corner shows the Goop Monster's health,
+    // Debug box on the top left corner shows a monster's health (the last one you shot),
     // the current AI state, and the last debug action
     // TODO: Delete this class once we make the real player and weapon.
     [RequireComponent(typeof(Camera))]
@@ -36,9 +36,9 @@ namespace MagiciansForHire.DebugTools
         // The camera that this script is attached to
         private Camera cam;
 
-        // The goop monster that is shown in the debug UI
+        // The monster that is shown in the debug UI (goop, pig or boss)
         // Example: health, state, etc.
-        private GoopMonsterAI watched;
+        private MonsterAI watched;
 
         // Stores the last debug message
         private string lastEvent = "";
@@ -84,11 +84,11 @@ namespace MagiciansForHire.DebugTools
                 MakeNoise(ray);
             }
 
-            // If we are not currently watching a Goop Monster then search the scene for one.
+            // If we are not currently watching a monster then search the scene for one.
             // We only search once per second instead of every frame.
             if (watched == null && Time.time >= nextSearchTime)
             {
-                watched = FindAnyObjectByType<GoopMonsterAI>();
+                watched = FindAnyObjectByType<MonsterAI>();
                 nextSearchTime = Time.time + 1f;
             }
         }
@@ -114,7 +114,8 @@ namespace MagiciansForHire.DebugTools
             // Target takes damage since at this point it is a valid target
             target.TakeDamage(new DamageInfo(damagePerClick, hit.point, ray.direction, gameObject));
 
-            if (target is Component c && c.TryGetComponent(out GoopMonsterAI ai))
+            // Show whichever monster we shot last
+            if (target is Component c && c.TryGetComponent(out MonsterAI ai))
             {
                 watched = ai;
             }
@@ -168,14 +169,16 @@ namespace MagiciansForHire.DebugTools
         private void OnGUI()
         {
             if (style == null)
+            {
                 style = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft, fontSize = 14, richText = true };
+            }
 
             // the simple control instructions
             string text =
                 "<b>DEBUG</b>  LMB: shoot (" + damagePerClick + " dmg)   N: noise at cursor\n" +
                 "RMB + mouse: look   WASD / Q E: fly   Shift: fast\n";
 
-            // If we have a goop monster to watch show its health and current AI state
+            // If we have a monster to watch show its health and current AI state
             if (watched != null && watched.Health != null)
             {
                 Health h = watched.Health;
@@ -183,12 +186,14 @@ namespace MagiciansForHire.DebugTools
             }
             else
             {
-                text += "\nNo Goop Monster in the scene.";
+                text += "\nNo monster in the scene.";
             }
 
             // show the last event for 3 seconds
             if (!string.IsNullOrEmpty(lastEvent) && Time.time - lastEventTime < 3f)
+            {
                 text += "\n" + lastEvent;
+            }
 
             // Draw the debug box
             GUI.Box(new Rect(10, 10, 560, 96), text, style);
