@@ -26,7 +26,8 @@ public class PlayerControl : MonoBehaviour
     private float rotationX;
     private CharacterController characterController;
     private bool canMove = true;
-    private float speed;
+    private float horizontal;
+    private float vertical;
 
     private void Start()
     {
@@ -126,13 +127,11 @@ public class PlayerControl : MonoBehaviour
             );
         }
 
-        if(animator != null)
+        // Update directional locomotion animations.
+        if (animator != null)
         {
-            Vector3 horizontalVelocity = characterController.velocity;
-            horizontalVelocity.y = 0f;
-
-            speed = horizontalVelocity.magnitude;
-            animator.SetFloat("Speed", speed);
+            animator.SetFloat("MoveX", movement.x, 0.1f, Time.deltaTime);
+            animator.SetFloat("MoveY", movement.y, 0.1f, Time.deltaTime);
         }
     }
 }
