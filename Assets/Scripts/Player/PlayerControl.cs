@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -6,6 +7,7 @@ public class PlayerControl : MonoBehaviour
 {
     [Header("References")]
     public Camera playerCamera;
+    public Transform cameraPivot;
     public Animator animator;
 
     [Header("Movement")]
@@ -22,12 +24,17 @@ public class PlayerControl : MonoBehaviour
     public float crouchHeight = 1f;
     public float crouchSpeed = 3f;
 
+    //Events 
+    public Action interactWithObject;
+
     private Vector3 moveDirection = Vector3.zero;
     private float rotationX;
     private CharacterController characterController;
     private bool canMove = true;
     private float horizontal;
     private float vertical;
+    private PlayerInput playerInput;
+    private float rotationY;
 
     private void Start()
     {
@@ -106,25 +113,21 @@ public class PlayerControl : MonoBehaviour
 
         characterController.Move(moveDirection * Time.deltaTime);
 
-        // Mouse look.
-        if (canMove && mouse != null)
+        // Third-person orbit camera.
+        if (canMove && mouse != null && cameraPivot != null)
         {
             Vector2 mouseDelta = mouse.delta.ReadValue();
 
-            rotationX -= mouseDelta.y * lookSpeed * Time.deltaTime * 60f;
+            // Horizontal orbit.
+            rotationY += mouseDelta.x * lookSpeed;
+
+            // Vertical orbit.
+            rotationX -= mouseDelta.y * lookSpeed;
             rotationX = Mathf.Clamp(rotationX, -lookXLimit, lookXLimit);
 
-            if (playerCamera != null)
-            {
-                playerCamera.transform.localRotation =
-                    Quaternion.Euler(rotationX, 0f, 0f);
-            }
-
-            transform.Rotate(
-                0f,
-                mouseDelta.x * lookSpeed * Time.deltaTime * 60f,
-                0f
-            );
+            // Rotate the pivot around the player's position.
+            cameraPivot.localRotation =
+                Quaternion.Euler(rotationX, rotationY, 0f);
         }
 
         // Update directional locomotion animations.
@@ -133,5 +136,33 @@ public class PlayerControl : MonoBehaviour
             animator.SetFloat("MoveX", movement.x, 0.1f, Time.deltaTime);
             animator.SetFloat("MoveY", movement.y, 0.1f, Time.deltaTime);
         }
+    }
+
+    private void OnEnable()
+    {
+        playerInput = GetComponent<PlayerInput>();
+
+        if (playerInput != null)
+            playerInput.onActionTriggered += OnInteract;
+
+    }
+
+    private void OnDisable()
+    {
+        if (playerInput != null)
+            playerInput.onActionTriggered -= OnInteract;
+    }
+
+    private void OnInteract(InputAction.CallbackContext context)
+    {
+        if (context.action.name != "Interact")
+            return;
+
+        if (context.performed)
+        {
+            Debug.Log("Weapon picked up!");
+            interactWithObject?.Invoke();
+        }
+
     }
 }
