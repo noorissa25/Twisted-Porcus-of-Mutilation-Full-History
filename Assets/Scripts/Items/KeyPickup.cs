@@ -1,0 +1,126 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace MagiciansForHire.Items
+{
+    // A key the player picks up by walking into it (like the master key the final boss drops).
+    // It spins and bobs up and down so it's easy to spot.
+    // Picked up keys are remembered, so other scripts (doors, the hospital exit) can just ask:
+    //   if (KeyPickup.HasKey("MasterKey")) { ... open the exit ... }
+    // Or subscribe to KeyPickup.KeyCollected, or hook something up to onPickedUp in the Inspector (sound, UI...)
+
+    [RequireComponent(typeof(Collider))]
+    [DisallowMultipleComponent]
+    public class KeyPickup : MonoBehaviour
+    {
+        [Tooltip("KeyPickup::keyName: Name other scripts use to check for this key, like \"MasterKey\".")]
+        [SerializeField] private string keyName = "MasterKey";
+
+        [Tooltip("KeyPickup::spinSpeed: Degrees per second it spins.")]
+        [SerializeField] private float spinSpeed = 90f;
+
+        [Tooltip("KeyPickup::bobHeight: How far (meters) it floats up and down.")]
+        [SerializeField, Min(0f)] private float bobHeight = 0.1f;
+
+        [Tooltip("KeyPickup::bobSpeed: How fast it floats up and down.")]
+        [SerializeField, Min(0f)] private float bobSpeed = 2f;
+
+        [Header("Inspector hooks for things like (sounds, VFX, UI)")]
+        public UnityEvent onPickedUp = new UnityEvent();
+
+        // Raised whenever any key is picked up. The string is the key's name
+        public static event Action<string> KeyCollected;
+
+        // Every key the player has picked up so far
+        private static readonly HashSet<string> CollectedKeys = new HashSet<string>();
+
+        private Vector3 startPosition;
+        private bool collected;
+
+        public string KeyName
+        {
+            get
+            {
+                return keyName;
+            }
+        }
+
+        // Has the player picked up a key with this name?
+        public static bool HasKey(string name)
+        {
+            return CollectedKeys.Contains(name);
+        }
+
+        private void Start()
+        {
+            startPosition = transform.position;
+
+            // Make sure the collider is a trigger so the player walks into it instead of bumping into it
+            GetComponent<Collider>().isTrigger = true;
+        }
+
+        private void Update()
+        {
+            // Spin around and float up and down
+            transform.Rotate(0f, spinSpeed * Time.deltaTime, 0f, Space.World);
+            float bob = Mathf.Sin(Time.time * bobSpeed) * bobHeight;
+            transform.position = startPosition + Vector3.up * bob;
+        }
+
+        private void OnTriggerEnter(Collider other)
+        {
+            if (collected || !IsPlayer(other))
+            {
+                return;
+            }
+
+            Collect();
+        }
+
+        private void Collect()
+        {
+            collected = true;
+            CollectedKeys.Add(keyName);
+
+            if (KeyCollected != null)
+            {
+                KeyCollected.Invoke(keyName);
+            }
+
+            if (onPickedUp != null)
+            {
+                onPickedUp.Invoke();
+            }
+
+            Debug.Log($"Picked up the {keyName}");
+            Destroy(gameObject);
+        }
+
+        // The player's collider might be on a child object, so check the parents for the "Player" tag too
+        private static bool IsPlayer(Collider other)
+        {
+            Transform t = other.transform;
+            while (t != null)
+            {
+                if (t.CompareTag("Player"))
+                {
+                    return true;
+                }
+
+                t = t.parent;
+            }
+
+            return false;
+        }
+
+        // Same fix as the NoiseSystem: static variables need to be reset when we press Play
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            CollectedKeys.Clear();
+            KeyCollected = null;
+        }
+    }
+}
