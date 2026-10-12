@@ -35,6 +35,9 @@ public class PlayerControl : MonoBehaviour
     public GameObject reticle;
     public float shootingRange = 100f;
     public LayerMask shootableLayers = ~0;
+    public GameObject muzzlePoint;
+    public AudioSource weaponAudioSource;
+    public AudioClip weaponShotSound; 
 
     private Vector3 moveDirection = Vector3.zero;
     private float rotationX;
@@ -280,8 +283,19 @@ public class PlayerControl : MonoBehaviour
     {
         if(playerCamera == null)
         {
-            Debug.LogWarning("Cannot shoot: Player Camer is not assigned!");
+            Debug.LogWarning("Cannot shoot: Player Camera is not assigned!");
             return;
+        }
+
+        // Play the gunshot sound before checking what the shot hits.
+        if (weaponAudioSource != null && weaponShotSound != null)
+        {
+            weaponAudioSource.PlayOneShot(weaponShotSound);
+        }
+        else
+        {
+            Debug.LogWarning(
+                "Gunshot sound cannot play: AudioSource or AudioClip is missing!");
         }
 
         // Aim through the center of the screen.
