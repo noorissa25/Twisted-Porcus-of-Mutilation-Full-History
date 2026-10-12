@@ -34,6 +34,7 @@ public class PlayerControl : MonoBehaviour
     [Header("Shooting")]
     public GameObject reticle;
     public float shootingRange = 100f;
+    public float weaponDamage = 25f; 
     public LayerMask shootableLayers = ~0;
     public AudioSource weaponAudioSource;
     public AudioClip weaponShotSound;
@@ -342,6 +343,13 @@ public class PlayerControl : MonoBehaviour
             Debug.Log(
                 "Shot hit: " + hit.collider.name +
                 " at " + hit.point);
+
+            Health targetHealth = hit.collider.GetComponent<Health>();
+
+            if (targetHealth != null) 
+            { 
+                targetHealth.TakeDamage(weaponDamage);
+            }
 
             Debug.DrawLine(
                 ray.origin,
