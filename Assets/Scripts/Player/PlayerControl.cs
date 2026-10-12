@@ -31,6 +31,11 @@ public class PlayerControl : MonoBehaviour
     public GameObject inventoryPanel;
     private bool inventoryOpen;
 
+    [Header("Shooting")]
+    public GameObject reticle;
+    public float shootingRange = 100f;
+    public LayerMask shootableLayers = ~0;
+
     private Vector3 moveDirection = Vector3.zero;
     private float rotationX;
     private float rotationY;
@@ -49,6 +54,12 @@ public class PlayerControl : MonoBehaviour
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+
+        // Hide the reticle at startup
+        if (reticle != null)
+        {
+            reticle.SetActive(false);
+        }
     }
 
     private void Update()
@@ -78,21 +89,26 @@ public class PlayerControl : MonoBehaviour
             {
                 if (nearbyInteractable != null)
                 {
-                    Debug.Log("E pressed - interacting with "
-                              + nearbyInteractable.name);
+                    Debug.Log("E pressed - interacting with " + nearbyInteractable.name);
 
                     nearbyInteractable.Interact();
                 }
                 else
                 {
-                    Debug.Log(
-                        "E pressed, but no interactable is in range.");
+                    Debug.Log("E pressed, but no interactable is in range.");
                 }
             }
         }
 
+        if (equippedWeapon != null && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) 
+        {
+            Shoot();
+        }
+
         if (movement.sqrMagnitude > 1f)
+        {
             movement.Normalize();
+        }
 
         bool isRunning =
             keyboard != null && keyboard.leftShiftKey.isPressed;
@@ -220,6 +236,11 @@ public class PlayerControl : MonoBehaviour
         weaponRoot.localRotation = Quaternion.identity;
 
         equippedWeapon = weaponRoot;
+
+        if(reticle != null)
+        {
+            reticle.SetActive(true);
+        }
         
         // Switch to the armed animation state 
         if (animator != null)
@@ -253,5 +274,62 @@ public class PlayerControl : MonoBehaviour
         }
 
         Debug.Log(inventoryOpen ? "Inventory opened." : "Inventory closed");
+    }
+
+    private void Shoot()
+    {
+        if(playerCamera == null)
+        {
+            Debug.LogWarning("Cannot shoot: Player Camer is not assigned!");
+            return;
+        }
+
+        // Aim through the center of the screen.
+        Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+
+        // Find all valid hits and check the nearest one first
+        RaycastHit[] hits = Physics.RaycastAll(
+            ray,
+            shootingRange,
+            shootableLayers,
+            QueryTriggerInteraction.Ignore
+        );
+
+        System.Array.Sort( 
+            hits,
+            (a, b) => a.distance.CompareTo(b.distance)
+        );
+
+        foreach (RaycastHit hit in hits)
+        {
+            // Ignore the player and anything attached to the player, 
+            // including the weapon held in the player's hand. 
+            if (hit.transform == transform ||
+                hit.transform.IsChildOf(transform))
+            {
+                continue;
+            }
+
+            Debug.Log(
+                "Shot hit: " + hit.collider.name +
+                " at " + hit.point);
+
+            Debug.DrawLine(
+                ray.origin,
+                hit.point,
+                Color.red,
+                2f);
+
+            return;
+        }
+
+        Debug.Log("Shots fired, but nothing was hit.");
+
+        Debug.DrawRay(
+            ray.origin,
+            ray.direction * shootingRange,
+            Color.red,
+            2f
+        );
     }
 }
