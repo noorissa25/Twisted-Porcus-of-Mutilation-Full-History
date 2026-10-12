@@ -35,9 +35,12 @@ public class PlayerControl : MonoBehaviour
     public GameObject reticle;
     public float shootingRange = 100f;
     public LayerMask shootableLayers = ~0;
-    public GameObject muzzlePoint;
     public AudioSource weaponAudioSource;
-    public AudioClip weaponShotSound; 
+    public AudioClip weaponShotSound;
+
+    [Header("Muzzle Flash")]
+    public GameObject muzzleFlashPrefab;
+    public Transform muzzlePoint;
 
     private Vector3 moveDirection = Vector3.zero;
     private float rotationX;
@@ -296,6 +299,18 @@ public class PlayerControl : MonoBehaviour
         {
             Debug.LogWarning(
                 "Gunshot sound cannot play: AudioSource or AudioClip is missing!");
+        }
+
+        // Spawn the muzzle flash at the barrel.
+        if (muzzleFlashPrefab != null && muzzlePoint != null)
+        {
+            GameObject flash = Instantiate(
+                muzzleFlashPrefab,
+                muzzlePoint.position,
+                muzzlePoint.rotation
+            );
+
+            Destroy(flash, 2f);
         }
 
         // Aim through the center of the screen.
