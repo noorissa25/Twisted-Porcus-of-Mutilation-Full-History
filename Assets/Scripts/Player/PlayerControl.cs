@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerControl : MonoBehaviour
@@ -42,6 +43,13 @@ public class PlayerControl : MonoBehaviour
     [Header("Muzzle Flash")]
     public GameObject muzzleFlashPrefab;
     public Transform muzzlePoint;
+
+    [Header("Shotgun Settings")]
+    public int pelletsPerShot = 8; // 8 pellets are fired per trigger pull 
+    public float pelletSpread = 5f; // Controls how widely the pellets fan out
+    public float pelletDamage = 10f; // Each pellet deals 10 damage when it hits
+    public float pelletKnockback = 8f; // Controls the impulse applied per pellet
+    //public float shotgunRange = 50f; // Limits how far pellets can travel 
 
     private Vector3 moveDirection = Vector3.zero;
     private float rotationX;
@@ -314,72 +322,99 @@ public class PlayerControl : MonoBehaviour
             Destroy(flash, 2f);
         }
 
-        // Aim through the center of the screen.
-        Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-
-        // Find all valid hits and check the nearest one first
-        RaycastHit[] hits = Physics.RaycastAll(
-            ray,
-            shootingRange,
-            shootableLayers,
-            QueryTriggerInteraction.Ignore
-        );
-
-        System.Array.Sort( 
-            hits,
-            (a, b) => a.distance.CompareTo(b.distance)
-        );
-
-        foreach (RaycastHit hit in hits)
+        for (int i = 0; i < pelletsPerShot; i++)
         {
-            // Ignore the player and anything attached to the player, 
-            // including the weapon held in the player's hand. 
-            if (hit.transform == transform ||
-                hit.transform.IsChildOf(transform))
+            // Aim through the center of the screen.
+            Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+
+            // Give each pellet a slightly different direction
+            float spreadX = Random.Range(-pelletSpread, pelletSpread);
+
+            float spreadY = Random.Range(-pelletSpread, pelletSpread);
+
+            ray.direction = Quaternion.Euler(spreadY, spreadX, 0f) * ray.direction;
+
+            // Find all valid hits and check the nearest one first
+            RaycastHit[] hits = Physics.RaycastAll(
+                ray,
+                shootingRange,
+                shootableLayers,
+                QueryTriggerInteraction.Ignore
+            );
+
+            System.Array.Sort(
+                hits,
+                (a, b) => a.distance.CompareTo(b.distance)
+            );
+
+            bool pelletHitSomething = false;
+
+            foreach (RaycastHit hit in hits)
             {
-                continue;
+                // Ignore the player and anything attached to the player, 
+                // including the weapon held in the player's hand. 
+                if (hit.transform == transform ||
+                    hit.transform.IsChildOf(transform))
+                {
+                    continue;
+                }
+
+                pelletHitSomething = true;
+
+                Debug.Log(
+                    "Shot hit: " + hit.collider.name +
+                    " at " + hit.point);
+
+                // Damage the target if it has a Health component
+                Health targetHealth = hit.collider.GetComponentInParent<Health>();
+
+                if (targetHealth != null)
+                {
+                    targetHealth.TakeDamage(pelletDamage);
+                }
+
+                Debug.DrawLine(
+                    ray.origin,
+                    hit.point,
+                    Color.red,
+                    2f);
+
+                // Apply physical knockback
+                Rigidbody hitRigidbody = hit.collider.GetComponentInParent<Rigidbody>();
+
+                if (hitRigidbody != null && !hitRigidbody.isKinematic)
+                {
+                    Vector3 knockbackDirection = (ray.direction + Vector3.up * 0.15f)
+                        .normalized;
+
+                    hitRigidbody.AddForce(
+                        knockbackDirection * pelletKnockback,
+                        ForceMode.Impulse
+                    );
+                }
+
+                Debug.DrawLine(
+                    ray.origin,
+                    hit.point,
+                    Color.red,
+                    2f
+                );
+
+                // This pellet stops at its first valid hit
+                break;
             }
 
-            Debug.Log(
-                "Shot hit: " + hit.collider.name +
-                " at " + hit.point);
-
-            Health targetHealth = hit.collider.GetComponent<Health>();
-
-            if (targetHealth != null) 
-            { 
-                targetHealth.TakeDamage(weaponDamage);
-            }
-
-            Debug.DrawLine(
-                ray.origin,
-                hit.point,
-                Color.red,
-                2f);
-            
-            Rigidbody hitRigidbody = hit.collider.GetComponent<Rigidbody>();
-
-            if (hitRigidbody != null)
+            if (!pelletHitSomething)
             {
-                Vector3 knockbackDirection = (hitRigidbody.worldCenterOfMass - playerCamera.transform.position)
-                    .normalized;
-
-                hitRigidbody.AddForce(
-                    knockbackDirection * 8f,
-                    ForceMode.Impulse
+                Debug.DrawRay(
+                    ray.origin,
+                    ray.direction * shootingRange,
+                    Color.red,
+                    2f
                 );
             }
-
-            return;
         }
 
-        Debug.Log("Shots fired, but nothing was hit.");
-
-        Debug.DrawRay(
-            ray.origin,
-            ray.direction * shootingRange,
-            Color.red,
-            2f
-        );
+        Debug.Log("Shotgun fired " + pelletsPerShot + " pellets.");
     }
 }
