@@ -356,6 +356,19 @@ public class PlayerControl : MonoBehaviour
                 hit.point,
                 Color.red,
                 2f);
+            
+            Rigidbody hitRigidbody = hit.collider.GetComponent<Rigidbody>();
+
+            if (hitRigidbody != null)
+            {
+                Vector3 knockbackDirection = (hitRigidbody.worldCenterOfMass - playerCamera.transform.position)
+                    .normalized;
+
+                hitRigidbody.AddForce(
+                    knockbackDirection * 8f,
+                    ForceMode.Impulse
+                );
+            }
 
             return;
         }
