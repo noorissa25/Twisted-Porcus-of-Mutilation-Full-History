@@ -1,3 +1,5 @@
+using Mono.Cecil.Cil;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
@@ -61,7 +63,7 @@ public class PlayerControl : MonoBehaviour
 
     private float nextFireTime = 0f;
     private bool isAmmoFull = true;
-    private bool isRelaoading = false;
+    private bool isReloading = false;
     private Vector3 moveDirection = Vector3.zero;
     private float rotationX;
     private float rotationY;
@@ -91,7 +93,9 @@ public class PlayerControl : MonoBehaviour
     private void Update()
     {
         if (characterController == null)
+        {
             return;
+        }
 
         Keyboard keyboard = Keyboard.current;
         Mouse mouse = Mouse.current;
@@ -101,6 +105,14 @@ public class PlayerControl : MonoBehaviour
         if (keyboard != null && keyboard.pKey.wasPressedThisFrame) 
         {
             ToggleInventory();
+        }
+
+        if (keyboard != null && keyboard.rKey.wasPressedThisFrame) 
+        {
+            if (!isReloading && totalAmmo < magazineCapacity && totalReserves > 0)
+            {
+                StartCoroutine(ReloadShotgun());
+            }
         }
 
         if (keyboard != null)
@@ -128,15 +140,12 @@ public class PlayerControl : MonoBehaviour
 
         if (equippedWeapon != null && Mouse.current != null && 
             Mouse.current.leftButton.wasPressedThisFrame &&
-            !isRelaoading &&
+            !isReloading &&
             totalAmmo > 0 && 
             Time.time >= nextFireTime) 
         {
-            if (Time.time >= nextFireTime)
-            {
-                Shoot();
-                nextFireTime = Time.time + fireCooldown;
-            }
+            Shoot();
+            nextFireTime = Time.time + fireCooldown;
         }
 
         if (movement.sqrMagnitude > 1f)
@@ -440,6 +449,28 @@ public class PlayerControl : MonoBehaviour
 
             Debug.Log("Shotgun fired " + pelletsPerShot + " pellets.");
         }
+    }
 
+    private IEnumerator ReloadShotgun()
+    {
+        isReloading = true;
+
+        Debug.Log("Shotgun is reloading...");
+
+        while (totalAmmo < magazineCapacity && totalReserves > 0)
+        {
+            // Wait before inserting the next shell
+            yield return new WaitForSeconds(reloadTimePerShell);
+
+            totalAmmo++;
+            totalReserves--;
+
+            Debug.Log("Shell loaded: " + totalAmmo + "/" + magazineCapacity + " | " + "Reserve shells: " + totalReserves);
+
+        }
+
+        isReloading = false;
+
+        Debug.Log("Shotgun finished reloading!");
     }
 }
