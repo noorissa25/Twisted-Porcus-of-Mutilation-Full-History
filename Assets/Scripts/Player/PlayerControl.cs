@@ -51,8 +51,17 @@ public class PlayerControl : MonoBehaviour
     public float pelletKnockback = 2f; // Controls the impulse applied per pellet
     public float fireCooldown = 0.8f; // Cooldown time between shots fired
 
-    private float nextFireTime = 0f;
+    [Header("Ammo")]
+    public int magazineCapacity = 6; // Max number of shells loaded
+    public int totalAmmo = 6; // Number of shells currently loaded
+    public int totalReserves = 10;
 
+    [Header("Reload Settings")]
+    public float reloadTimePerShell = 0.6f;
+
+    private float nextFireTime = 0f;
+    private bool isAmmoFull = true;
+    private bool isRelaoading = false;
     private Vector3 moveDirection = Vector3.zero;
     private float rotationX;
     private float rotationY;
@@ -117,7 +126,11 @@ public class PlayerControl : MonoBehaviour
             }
         }
 
-        if (equippedWeapon != null && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) 
+        if (equippedWeapon != null && Mouse.current != null && 
+            Mouse.current.leftButton.wasPressedThisFrame &&
+            !isRelaoading &&
+            totalAmmo > 0 && 
+            Time.time >= nextFireTime) 
         {
             if (Time.time >= nextFireTime)
             {
@@ -305,122 +318,128 @@ public class PlayerControl : MonoBehaviour
             return;
         }
 
-        // Play the gunshot sound before checking what the shot hits.
-        if (weaponAudioSource != null && weaponShotSound != null)
+        if (totalAmmo > 0)
         {
-            weaponAudioSource.PlayOneShot(weaponShotSound);
-        }
-        else
-        {
-            Debug.LogWarning(
-                "Gunshot sound cannot play: AudioSource or AudioClip is missing!");
-        }
-
-        // Spawn the muzzle flash at the barrel.
-        if (muzzleFlashPrefab != null && muzzlePoint != null)
-        {
-            GameObject flash = Instantiate(
-                muzzleFlashPrefab,
-                muzzlePoint.position,
-                muzzlePoint.rotation
-            );
-
-            Destroy(flash, 2f);
-        }
-
-        for (int i = 0; i < pelletsPerShot; i++)
-        {
-            // Aim through the center of the screen.
-            Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-
-            // Give each pellet a slightly different direction
-            float spreadX = Random.Range(-pelletSpread, pelletSpread);
-
-            float spreadY = Random.Range(-pelletSpread, pelletSpread);
-
-            ray.direction = Quaternion.Euler(spreadY, spreadX, 0f) * ray.direction;
-
-            // Find all valid hits and check the nearest one first
-            RaycastHit[] hits = Physics.RaycastAll(
-                ray,
-                shootingRange,
-                shootableLayers,
-                QueryTriggerInteraction.Ignore
-            );
-
-            System.Array.Sort(
-                hits,
-                (a, b) => a.distance.CompareTo(b.distance)
-            );
-
-            bool pelletHitSomething = false;
-
-            foreach (RaycastHit hit in hits)
+            // Play the gunshot sound before checking what the shot hits.
+            if (weaponAudioSource != null && weaponShotSound != null)
             {
-                // Ignore the player and anything attached to the player, 
-                // including the weapon held in the player's hand. 
-                if (hit.transform == transform ||
-                    hit.transform.IsChildOf(transform))
+                weaponAudioSource.PlayOneShot(weaponShotSound);
+            }
+            else
+            {
+                Debug.LogWarning(
+                    "Gunshot sound cannot play: AudioSource or AudioClip is missing!");
+            }
+
+            // Spawn the muzzle flash at the barrel.
+            if (muzzleFlashPrefab != null && muzzlePoint != null)
+            {
+                GameObject flash = Instantiate(
+                    muzzleFlashPrefab,
+                    muzzlePoint.position,
+                    muzzlePoint.rotation
+                );
+
+                Destroy(flash, 2f);
+            }
+
+            for (int i = 0; i < pelletsPerShot; i++)
+            {
+                // Aim through the center of the screen.
+                Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+
+                // Give each pellet a slightly different direction
+                float spreadX = Random.Range(-pelletSpread, pelletSpread);
+
+                float spreadY = Random.Range(-pelletSpread, pelletSpread);
+
+                ray.direction = Quaternion.Euler(spreadY, spreadX, 0f) * ray.direction;
+
+                // Find all valid hits and check the nearest one first
+                RaycastHit[] hits = Physics.RaycastAll(
+                    ray,
+                    shootingRange,
+                    shootableLayers,
+                    QueryTriggerInteraction.Ignore
+                );
+
+                System.Array.Sort(
+                    hits,
+                    (a, b) => a.distance.CompareTo(b.distance)
+                );
+
+                bool pelletHitSomething = false;
+
+                foreach (RaycastHit hit in hits)
                 {
-                    continue;
+                    // Ignore the player and anything attached to the player, 
+                    // including the weapon held in the player's hand. 
+                    if (hit.transform == transform ||
+                        hit.transform.IsChildOf(transform))
+                    {
+                        continue;
+                    }
+
+                    pelletHitSomething = true;
+
+                    Debug.Log(
+                        "Shot hit: " + hit.collider.name +
+                        " at " + hit.point);
+
+                    // Damage the target if it has a Health component
+                    Health targetHealth = hit.collider.GetComponentInParent<Health>();
+
+                    if (targetHealth != null)
+                    {
+                        targetHealth.TakeDamage(pelletDamage);
+                    }
+
+                    Debug.DrawLine(
+                        ray.origin,
+                        hit.point,
+                        Color.red,
+                        2f);
+
+                    // Apply physical knockback
+                    Rigidbody hitRigidbody = hit.collider.GetComponentInParent<Rigidbody>();
+
+                    if (hitRigidbody != null && !hitRigidbody.isKinematic)
+                    {
+                        Vector3 knockbackDirection = (ray.direction + Vector3.up * 0.15f)
+                            .normalized;
+
+                        hitRigidbody.AddForce(
+                            knockbackDirection * pelletKnockback,
+                            ForceMode.Impulse
+                        );
+                    }
+
+                    Debug.DrawLine(
+                        ray.origin,
+                        hit.point,
+                        Color.red,
+                        2f
+                    );
+
+                    // This pellet stops at its first valid hit
+                    break;
                 }
 
-                pelletHitSomething = true;
-
-                Debug.Log(
-                    "Shot hit: " + hit.collider.name +
-                    " at " + hit.point);
-
-                // Damage the target if it has a Health component
-                Health targetHealth = hit.collider.GetComponentInParent<Health>();
-
-                if (targetHealth != null)
+                if (!pelletHitSomething)
                 {
-                    targetHealth.TakeDamage(pelletDamage);
-                }
-
-                Debug.DrawLine(
-                    ray.origin,
-                    hit.point,
-                    Color.red,
-                    2f);
-
-                // Apply physical knockback
-                Rigidbody hitRigidbody = hit.collider.GetComponentInParent<Rigidbody>();
-
-                if (hitRigidbody != null && !hitRigidbody.isKinematic)
-                {
-                    Vector3 knockbackDirection = (ray.direction + Vector3.up * 0.15f)
-                        .normalized;
-
-                    hitRigidbody.AddForce(
-                        knockbackDirection * pelletKnockback,
-                        ForceMode.Impulse
+                    Debug.DrawRay(
+                        ray.origin,
+                        ray.direction * shootingRange,
+                        Color.red,
+                        2f
                     );
                 }
-
-                Debug.DrawLine(
-                    ray.origin,
-                    hit.point,
-                    Color.red,
-                    2f
-                );
-
-                // This pellet stops at its first valid hit
-                break;
             }
 
-            if (!pelletHitSomething)
-            {
-                Debug.DrawRay(
-                    ray.origin,
-                    ray.direction * shootingRange,
-                    Color.red,
-                    2f
-                );
-            }
+            totalAmmo--;
+
+            Debug.Log("Shotgun fired " + pelletsPerShot + " pellets.");
         }
 
-        Debug.Log("Shotgun fired " + pelletsPerShot + " pellets.");
     }
 }
