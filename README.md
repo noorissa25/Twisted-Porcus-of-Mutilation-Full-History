@@ -1,3 +1,3 @@
 # Magicians_For_Hire-GA_Tech_Project
 
-Use unity version 6000.3.23f1
+Use unity version 6000.0.82f1
