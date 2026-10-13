@@ -31,6 +31,7 @@ public class Health : MonoBehaviour
         {
             IsDead = true;
             onDeath?.Invoke();
+            Destroy(gameObject);
         }
     }
 
