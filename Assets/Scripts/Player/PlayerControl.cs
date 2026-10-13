@@ -48,7 +48,7 @@ public class PlayerControl : MonoBehaviour
     public int pelletsPerShot = 8; // 8 pellets are fired per trigger pull 
     public float pelletSpread = 5f; // Controls how widely the pellets fan out
     public float pelletDamage = 10f; // Each pellet deals 10 damage when it hits
-    public float pelletKnockback = 8f; // Controls the impulse applied per pellet
+    public float pelletKnockback = 2f; // Controls the impulse applied per pellet
     //public float shotgunRange = 50f; // Limits how far pellets can travel 
 
     private Vector3 moveDirection = Vector3.zero;
