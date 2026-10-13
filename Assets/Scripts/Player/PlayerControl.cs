@@ -49,7 +49,9 @@ public class PlayerControl : MonoBehaviour
     public float pelletSpread = 5f; // Controls how widely the pellets fan out
     public float pelletDamage = 10f; // Each pellet deals 10 damage when it hits
     public float pelletKnockback = 2f; // Controls the impulse applied per pellet
-    //public float shotgunRange = 50f; // Limits how far pellets can travel 
+    public float fireCooldown = 0.8f; // Cooldown time between shots fired
+
+    private float nextFireTime = 0f;
 
     private Vector3 moveDirection = Vector3.zero;
     private float rotationX;
@@ -117,7 +119,11 @@ public class PlayerControl : MonoBehaviour
 
         if (equippedWeapon != null && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) 
         {
-            Shoot();
+            if (Time.time >= nextFireTime)
+            {
+                Shoot();
+                nextFireTime = Time.time + fireCooldown;
+            }
         }
 
         if (movement.sqrMagnitude > 1f)
