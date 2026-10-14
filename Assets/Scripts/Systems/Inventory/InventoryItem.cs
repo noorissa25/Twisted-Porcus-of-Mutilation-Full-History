@@ -63,4 +63,14 @@ public class InventoryItem : MonoBehaviour
             rotation = 0;
         }
     }
+
+    public void SetRotation(int newRotation)
+    {
+        rotation = newRotation % 4;
+
+        if (rotation < 0)
+        {
+            rotation += 4;
+        }
+    }
 }

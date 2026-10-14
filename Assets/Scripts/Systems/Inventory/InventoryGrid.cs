@@ -16,6 +16,25 @@ public class InventoryGrid : MonoBehaviour
         InitializeGrid();
     }
 
+    private void Start()
+    {
+        InventoryItem shotgun =
+            FindFirstObjectByType<InventoryItem>();
+
+        if (shotgun != null)
+        {
+            Debug.Log("Found inventory item: " + shotgun.itemName);
+
+            bool placed = PlaceItem(shotgun, 2, 1);
+
+            Debug.Log("Shotgun placement result: " + placed);
+        }
+        else
+        {
+            Debug.LogWarning("No InventoryItem found in the scene.");
+        }
+    }
+
     private void InitializeGrid()
     {
         if(gridTransformGroup == null)
@@ -103,7 +122,7 @@ public class InventoryGrid : MonoBehaviour
             }
 
             // Check whether another item occupies it.
-            if (cells[column, row] != null)
+            if (cells[column, row].IsOccupied)
             {
                 return false; 
             }
@@ -155,7 +174,7 @@ public class InventoryGrid : MonoBehaviour
         {
             for (int row = 0; row < gridTransformGroup.rows; row++)
             {
-                if (cells[column, row] == null &&
+                if (cells[column, row] != null &&
                     cells[column, row].occupyingItem == null)
                 {
                     cells[column, row].ClearCell();

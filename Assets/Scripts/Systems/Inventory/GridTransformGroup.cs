@@ -6,7 +6,7 @@ public class GridTransformGroup : MonoBehaviour
     [Min(1)]
     public int columns = 10;
 
-    [Min (1)]
+    [Min(1)]
     public int rows = 6;
 
     [Header("Cell Settings")]
@@ -15,7 +15,7 @@ public class GridTransformGroup : MonoBehaviour
     public Vector2 spacing = new Vector2(4f, 4f);
 
     [Header("Grid Origin")]
-    public Transform gridOrigin; 
+    public Transform gridOrigin;
 
     // Calculate a cell's local UI position, moving right across columns and downward across rows
     public Vector3 GetCellPosition(int column, int row)
@@ -27,7 +27,7 @@ public class GridTransformGroup : MonoBehaviour
 
         if (gridOrigin == null)
         {
-            Debug.LogError("GetTransformGroup requires a RectTransform."); 
+            Debug.LogError("GetTransformGroup requires a RectTransform.");
 
             return Vector2.zero;
         }
