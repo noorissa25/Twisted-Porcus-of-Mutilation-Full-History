@@ -88,6 +88,9 @@ public class PlayerControl : MonoBehaviour
         {
             reticle.SetActive(false);
         }
+
+        // Hide the inventory
+        inventoryPanel.SetActive(!inventoryOpen);
     }
 
     private void Update()
