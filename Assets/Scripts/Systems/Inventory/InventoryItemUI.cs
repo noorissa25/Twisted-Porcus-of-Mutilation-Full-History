@@ -15,6 +15,7 @@ public class InventoryItemUI : MonoBehaviour,
     private Canvas canvas;
 
     private Vector2 originalPosition;
+    private Vector2 dragOffset;
 
     private void Awake()
     {
@@ -24,7 +25,7 @@ public class InventoryItemUI : MonoBehaviour,
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        if(inventoryGrid == null && inventoryItem == null)
+        if (inventoryGrid == null || inventoryItem == null)
         {
             Debug.LogWarning("InventoryItemUI is missing references.");
             return;
@@ -32,44 +33,62 @@ public class InventoryItemUI : MonoBehaviour,
 
         originalPosition = rectTransform.anchoredPosition;
 
-        // Temporarily remove the item from its old cells. 
+        RectTransform parentRect =
+            rectTransform.parent as RectTransform;
+
+        if (parentRect != null)
+        {
+            Vector2 mousePosition;
+
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                parentRect,
+                eventData.position,
+                eventData.pressEventCamera,
+                out mousePosition))
+            {
+                dragOffset =
+                    rectTransform.anchoredPosition - mousePosition;
+            }
+        }
+
         inventoryGrid.RemoveItem(inventoryItem);
 
-        // Make sure the image appears above the grid while dragging.
         rectTransform.SetAsLastSibling();
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        if(canvas == null)
+        RectTransform parentRect =
+            rectTransform.parent as RectTransform;
+
+        if (parentRect == null)
         {
-            return; 
-        }    
+            return;
+        }
 
-        RectTransform canvasRect = canvas.GetComponent<RectTransform>();
-
-        Vector2 localPoint; 
+        Vector2 mousePosition;
 
         if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
-            canvasRect, 
-            eventData.position, 
+            parentRect,
+            eventData.position,
             eventData.pressEventCamera,
-            out localPoint))
+            out mousePosition))
         {
-            rectTransform.anchoredPosition = localPoint;
+            rectTransform.anchoredPosition = mousePosition + dragOffset;
         }
     }
-    
+
     public void OnEndDrag(PointerEventData eventData)
     {
-        if (inventoryGrid == null && inventoryItem == null)
+        if (inventoryGrid == null || inventoryItem == null)
         {
             return;
         }
 
         // Find the closest grid position.
         Vector2Int closestCell = inventoryGrid.GetClosestCellFromUIPosition(
-            rectTransform.position
+            eventData.position,
+            inventoryItem
             );
 
         bool placed = inventoryGrid.PlaceItem(
@@ -79,9 +98,6 @@ public class InventoryItemUI : MonoBehaviour,
 
         if (!placed)
         {
-            // Return to the previous position if placement failed.
-            rectTransform.anchoredPosition = originalPosition;
-
             // Restore the item to its previous location.
             inventoryGrid.PlaceItem(
                 inventoryItem,

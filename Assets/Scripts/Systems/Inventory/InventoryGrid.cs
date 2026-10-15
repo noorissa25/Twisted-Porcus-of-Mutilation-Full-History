@@ -180,12 +180,12 @@ public class InventoryGrid : MonoBehaviour
 
     public void RemoveItem(InventoryItem item)
     {
-       if(item == null)
-       {
-            return; 
-       }
+        if (item == null)
+        {
+            return;
+        }
 
-       for (int column = 0; column < gridTransformGroup.columns; column++)
+        for (int column = 0; column < gridTransformGroup.columns; column++)
         {
             for (int row = 0; row < gridTransformGroup.rows; row++)
             {
@@ -318,31 +318,107 @@ public class InventoryGrid : MonoBehaviour
             new Vector2(width, height);
     }
 
-    public Vector2Int GetClosestCellFromUIPosition(Vector3 worldPosition)
+    public Vector2Int GetClosestCellFromUIPosition(
+    Vector2 screenPosition,
+    InventoryItem item)
     {
-        Vector2 localPosition = transform.InverseTransformPoint(worldPosition);
+        RectTransform gridRect = GetComponent<RectTransform>();
 
+        if (gridRect == null)
+        {
+            Debug.LogWarning("InventoryGrid requires a RectTransform.");
+            return Vector2Int.zero;
+        }
+
+        if (item == null)
+        {
+            return Vector2Int.zero;
+        }
+
+        // Convert the mouse position from screen space
+        // into the InventoryGrid's local UI space.
+        Vector2 localMousePosition;
+
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            gridRect,
+            screenPosition,
+            null,
+            out localMousePosition))
+        {
+            return Vector2Int.zero;
+        }
+
+        Vector2Int[] rotatedCells = item.GetRotatedCells();
+
+        if (rotatedCells.Length == 0)
+        {
+            return Vector2Int.zero;
+        }
+
+        // Find the footprint bounds.
+        int minX = rotatedCells[0].x;
+        int maxX = rotatedCells[0].x;
+        int minY = rotatedCells[0].y;
+        int maxY = rotatedCells[0].y;
+
+        foreach (Vector2Int cell in rotatedCells)
+        {
+            minX = Mathf.Min(minX, cell.x);
+            maxX = Mathf.Max(maxX, cell.x);
+
+            minY = Mathf.Min(minY, cell.y);
+            maxY = Mathf.Max(maxY, cell.y);
+        }
+
+        int centerX = (minX + maxX) / 2;
+        int centerY = (minY + maxY) / 2;
+
+        Vector2Int bestAnchor = Vector2Int.zero;
         float closestDistance = float.MaxValue;
 
-        Vector2Int closestCell = new Vector2Int(0, 0);
-
-        for (int column = 0; column < gridTransformGroup.columns; column++)
+        // Test every possible anchor position.
+        for (int column = 0;
+             column < gridTransformGroup.columns;
+             column++)
         {
-            for (int row = 0; row < gridTransformGroup.rows; row++)
+            for (int row = 0;
+                 row < gridTransformGroup.rows;
+                 row++)
             {
-                Vector3 cellPosition = gridTransformGroup.GetCellPosition(column, row);
+                // Don't consider positions where the item cannot fit.
+                if (!CanPlaceItem(item, column, row))
+                {
+                    continue;
+                }
 
-                float distance = Vector2.Distance(new Vector2(localPosition.x, localPosition.y), new Vector2(cellPosition.x, cellPosition.y));
+                Vector3 anchorPosition =
+                    gridTransformGroup.GetCellPosition(column, row);
+
+                Vector3 centerPosition =
+                    gridTransformGroup.GetCellPosition(
+                        column + centerX,
+                        row + centerY
+                    );
+
+                Vector2 itemCenter = new Vector2(
+                    centerPosition.x,
+                    centerPosition.y
+                );
+
+                float distance =
+                    Vector2.Distance(
+                        localMousePosition,
+                        itemCenter
+                    );
 
                 if (distance < closestDistance)
                 {
                     closestDistance = distance;
-
-                    closestCell = new Vector2Int(column, row);
+                    bestAnchor = new Vector2Int(column, row);
                 }
             }
         }
 
-        return closestCell;
+        return bestAnchor;
     }
 }
