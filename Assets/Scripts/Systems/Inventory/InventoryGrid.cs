@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class InventoryGrid : MonoBehaviour
 {
@@ -9,7 +10,10 @@ public class InventoryGrid : MonoBehaviour
     public InventoryCell[,] cells;
 
     [Header("Cell Prefab")]
-    public InventoryCell cellPrefab; 
+    public InventoryCell cellPrefab;
+
+    [Header("Item Display")]
+    public Image shotgunImage;
 
     private void Awake()
     {
@@ -75,6 +79,12 @@ public class InventoryGrid : MonoBehaviour
             }
         }
 
+        // Make sure the item image is render on top
+        if (shotgunImage != null) 
+        {
+            shotgunImage.transform.SetAsLastSibling();
+        }
+
         Debug.Log(
             "Inventory grid initialized: " +
             gridTransformGroup.columns + " x " +
@@ -112,7 +122,6 @@ public class InventoryGrid : MonoBehaviour
         foreach (Vector2Int cellOffset in rotatedCells) 
         {
             int column = anchorColumn + cellOffset.x; 
-
             int row = anchorRow + cellOffset.y;
 
             // Check whether the cell exists. 
@@ -158,6 +167,12 @@ public class InventoryGrid : MonoBehaviour
 
         item.anchorPoint = new Vector2Int(anchorColumn, anchorRow);
 
+        if (shotgunImage != null) 
+        {
+            SizeItemImage(item, shotgunImage);
+            PositionItemImage(item, shotgunImage);
+        }
+
         Debug.Log(item.name + " placed at " + anchorColumn + ", " + anchorRow);
 
         return true; 
@@ -183,4 +198,123 @@ public class InventoryGrid : MonoBehaviour
         }
     }
 
+    private void PositionItemImage(
+    InventoryItem item,
+    Image image)
+    {
+        if (item == null || image == null)
+        {
+            return;
+        }
+
+        RectTransform imageRect =
+            image.GetComponent<RectTransform>();
+
+        if (imageRect == null)
+        {
+            return;
+        }
+
+        Vector2Int[] rotatedCells =
+            item.GetRotatedCells();
+
+        if (rotatedCells.Length == 0)
+        {
+            return;
+        }
+
+        int minX = rotatedCells[0].x;
+        int maxX = rotatedCells[0].x;
+
+        int minY = rotatedCells[0].y;
+        int maxY = rotatedCells[0].y;
+
+        foreach (Vector2Int cell in rotatedCells)
+        {
+            minX = Mathf.Min(minX, cell.x);
+            maxX = Mathf.Max(maxX, cell.x);
+
+            minY = Mathf.Min(minY, cell.y);
+            maxY = Mathf.Max(maxY, cell.y);
+        }
+
+        int centerX =
+            (minX + maxX) / 2;
+
+        int centerY =
+            (minY + maxY) / 2;
+
+        Vector3 anchorPosition =
+            gridTransformGroup.GetCellPosition(
+                item.anchorPoint.x,
+                item.anchorPoint.y
+            );
+
+        Vector3 centerOffset =
+            gridTransformGroup.GetCellPosition(
+                item.anchorPoint.x + centerX,
+                item.anchorPoint.y + centerY
+            ) - anchorPosition;
+
+        imageRect.localPosition =
+            anchorPosition + centerOffset;
+
+        imageRect.localRotation =
+            Quaternion.Euler(
+                0f,
+                0f,
+                -90f * item.rotation
+            );
+    }
+
+    private void SizeItemImage(InventoryItem item, Image image)
+    {
+        if (item == null || image == null)
+        {
+            return;
+        }
+
+        RectTransform imageRect = image.GetComponent<RectTransform>();
+
+        if (imageRect == null)
+        {
+            return;
+        }
+
+        Vector2Int[] rotatedCells = item.GetRotatedCells();
+
+        if(rotatedCells.Length == 0)
+        {
+            return;
+        }
+
+        int minX = rotatedCells[0].x;
+        int maxX = rotatedCells[0].x;
+
+        int minY = rotatedCells[0].y;
+        int maxY = rotatedCells[0].y;
+
+        foreach (Vector2Int cell in rotatedCells)
+        {
+            minX = Mathf.Min(minX, cell.x);
+            maxX = Mathf.Max(maxX, cell.x);
+
+            minY = Mathf.Min(minY, cell.y);
+            maxY = Mathf.Max(maxY, cell.y);
+        }
+
+        int widthInCells = maxX - minX + 1;
+        int heightInCells = maxY - minY + 1;
+
+        float width =
+            widthInCells * gridTransformGroup.cellSize.x +
+            (widthInCells - 1) * gridTransformGroup.spacing.x;
+
+        float height =
+            heightInCells * gridTransformGroup.cellSize.y +
+            (heightInCells - 1) * gridTransformGroup.spacing.y;
+
+        imageRect.sizeDelta =
+            new Vector2(width, height);
+    }
 }

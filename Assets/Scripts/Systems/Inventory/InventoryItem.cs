@@ -5,8 +5,8 @@ public class InventoryItem : MonoBehaviour
     [Header("Item Information")]
     public string itemName;
 
-    [Header("3D Model")]
-    public GameObject itemModel;
+    [Header("Item Sprite")]
+    public Sprite itemModel;
 
     [Header("Grid Footprint")]
     public Vector2Int[] occupiedCells;
