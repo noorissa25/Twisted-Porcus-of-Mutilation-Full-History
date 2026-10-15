@@ -190,7 +190,7 @@ public class InventoryGrid : MonoBehaviour
             for (int row = 0; row < gridTransformGroup.rows; row++)
             {
                 if (cells[column, row] != null &&
-                    cells[column, row].occupyingItem == null)
+                    cells[column, row].occupyingItem == item)
                 {
                     cells[column, row].ClearCell();
                 }
@@ -316,5 +316,33 @@ public class InventoryGrid : MonoBehaviour
 
         imageRect.sizeDelta =
             new Vector2(width, height);
+    }
+
+    public Vector2Int GetClosestCellFromUIPosition(Vector3 worldPosition)
+    {
+        Vector2 localPosition = transform.InverseTransformPoint(worldPosition);
+
+        float closestDistance = float.MaxValue;
+
+        Vector2Int closestCell = new Vector2Int(0, 0);
+
+        for (int column = 0; column < gridTransformGroup.columns; column++)
+        {
+            for (int row = 0; row < gridTransformGroup.rows; row++)
+            {
+                Vector3 cellPosition = gridTransformGroup.GetCellPosition(column, row);
+
+                float distance = Vector2.Distance(new Vector2(localPosition.x, localPosition.y), new Vector2(cellPosition.x, cellPosition.y));
+
+                if (distance < closestDistance)
+                {
+                    closestDistance = distance;
+
+                    closestCell = new Vector2Int(column, row);
+                }
+            }
+        }
+
+        return closestCell;
     }
 }
