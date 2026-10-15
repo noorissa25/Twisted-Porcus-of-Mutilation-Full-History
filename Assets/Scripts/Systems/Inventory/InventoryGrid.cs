@@ -20,24 +20,24 @@ public class InventoryGrid : MonoBehaviour
         InitializeGrid();
     }
 
-    private void Start()
-    {
-        InventoryItem shotgun =
-            FindFirstObjectByType<InventoryItem>();
+    //private void Start()
+    //{
+    //    InventoryItem shotgun =
+    //        FindFirstObjectByType<InventoryItem>();
 
-        if (shotgun != null)
-        {
-            Debug.Log("Found inventory item: " + shotgun.itemName);
+    //    if (shotgun != null)
+    //    {
+    //        Debug.Log("Found inventory item: " + shotgun.itemName);
 
-            bool placed = PlaceItem(shotgun, 2, 1);
+    //        bool placed = PlaceItem(shotgun, 2, 1);
 
-            Debug.Log("Shotgun placement result: " + placed);
-        }
-        else
-        {
-            Debug.LogWarning("No InventoryItem found in the scene.");
-        }
-    }
+    //        Debug.Log("Shotgun placement result: " + placed);
+    //    }
+    //    else
+    //    {
+    //        Debug.LogWarning("No InventoryItem found in the scene.");
+    //    }
+    //}
 
     private void InitializeGrid()
     {
@@ -169,6 +169,8 @@ public class InventoryGrid : MonoBehaviour
 
         if (shotgunImage != null) 
         {
+            shotgunImage.gameObject.SetActive(true);
+            
             SizeItemImage(item, shotgunImage);
             PositionItemImage(item, shotgunImage);
         }

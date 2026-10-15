@@ -90,7 +90,7 @@ public class PlayerControl : MonoBehaviour
         }
 
         // Hide the inventory
-        inventoryPanel.SetActive(!inventoryOpen);
+        inventoryPanel.gameObject.SetActive(false);
     }
 
     private void Update()
@@ -312,11 +312,13 @@ public class PlayerControl : MonoBehaviour
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+            Time.timeScale = 0f;
         }
         else
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
+            Time.timeScale = 1f;
         }
 
         Debug.Log(inventoryOpen ? "Inventory opened." : "Inventory closed");
