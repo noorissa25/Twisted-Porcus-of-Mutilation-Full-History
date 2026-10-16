@@ -12,15 +12,15 @@ public class InventoryItemUI : MonoBehaviour,
     public InventoryItem inventoryItem;
 
     private RectTransform rectTransform;
-    private Canvas canvas;
 
     private Vector2 originalPosition;
     private Vector2 dragOffset;
+    private Image image; 
 
     private void Awake()
     {
         rectTransform = GetComponent<RectTransform>();
-        canvas = GetComponent<Canvas>();
+        image = GetComponent<Image>();
     }
 
     public void OnBeginDrag(PointerEventData eventData)
@@ -104,6 +104,16 @@ public class InventoryItemUI : MonoBehaviour,
                 inventoryItem.anchorPoint.x,
                 inventoryItem.anchorPoint.y
             );
+        }
+    }
+
+    public void SetItem(InventoryItem item)
+    {
+        inventoryItem = item;
+
+        if (image != null && inventoryItem != null)
+        {
+            image.sprite = inventoryItem.itemModel;
         }
     }
 }

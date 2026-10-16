@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,36 +13,27 @@ public class InventoryGrid : MonoBehaviour
     [Header("Cell Prefab")]
     public InventoryCell cellPrefab;
 
-    [Header("Item Display")]
-    public Image shotgunImage;
+    [Header("Item UI")]
+    public InventoryItemUI itemUIPrefab;
+    public RectTransform itemUIContainer;
+
+    private Dictionary<InventoryItem, InventoryItemUI> itemUIInstances =
+    new Dictionary<InventoryItem, InventoryItemUI>();
 
     private void Awake()
     {
         InitializeGrid();
     }
 
-    //private void Start()
-    //{
-    //    InventoryItem shotgun =
-    //        FindFirstObjectByType<InventoryItem>();
-
-    //    if (shotgun != null)
-    //    {
-    //        Debug.Log("Found inventory item: " + shotgun.itemName);
-
-    //        bool placed = PlaceItem(shotgun, 2, 1);
-
-    //        Debug.Log("Shotgun placement result: " + placed);
-    //    }
-    //    else
-    //    {
-    //        Debug.LogWarning("No InventoryItem found in the scene.");
-    //    }
-    //}
+    private void Start()
+    {
+        // Temporary test code can be removed now that
+        // items will be added through pickups.
+    }
 
     private void InitializeGrid()
     {
-        if(gridTransformGroup == null)
+        if (gridTransformGroup == null)
         {
             gridTransformGroup = GetComponent<GridTransformGroup>();
         }
@@ -49,14 +41,12 @@ public class InventoryGrid : MonoBehaviour
         if (gridTransformGroup == null)
         {
             Debug.LogError("InventoryGrid requires a GridTransformGroup.");
-
             return;
         }
 
         if (cellPrefab == null)
         {
-            Debug.LogError("Cell prefab requires an InventoryCell prefab.");
-
+            Debug.LogError("InventoryGrid requires an InventoryCell prefab.");
             return;
         }
 
@@ -69,20 +59,21 @@ public class InventoryGrid : MonoBehaviour
         {
             for (int row = 0; row < gridTransformGroup.rows; row++)
             {
-                InventoryCell newCell = Instantiate(cellPrefab, transform);
+                InventoryCell newCell =
+                    Instantiate(cellPrefab, transform);
 
                 newCell.SetCoordinates(column, row);
 
-                newCell.transform.localPosition = gridTransformGroup.GetCellPosition(column, row);
+                newCell.transform.localPosition =
+                    gridTransformGroup.GetCellPosition(column, row);
 
                 cells[column, row] = newCell;
             }
         }
 
-        // Make sure the item image is render on top
-        if (shotgunImage != null) 
+        if (itemUIContainer != null)
         {
-            shotgunImage.transform.SetAsLastSibling();
+            itemUIContainer.SetAsLastSibling();
         }
 
         Debug.Log(
@@ -100,9 +91,9 @@ public class InventoryGrid : MonoBehaviour
         }
 
         return column >= 0 &&
-            column < gridTransformGroup.columns &&
-            row >= 0 &&
-            row < gridTransformGroup.rows;
+               column < gridTransformGroup.columns &&
+               row >= 0 &&
+               row < gridTransformGroup.rows;
     }
 
     public bool CanPlaceItem(
@@ -113,46 +104,7 @@ public class InventoryGrid : MonoBehaviour
         if (item == null)
         {
             Debug.LogWarning("Cannot place a null inventory item.");
-
             return false;
-        }
-
-        Vector2Int[] rotatedCells = item.GetRotatedCells();
-
-        foreach (Vector2Int cellOffset in rotatedCells) 
-        {
-            int column = anchorColumn + cellOffset.x; 
-            int row = anchorRow + cellOffset.y;
-
-            // Check whether the cell exists. 
-            if (!IsInsideGrid(column, row))
-            {
-                return false; 
-            }
-
-            // Check whether another item occupies it.
-            if (cells[column, row].IsOccupied)
-            {
-                return false; 
-            }
-        }
-
-        return true;
-    }
-
-    public bool PlaceItem(
-        InventoryItem item, 
-        int anchorColumn, 
-        int anchorRow)
-    {
-        if (!CanPlaceItem(
-            item,
-            anchorColumn,
-            anchorRow))
-        {
-            Debug.Log("Cannot place " + item.itemName + " at " + anchorColumn + ", " + anchorRow);
-
-            return false; 
         }
 
         Vector2Int[] rotatedCells = item.GetRotatedCells();
@@ -162,61 +114,163 @@ public class InventoryGrid : MonoBehaviour
             int column = anchorColumn + cellOffset.x;
             int row = anchorRow + cellOffset.y;
 
-            cells[column, row].SetOccupyingItem(item);
+            if (!IsInsideGrid(column, row))
+            {
+                return false;
+            }
+
+            if (cells[column, row].IsOccupied)
+            {
+                return false;
+            }
         }
 
-        item.anchorPoint = new Vector2Int(anchorColumn, anchorRow);
-
-        if (shotgunImage != null) 
-        {
-            shotgunImage.gameObject.SetActive(true);
-            
-            SizeItemImage(item, shotgunImage);
-            PositionItemImage(item, shotgunImage);
-        }
-
-        Debug.Log(item.name + " placed at " + anchorColumn + ", " + anchorRow);
-
-        return true; 
+        return true;
     }
 
-    public void RemoveItem(InventoryItem item)
+    public bool PlaceItem(
+        InventoryItem item,
+        int anchorColumn,
+        int anchorRow)
     {
-        if (item == null)
+        if (!CanPlaceItem(
+            item,
+            anchorColumn,
+            anchorRow))
         {
+            Debug.Log(
+                "Cannot place " +
+                item.itemName +
+                " at " +
+                anchorColumn +
+                ", " +
+                anchorRow
+            );
+
+            return false;
+        }
+
+        Vector2Int[] rotatedCells =
+            item.GetRotatedCells();
+
+        foreach (Vector2Int cellOffset in rotatedCells)
+        {
+            int column =
+                anchorColumn + cellOffset.x;
+
+            int row =
+                anchorRow + cellOffset.y;
+
+            cells[column, row]
+                .SetOccupyingItem(item);
+        }
+
+        item.anchorPoint =
+            new Vector2Int(
+                anchorColumn,
+                anchorRow
+            );
+
+        // Create the UI icon if this item does not
+        // already have one.
+        if (!itemUIInstances.TryGetValue(
+            item,
+            out InventoryItemUI itemUI))
+        {
+            CreateItemUI(item);
+        }
+        else
+        {
+            UpdateItemUI(itemUI, item);
+        }
+
+        Debug.Log(
+            item.itemName +
+            " placed at " +
+            anchorColumn +
+            ", " +
+            anchorRow
+        );
+
+        return true;
+    }
+
+    private void CreateItemUI(InventoryItem item)
+    {
+        if (itemUIPrefab == null)
+        {
+            Debug.LogError(
+                "InventoryGrid is missing the Item UI Prefab."
+            );
+
             return;
         }
 
-        for (int column = 0; column < gridTransformGroup.columns; column++)
+        if (itemUIContainer == null)
         {
-            for (int row = 0; row < gridTransformGroup.rows; row++)
-            {
-                if (cells[column, row] != null &&
-                    cells[column, row].occupyingItem == item)
-                {
-                    cells[column, row].ClearCell();
-                }
-            }
+            Debug.LogError(
+                "InventoryGrid is missing the Item UI Container."
+            );
+
+            return;
         }
+
+        InventoryItemUI newItemUI =
+            Instantiate(
+                itemUIPrefab,
+                itemUIContainer
+            );
+
+        newItemUI.inventoryGrid = this;
+        newItemUI.inventoryItem = item;
+
+        Image itemImage =
+            newItemUI.GetComponent<Image>();
+
+        if (itemImage != null)
+        {
+            itemImage.sprite = item.itemModel;
+            itemImage.preserveAspect = true;
+        }
+
+        UpdateItemUI(newItemUI, item);
+        itemUIInstances[item] = newItemUI;
+
+
     }
 
-    private void PositionItemImage(
-    InventoryItem item,
-    Image image)
+    private void UpdateItemUI(
+        InventoryItemUI itemUI,
+        InventoryItem item)
     {
-        if (item == null || image == null)
+        if (itemUI == null || item == null)
         {
             return;
         }
 
         RectTransform imageRect =
-            image.GetComponent<RectTransform>();
+            itemUI.GetComponent<RectTransform>();
 
         if (imageRect == null)
         {
             return;
         }
 
+        SizeItemUI(item, imageRect);
+        PositionItemUI(item, imageRect);
+
+        imageRect.localRotation =
+            Quaternion.Euler(
+                0f,
+                0f,
+                -90f * item.rotation
+            );
+    }
+
+    private void PositionItemUI(
+        InventoryItem item,
+        RectTransform imageRect)
+    {
         Vector2Int[] rotatedCells =
             item.GetRotatedCells();
 
@@ -260,32 +314,16 @@ public class InventoryGrid : MonoBehaviour
 
         imageRect.localPosition =
             anchorPosition + centerOffset;
-
-        imageRect.localRotation =
-            Quaternion.Euler(
-                0f,
-                0f,
-                -90f * item.rotation
-            );
     }
 
-    private void SizeItemImage(InventoryItem item, Image image)
+    private void SizeItemUI(
+        InventoryItem item,
+        RectTransform imageRect)
     {
-        if (item == null || image == null)
-        {
-            return;
-        }
+        Vector2Int[] rotatedCells =
+            item.GetRotatedCells();
 
-        RectTransform imageRect = image.GetComponent<RectTransform>();
-
-        if (imageRect == null)
-        {
-            return;
-        }
-
-        Vector2Int[] rotatedCells = item.GetRotatedCells();
-
-        if(rotatedCells.Length == 0)
+        if (rotatedCells.Length == 0)
         {
             return;
         }
@@ -305,39 +343,68 @@ public class InventoryGrid : MonoBehaviour
             maxY = Mathf.Max(maxY, cell.y);
         }
 
-        int widthInCells = maxX - minX + 1;
-        int heightInCells = maxY - minY + 1;
+        int widthInCells =
+            maxX - minX + 1;
+
+        int heightInCells =
+            maxY - minY + 1;
 
         float width =
-            widthInCells * gridTransformGroup.cellSize.x +
-            (widthInCells - 1) * gridTransformGroup.spacing.x;
+            widthInCells *
+            gridTransformGroup.cellSize.x +
+            (widthInCells - 1) *
+            gridTransformGroup.spacing.x;
 
         float height =
-            heightInCells * gridTransformGroup.cellSize.y +
-            (heightInCells - 1) * gridTransformGroup.spacing.y;
+            heightInCells *
+            gridTransformGroup.cellSize.y +
+            (heightInCells - 1) *
+            gridTransformGroup.spacing.y;
 
         imageRect.sizeDelta =
             new Vector2(width, height);
     }
 
-    public Vector2Int GetClosestCellFromUIPosition(
-    Vector2 screenPosition,
-    InventoryItem item)
+    public void RemoveItem(InventoryItem item)
     {
-        RectTransform gridRect = GetComponent<RectTransform>();
+        if (item == null)
+        {
+            return;
+        }
+
+        for (int column = 0;
+             column < gridTransformGroup.columns;
+             column++)
+        {
+            for (int row = 0;
+                 row < gridTransformGroup.rows;
+                 row++)
+            {
+                if (cells[column, row] != null &&
+                    cells[column, row].occupyingItem == item)
+                {
+                    cells[column, row].ClearCell();
+                }
+            }
+        }
+    }
+
+    public Vector2Int GetClosestCellFromUIPosition(Vector2 screenPosition, InventoryItem item)
+    {
+        if (item == null)
+        {
+            return new Vector2Int(0, 0);
+        }
+
+        RectTransform gridRect =
+            GetComponent<RectTransform>();
 
         if (gridRect == null)
         {
-            Debug.LogWarning("InventoryGrid requires a RectTransform.");
-            return Vector2Int.zero;
+            return new Vector2Int(0, 0);
         }
 
-        if (item == null)
-        {
-            return Vector2Int.zero;
-        }
-
-        // Convert the mouse position from screen space
+        // Convert the mouse's screen position
         // into the InventoryGrid's local UI space.
         Vector2 localMousePosition;
 
@@ -347,19 +414,21 @@ public class InventoryGrid : MonoBehaviour
             null,
             out localMousePosition))
         {
-            return Vector2Int.zero;
+            return new Vector2Int(0, 0);
         }
 
-        Vector2Int[] rotatedCells = item.GetRotatedCells();
+        Vector2Int[] rotatedCells =
+            item.GetRotatedCells();
 
         if (rotatedCells.Length == 0)
         {
-            return Vector2Int.zero;
+            return new Vector2Int(0, 0);
         }
 
-        // Find the footprint bounds.
+        // Find the center of the item's footprint.
         int minX = rotatedCells[0].x;
         int maxX = rotatedCells[0].x;
+
         int minY = rotatedCells[0].y;
         int maxY = rotatedCells[0].y;
 
@@ -375,10 +444,28 @@ public class InventoryGrid : MonoBehaviour
         int centerX = (minX + maxX) / 2;
         int centerY = (minY + maxY) / 2;
 
-        Vector2Int bestAnchor = Vector2Int.zero;
+        // The mouse represents the CENTER of the item,
+        // so determine where the anchor should be.
+        Vector3 centerOffset =
+            gridTransformGroup.GetCellPosition(
+                centerX,
+                centerY
+            ) -
+            gridTransformGroup.GetCellPosition(
+                0,
+                0
+            );
+
+        Vector2 desiredAnchorPosition =
+            localMousePosition -
+            new Vector2(
+                centerOffset.x,
+                centerOffset.y
+            );
+
+        Vector2Int closestCell = new Vector2Int(0, 0);
         float closestDistance = float.MaxValue;
 
-        // Test every possible anchor position.
         for (int column = 0;
              column < gridTransformGroup.columns;
              column++)
@@ -387,40 +474,34 @@ public class InventoryGrid : MonoBehaviour
                  row < gridTransformGroup.rows;
                  row++)
             {
-                // Don't consider positions where the item cannot fit.
-                if (!CanPlaceItem(item, column, row))
-                {
-                    continue;
-                }
-
-                Vector3 anchorPosition =
-                    gridTransformGroup.GetCellPosition(column, row);
-
-                Vector3 centerPosition =
+                Vector3 cellPosition =
                     gridTransformGroup.GetCellPosition(
-                        column + centerX,
-                        row + centerY
+                        column,
+                        row
                     );
-
-                Vector2 itemCenter = new Vector2(
-                    centerPosition.x,
-                    centerPosition.y
-                );
 
                 float distance =
                     Vector2.Distance(
-                        localMousePosition,
-                        itemCenter
+                        desiredAnchorPosition,
+                        new Vector2(
+                            cellPosition.x,
+                            cellPosition.y
+                        )
                     );
 
                 if (distance < closestDistance)
                 {
                     closestDistance = distance;
-                    bestAnchor = new Vector2Int(column, row);
+
+                    closestCell =
+                        new Vector2Int(
+                            column,
+                            row
+                        );
                 }
             }
         }
 
-        return bestAnchor;
+        return closestCell;
     }
 }

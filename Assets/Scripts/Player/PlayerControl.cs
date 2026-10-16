@@ -37,7 +37,7 @@ public class PlayerControl : MonoBehaviour
     [Header("Shooting")]
     public GameObject reticle;
     public float shootingRange = 100f;
-    public float weaponDamage = 25f; 
+    public float weaponDamage = 25f;
     public LayerMask shootableLayers = ~0;
     public AudioSource weaponAudioSource;
     public AudioClip weaponShotSound;
@@ -105,12 +105,12 @@ public class PlayerControl : MonoBehaviour
 
         Vector2 movement = Vector2.zero;
 
-        if (keyboard != null && keyboard.pKey.wasPressedThisFrame) 
+        if (keyboard != null && keyboard.pKey.wasPressedThisFrame)
         {
             ToggleInventory();
         }
 
-        if (keyboard != null && keyboard.rKey.wasPressedThisFrame) 
+        if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
         {
             if (!isReloading && totalAmmo < magazineCapacity && totalReserves > 0)
             {
@@ -141,11 +141,11 @@ public class PlayerControl : MonoBehaviour
             }
         }
 
-        if (equippedWeapon != null && Mouse.current != null && 
+        if (equippedWeapon != null && Mouse.current != null &&
             Mouse.current.leftButton.wasPressedThisFrame &&
             !isReloading &&
-            totalAmmo > 0 && 
-            Time.time >= nextFireTime) 
+            totalAmmo > 0 &&
+            Time.time >= nextFireTime)
         {
             Shoot();
             nextFireTime = Time.time + fireCooldown;
@@ -263,7 +263,7 @@ public class PlayerControl : MonoBehaviour
         // Stop physics from fighting the hand animation
         Rigidbody rb = weaponRoot.GetComponent<Rigidbody>();
 
-        if(rb != null)
+        if (rb != null)
         {
             rb.isKinematic = true;
             rb.useGravity = false;
@@ -283,11 +283,11 @@ public class PlayerControl : MonoBehaviour
 
         equippedWeapon = weaponRoot;
 
-        if(reticle != null)
+        if (reticle != null)
         {
             reticle.SetActive(true);
         }
-        
+
         // Switch to the armed animation state 
         if (animator != null)
         {
@@ -326,7 +326,7 @@ public class PlayerControl : MonoBehaviour
 
     private void Shoot()
     {
-        if(playerCamera == null)
+        if (playerCamera == null)
         {
             Debug.LogWarning("Cannot shoot: Player Camera is not assigned!");
             return;

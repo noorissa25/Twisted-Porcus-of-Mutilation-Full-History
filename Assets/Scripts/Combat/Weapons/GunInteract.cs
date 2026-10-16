@@ -13,7 +13,6 @@ public class GunInteract : WeaponInteract
             return;
         }
 
-        // Try to add the weapon to the inventory first.
         if (inventoryGrid != null && inventoryItem != null)
         {
             bool placed = inventoryGrid.PlaceItem(
@@ -34,7 +33,6 @@ public class GunInteract : WeaponInteract
             }
         }
 
-        // Equip the physical weapon.
         playerInRange.EquipWeapon(transform);
 
         Debug.Log("Picked up " + inventoryItem.itemName);
