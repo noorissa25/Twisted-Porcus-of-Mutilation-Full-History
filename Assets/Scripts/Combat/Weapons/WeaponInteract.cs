@@ -1,9 +1,15 @@
 using UnityEngine;
+using GDS.Core;
+using GDS.Core.UGUI;
 
 public class WeaponInteract : MonoBehaviour
 {
     [Header("Interaction")]
     [SerializeField] private Canvas interactCanvas;
+
+    [Header("Inventory")]
+    [SerializeField] private ListBagView inventory;
+    [SerializeField] private ItemBase itemBase;
 
     protected PlayerControl playerInRange { get; private set; }
 
@@ -21,10 +27,14 @@ public class WeaponInteract : MonoBehaviour
             other.GetComponentInParent<PlayerControl>();
 
         if (detectedPlayer == null)
+        {
             return;
+        }
 
         if (playerInRange == detectedPlayer)
+        {
             return;
+        }
 
         playerInRange = detectedPlayer;
 
@@ -40,8 +50,7 @@ public class WeaponInteract : MonoBehaviour
 
     protected virtual void OnTriggerExit(Collider other)
     {
-        PlayerControl detectedPlayer =
-            other.GetComponentInParent<PlayerControl>();
+        PlayerControl detectedPlayer = other.GetComponentInParent<PlayerControl>();
 
         if (detectedPlayer == null ||
             detectedPlayer != playerInRange)
@@ -64,14 +73,38 @@ public class WeaponInteract : MonoBehaviour
     public void Interact()
     {
         if (playerInRange == null)
+        {
             return;
+        }
 
         HandleInteraction();
     }
 
     protected virtual void HandleInteraction()
     {
-        Debug.Log("Interacted with " + gameObject.name);
+        if (inventory == null)
+        {
+            Debug.LogError("No inventory assigned to " + gameObject.name);
+            return; 
+        }
+
+        if (itemBase == null)
+        {
+            Debug.LogError("No ItemBase assigned to " + gameObject.name);
+            return;
+        }
+
+        if (inventory.Bag == null)
+        {
+            Debug.LogError("Inventory ListBag is null.");
+            return;
+        }
+
+        Item item = itemBase.CreateItem();
+
+        var result = inventory.Bag.Add(item);
+
+        Debug.Log($"Picked up {item.Name}: {result}");
     }
 
     protected virtual void OnDisable()

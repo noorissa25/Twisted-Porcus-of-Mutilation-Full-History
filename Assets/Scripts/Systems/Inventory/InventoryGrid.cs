@@ -10,6 +10,8 @@ public class InventoryGrid : MonoBehaviour
     [Header("Cell References")]
     public InventoryCell[,] cells;
 
+    [SerializeField] private RectTransform cellContainer;
+
     [Header("Cell Prefab")]
     public InventoryCell cellPrefab;
 
@@ -60,7 +62,10 @@ public class InventoryGrid : MonoBehaviour
             for (int row = 0; row < gridTransformGroup.rows; row++)
             {
                 InventoryCell newCell =
-                    Instantiate(cellPrefab, transform);
+                    Instantiate(
+                        cellPrefab,
+                        cellContainer
+                    );
 
                 newCell.SetCoordinates(column, row);
 
@@ -294,11 +299,8 @@ public class InventoryGrid : MonoBehaviour
             maxY = Mathf.Max(maxY, cell.y);
         }
 
-        int centerX =
-            (minX + maxX) / 2;
-
-        int centerY =
-            (minY + maxY) / 2;
+        int centerX = (minX + maxX) / 2;
+        int centerY = (minY + maxY) / 2;
 
         Vector3 anchorPosition =
             gridTransformGroup.GetCellPosition(
@@ -306,14 +308,16 @@ public class InventoryGrid : MonoBehaviour
                 item.anchorPoint.y
             );
 
-        Vector3 centerOffset =
+        Vector3 centerPosition =
             gridTransformGroup.GetCellPosition(
                 item.anchorPoint.x + centerX,
                 item.anchorPoint.y + centerY
-            ) - anchorPosition;
+            );
+
+        Vector3 offset = centerPosition - anchorPosition;
 
         imageRect.localPosition =
-            anchorPosition + centerOffset;
+            anchorPosition + offset;
     }
 
     private void SizeItemUI(

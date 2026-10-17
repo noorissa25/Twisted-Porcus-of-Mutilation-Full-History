@@ -27,8 +27,7 @@ public class GridTransformGroup : MonoBehaviour
 
         if (gridOrigin == null)
         {
-            Debug.LogError("GetTransformGroup requires a RectTransform.");
-
+            Debug.LogError("GridTransformGroup requires a RectTransform.");
             return Vector2.zero;
         }
 
@@ -39,8 +38,30 @@ public class GridTransformGroup : MonoBehaviour
             return Vector2.zero;
         }
 
-        float x = column * (cellSize.x + spacing.x);
-        float y = -row * (cellSize.y + spacing.y);
+        float totalWidth =
+            columns * cellSize.x +
+            (columns - 1) * spacing.x;
+
+        float totalHeight =
+            rows * cellSize.y +
+            (rows - 1) * spacing.y;
+
+        // Position of the center of the first cell.
+        float startX =
+            -totalWidth / 2f +
+            cellSize.x / 2f;
+
+        float startY =
+            totalHeight / 2f -
+            cellSize.y / 2f;
+
+        float x =
+            startX +
+            column * (cellSize.x + spacing.x);
+
+        float y =
+            startY -
+            row * (cellSize.y + spacing.y);
 
         return new Vector2(x, y);
     }
