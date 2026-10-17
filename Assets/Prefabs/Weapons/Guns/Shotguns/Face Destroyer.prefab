@@ -106,8 +106,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 100419fad9a8ec2458b7f5f32bd2626c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  gunConfig: {fileID: 0}
-  weaponUIData: {fileID: 0}
+  interactCanvas: {fileID: 0}
+  inventory: {fileID: 0}
+  itemBase: {fileID: 0}
 --- !u!1 &7268425896210736986
 GameObject:
   m_ObjectHideFlags: 0

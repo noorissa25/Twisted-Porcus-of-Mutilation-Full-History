@@ -11,6 +11,13 @@ public class EquipmentController : MonoBehaviour
     [SerializeField] private GameObject shotgunPrefab;
     [SerializeField] private ItemBase shotgunItemBase;
 
+    [SerializeField] private GameObject revolverPrefab;
+    [SerializeField] private ItemBase revolverItemBase;
+
+    [Header("Healing Prefabs")]
+    [SerializeField] private GameObject greenHealingPrefab;
+    [SerializeField] private ItemBase greenHealingItemBase;
+
     private SetBag equipmentBag;
     private GameObject spawnedWeapon;
 
@@ -73,41 +80,62 @@ public class EquipmentController : MonoBehaviour
     private void UpdateEquipment()
     {
         if (equipmentBag == null)
+        {
             return;
+        }
 
         foreach (SetSlot slot in equipmentBag.Slots)
         {
-            if (slot.Item == null)
+            if (slot.Key != "Weapon")
+            {
                 continue;
+            }
+            
+            if (slot.Item == null)
+            { 
+                UnequipCurrentWeapon();
+                return;
+            }
 
             if (slot.Item.Base == shotgunItemBase)
             {
-                EquipShotgun();
+                EquipWeaponPrefab(shotgunPrefab);
                 return;
             }
+
+            if (slot.Item.Base == revolverItemBase)
+            {
+                EquipWeaponPrefab(revolverPrefab);
+                return;
+            }
+
+            UnequipCurrentWeapon();
+            return;
         }
 
         UnequipCurrentWeapon();
     }
 
-    private void EquipShotgun()
+    private void EquipWeaponPrefab(GameObject weaponPrefab)
     {
-        if (spawnedWeapon != null)
-            return;
-
-        if (shotgunPrefab == null)
+        if (weaponPrefab == null)
         {
             Debug.LogWarning(
-                "EquipmentController: Shotgun Prefab is not assigned."
+                "EquipmentController: Weapon prefab is not assigned."
             );
             return;
         }
 
-        spawnedWeapon = Instantiate(shotgunPrefab);
+        // Remove the currently equipped weapon.
+        UnequipCurrentWeapon();
 
+        // Spawn the new weapon.
+        spawnedWeapon = Instantiate(weaponPrefab);
+
+        // Give it to the player's hand.
         playerControl.EquipWeapon(spawnedWeapon.transform);
 
-        Debug.Log("Shotgun equipped.");
+        Debug.Log("Equipped weapon: " + weaponPrefab.name);
     }
 
     private void UnequipCurrentWeapon()
