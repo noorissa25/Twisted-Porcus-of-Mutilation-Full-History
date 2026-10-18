@@ -1,8 +1,6 @@
-using Mono.Cecil.Cil;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Rendering;
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerControl : MonoBehaviour
@@ -29,6 +27,8 @@ public class PlayerControl : MonoBehaviour
     [Header("Weapon")]
     public Transform weaponHoldPoint;
     private Transform equippedWeapon;
+    private WeaponType currentWeapon = WeaponType.None;
+    private float pelletKnockback; // Controls the impulse applied per pellet
 
     [Header("Inventory")]
     public GameObject inventoryPanel;
@@ -50,8 +50,23 @@ public class PlayerControl : MonoBehaviour
     public int pelletsPerShot = 8; // 8 pellets are fired per trigger pull 
     public float pelletSpread = 5f; // Controls how widely the pellets fan out
     public float pelletDamage = 10f; // Each pellet deals 10 damage when it hits
-    public float pelletKnockback = 2f; // Controls the impulse applied per pellet
     public float fireCooldown = 0.8f; // Cooldown time between shots fired
+    public float shotgunPelletSpread = 5f;
+    public int shotgunPelletsPerShot = 8;
+    public AudioClip shotgunShotSound;
+    public float shotgunDamage = 10f;
+    public float shotgunRange = 30f;
+    public float shotgunFireCooldown = 0.8f;
+    public float shotgunKnockback = 2f;
+
+    [Header("Revolver Settings")]
+    public float revolverSpread = 1f;
+    public int revolverPelletsPerShot = 1;
+    public AudioClip revolverShotSound;
+    public float revolverDamage = 2.5f;
+    public float revolverRange = 12f;
+    public float revolverFireCooldown = 0.8f;
+    public float revolverKnockback = 0.4f;
 
     [Header("Ammo")]
     public int magazineCapacity = 6; // Max number of shells loaded
@@ -477,5 +492,44 @@ public class PlayerControl : MonoBehaviour
         isReloading = false;
 
         Debug.Log("Shotgun finished reloading!");
+    }
+
+    public void SetWeaponType(WeaponType weaponType)
+    {
+        currentWeapon = weaponType; 
+
+        switch (currentWeapon)
+        {
+            case WeaponType.Shotgun:
+                fireCooldown = 0.8f;
+                magazineCapacity = 5;
+                totalAmmo = magazineCapacity;
+                totalReserves = 10;
+                weaponShotSound = shotgunShotSound;
+                pelletSpread = shotgunPelletSpread;
+                pelletsPerShot = shotgunPelletsPerShot;
+                shootingRange = shotgunRange;
+                pelletDamage = shotgunDamage;
+                pelletKnockback = shotgunKnockback;
+                
+                break;
+
+            case WeaponType.Revolver:
+                fireCooldown = 0.35f;
+                magazineCapacity = 12;
+                totalAmmo = magazineCapacity;
+                totalReserves = 8;
+                weaponShotSound = revolverShotSound;
+                pelletSpread = revolverSpread;
+                pelletsPerShot = revolverPelletsPerShot;
+                shootingRange = revolverRange;
+                pelletDamage = revolverDamage;
+                break;
+
+            case WeaponType.None:
+                totalAmmo = 0;
+                weaponShotSound = null;
+                break;
+        }
     }
 }

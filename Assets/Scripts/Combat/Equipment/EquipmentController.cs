@@ -99,13 +99,13 @@ public class EquipmentController : MonoBehaviour
 
             if (slot.Item.Base == shotgunItemBase)
             {
-                EquipWeaponPrefab(shotgunPrefab);
+                EquipWeaponPrefab(shotgunPrefab, WeaponType.Shotgun);
                 return;
             }
 
             if (slot.Item.Base == revolverItemBase)
             {
-                EquipWeaponPrefab(revolverPrefab);
+                EquipWeaponPrefab(revolverPrefab, WeaponType.Revolver);
                 return;
             }
 
@@ -116,7 +116,7 @@ public class EquipmentController : MonoBehaviour
         UnequipCurrentWeapon();
     }
 
-    private void EquipWeaponPrefab(GameObject weaponPrefab)
+    private void EquipWeaponPrefab(GameObject weaponPrefab, WeaponType weaponType)
     {
         if (weaponPrefab == null)
         {
@@ -132,6 +132,9 @@ public class EquipmentController : MonoBehaviour
         // Spawn the new weapon.
         spawnedWeapon = Instantiate(weaponPrefab);
 
+        // Tell PlayerControl what weapon is equipped
+        playerControl.SetWeaponType(weaponType);
+
         // Give it to the player's hand.
         playerControl.EquipWeapon(spawnedWeapon.transform);
 
@@ -141,9 +144,11 @@ public class EquipmentController : MonoBehaviour
     private void UnequipCurrentWeapon()
     {
         if (spawnedWeapon == null)
-            return;
+        {
+            Destroy(spawnedWeapon);
+            spawnedWeapon = null;
+        }
 
-        Destroy(spawnedWeapon);
-        spawnedWeapon = null;
+        playerControl.SetWeaponType(WeaponType.None);
     }
 }

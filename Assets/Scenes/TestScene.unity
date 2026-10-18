@@ -326,8 +326,21 @@ MonoBehaviour:
   pelletsPerShot: 8
   pelletSpread: 5
   pelletDamage: 10
-  pelletKnockback: 8
   fireCooldown: 0.8
+  shotgunPelletSpread: 5
+  shotgunPelletsPerShot: 8
+  shotgunShotSound: {fileID: 8300000, guid: a42a25bfe713e63498febabb408fceea, type: 3}
+  shotgunDamage: 10
+  shotgunRange: 30
+  shotgunFireCooldown: 0.8
+  shotgunKnockback: 2
+  revolverSpread: 1
+  revolverPelletsPerShot: 1
+  revolverShotSound: {fileID: 8300000, guid: 99348524f0ef5b3469b6d1976f17370c, type: 3}
+  revolverDamage: 2.5
+  revolverRange: 30
+  revolverFireCooldown: 0.8
+  revolverKnockback: 2
   magazineCapacity: 6
   totalAmmo: 6
   totalReserves: 10
