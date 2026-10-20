@@ -9,9 +9,22 @@ namespace GDS.Core.UGUI {
         [NonSerialized] ListBag bag;
         public ListBag Bag => bag;
 
-        void Awake() {
-            if (bag == null) Init(data, false);
-            ghost = StoreLocator.Get().Ghost;
+        void Awake()
+        {
+            Initialize();
+        }
+
+        public void Initialize()
+        {
+            if (bag == null && data != null)
+            {
+                Init(data, false);
+            }
+
+            if (ghost == null)
+            {
+                ghost = StoreLocator.Get().Ghost;
+            }
         }
 
         public void Init(ListBag listBag, bool generateSlots = true) {

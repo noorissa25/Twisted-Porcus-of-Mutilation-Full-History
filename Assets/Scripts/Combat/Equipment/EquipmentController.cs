@@ -17,6 +17,10 @@ public class EquipmentController : MonoBehaviour
     [Header("Healing Prefabs")]
     [SerializeField] private GameObject greenHealingPrefab;
     [SerializeField] private ItemBase greenHealingItemBase;
+    [SerializeField] private GameObject redHealingPrefab;
+    [SerializeField] private ItemBase redHealingItemBase;
+    [SerializeField] private GameObject blueHealingPrefab;
+    [SerializeField] private ItemBase blueHealingItemBase;
 
     private SetBag equipmentBag;
     private GameObject spawnedWeapon;

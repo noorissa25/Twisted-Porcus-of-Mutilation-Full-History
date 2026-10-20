@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class GunInteract : WeaponInteract
+public class GunInteract : ItemInteract
 {
     [Header("Inventory")]
     [SerializeField] private InventoryGrid inventoryGrid;

@@ -2,7 +2,7 @@ using UnityEngine;
 using GDS.Core;
 using GDS.Core.UGUI;
 
-public class WeaponInteract : MonoBehaviour
+public class ItemInteract : MonoBehaviour
 {
     [Header("Interaction")]
     [SerializeField] private Canvas interactCanvas;
@@ -50,7 +50,8 @@ public class WeaponInteract : MonoBehaviour
 
     protected virtual void OnTriggerExit(Collider other)
     {
-        PlayerControl detectedPlayer = other.GetComponentInParent<PlayerControl>();
+        PlayerControl detectedPlayer =
+            other.GetComponentInParent<PlayerControl>();
 
         if (detectedPlayer == null ||
             detectedPlayer != playerInRange)
@@ -84,19 +85,29 @@ public class WeaponInteract : MonoBehaviour
     {
         if (inventory == null)
         {
-            Debug.LogError("No inventory assigned to " + gameObject.name);
-            return; 
+            Debug.LogError(
+                "No inventory assigned to " + gameObject.name
+            );
+            return;
         }
 
         if (itemBase == null)
         {
-            Debug.LogError("No ItemBase assigned to " + gameObject.name);
+            Debug.LogError(
+                "No ItemBase assigned to " + gameObject.name
+            );
             return;
         }
 
         if (inventory.Bag == null)
         {
-            Debug.LogError("Inventory ListBag is null.");
+            Debug.LogError(
+                $"Inventory ListBag is null!\n" +
+                $"ItemInteract object: {gameObject.name}\n" +
+                $"ItemInteract ID: {GetInstanceID()}\n" +
+                $"Inventory reference: {inventory.name}\n" +
+                $"Inventory ID: {inventory.GetInstanceID()}"
+            );
             return;
         }
 
@@ -104,7 +115,9 @@ public class WeaponInteract : MonoBehaviour
 
         var result = inventory.Bag.Add(item);
 
-        Debug.Log($"Picked up {item.Name}: {result}");
+        Debug.Log(
+            $"Picked up {item.Name}: {result}"
+        );
     }
 
     protected virtual void OnDisable()

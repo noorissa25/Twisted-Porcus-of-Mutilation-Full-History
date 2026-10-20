@@ -85,7 +85,7 @@ public class PlayerControl : MonoBehaviour
 
     private CharacterController characterController;
     private bool canMove = true;
-    private WeaponInteract nearbyInteractable;
+    private ItemInteract nearbyInteractable;
 
     private void Start()
     {
@@ -104,8 +104,19 @@ public class PlayerControl : MonoBehaviour
             reticle.SetActive(false);
         }
 
-        // Hide the inventory
-        inventoryPanel.gameObject.SetActive(false);
+        // Initialize the inventory data first, then hide the UI.
+        if (inventoryPanel != null)
+        {
+            GDS.Core.UGUI.ListBagView inventoryView =
+                inventoryPanel.GetComponent<GDS.Core.UGUI.ListBagView>();
+
+            if (inventoryView != null)
+            {
+                inventoryView.Initialize();
+            }
+
+            inventoryPanel.SetActive(false);
+        }
     }
 
     private void Update()
@@ -145,7 +156,7 @@ public class PlayerControl : MonoBehaviour
             {
                 if (nearbyInteractable != null)
                 {
-                    Debug.Log("E pressed - interacting with " + nearbyInteractable.name);
+                    Debug.Log("E pressed - interacting with " + nearbyInteractable);
 
                     nearbyInteractable.Interact();
                 }
@@ -242,15 +253,13 @@ public class PlayerControl : MonoBehaviour
     }
 
     // Called by an interactable when the player enters its range.
-    public void SetNearbyInteractable(
-        WeaponInteract interactable)
+    public void SetNearbyInteractable(ItemInteract interactable)
     {
         nearbyInteractable = interactable;
     }
 
     // Called when the player leaves that object's range.
-    public void ClearNearbyInteractable(
-        WeaponInteract interactable)
+    public void ClearNearbyInteractable(ItemInteract interactable)
     {
         if (nearbyInteractable == interactable)
         {
@@ -267,13 +276,12 @@ public class PlayerControl : MonoBehaviour
             return;
         }
 
-        // Stop tracking this weapon as a nearby pickup
-        WeaponInteract interaction = weaponRoot.GetComponent<WeaponInteract>();
-
-        if (interaction != null)
-        {
-            ClearNearbyInteractable(interaction);
-        }
+        //// Stop tracking this weapon as a nearby pickup
+        //ItemInteract interaction = weaponRoot.GetComponent<ItemInteract>();
+        //if (interaction != null)
+        //{
+        //    ClearNearbyInteractable(interaction);
+        //}
 
         // Stop physics from fighting the hand animation
         Rigidbody rb = weaponRoot.GetComponent<Rigidbody>();
