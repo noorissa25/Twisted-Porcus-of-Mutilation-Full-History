@@ -93,9 +93,7 @@ public class ItemInteract : MonoBehaviour
 
         if (itemBase == null)
         {
-            Debug.LogError(
-                "No ItemBase assigned to " + gameObject.name
-            );
+            Debug.LogError("No ItemBase assigned to " + gameObject.name);
             return;
         }
 

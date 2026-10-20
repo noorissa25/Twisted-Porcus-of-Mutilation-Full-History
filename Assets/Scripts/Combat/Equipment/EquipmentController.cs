@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using GDS.Core;
 
@@ -6,6 +7,7 @@ public class EquipmentController : MonoBehaviour
     [Header("References")]
     [SerializeField] private PlayerControl playerControl;
     [SerializeField] private GDS.Core.UGUI.SetBagView equipmentView;
+    [SerializeField] private HerbSystem healingHerb;
 
     [Header("Weapon Prefabs")]
     [SerializeField] private GameObject shotgunPrefab;
@@ -14,16 +16,20 @@ public class EquipmentController : MonoBehaviour
     [SerializeField] private GameObject revolverPrefab;
     [SerializeField] private ItemBase revolverItemBase;
 
-    [Header("Healing Prefabs")]
-    [SerializeField] private GameObject greenHealingPrefab;
+    [Header("Healing Items")]
     [SerializeField] private ItemBase greenHealingItemBase;
-    [SerializeField] private GameObject redHealingPrefab;
     [SerializeField] private ItemBase redHealingItemBase;
-    [SerializeField] private GameObject blueHealingPrefab;
     [SerializeField] private ItemBase blueHealingItemBase;
+
+    [Header("Healing Durations")]
+    [SerializeField] private float greenDuration = 10f;
+    [SerializeField] private float redDuration = 10f;
+    [SerializeField] private float blueDuration = 10f;
 
     private SetBag equipmentBag;
     private GameObject spawnedWeapon;
+
+    private Coroutine activeHealingCoroutine;
 
     private void Awake()
     {
@@ -37,7 +43,9 @@ public class EquipmentController : MonoBehaviour
     {
         if (equipmentView == null)
         {
-            Debug.LogWarning("EquipmentController: Equipment View is not assigned.");
+            Debug.LogWarning(
+                "EquipmentController: Equipment View is not assigned."
+            );
             return;
         }
 
@@ -84,43 +92,59 @@ public class EquipmentController : MonoBehaviour
     private void UpdateEquipment()
     {
         if (equipmentBag == null)
-        {
             return;
-        }
 
         foreach (SetSlot slot in equipmentBag.Slots)
         {
-            if (slot.Key != "Weapon")
+            if (slot.Key == "Weapon")
             {
-                continue;
+                HandleWeaponSlot(slot);
             }
-            
-            if (slot.Item == null)
-            { 
-                UnequipCurrentWeapon();
-                return;
-            }
-
-            if (slot.Item.Base == shotgunItemBase)
+            else if (slot.Key == "Healing Item")
             {
-                EquipWeaponPrefab(shotgunPrefab, WeaponType.Shotgun);
-                return;
+                HandleHealingSlot(slot);
             }
+        }
+    }
 
-            if (slot.Item.Base == revolverItemBase)
-            {
-                EquipWeaponPrefab(revolverPrefab, WeaponType.Revolver);
-                return;
-            }
+    // =========================================================
+    // WEAPON
+    // =========================================================
 
+    private void HandleWeaponSlot(SetSlot slot)
+    {
+        if (slot.Item == null)
+        {
             UnequipCurrentWeapon();
+            return;
+        }
+
+        if (slot.Item.Base == shotgunItemBase)
+        {
+            EquipWeaponPrefab(
+                shotgunPrefab,
+                WeaponType.Shotgun
+            );
+
+            return;
+        }
+
+        if (slot.Item.Base == revolverItemBase)
+        {
+            EquipWeaponPrefab(
+                revolverPrefab,
+                WeaponType.Revolver
+            );
+
             return;
         }
 
         UnequipCurrentWeapon();
     }
 
-    private void EquipWeaponPrefab(GameObject weaponPrefab, WeaponType weaponType)
+    private void EquipWeaponPrefab(
+        GameObject weaponPrefab,
+        WeaponType weaponType)
     {
         if (weaponPrefab == null)
         {
@@ -130,29 +154,159 @@ public class EquipmentController : MonoBehaviour
             return;
         }
 
-        // Remove the currently equipped weapon.
         UnequipCurrentWeapon();
 
-        // Spawn the new weapon.
         spawnedWeapon = Instantiate(weaponPrefab);
 
-        // Tell PlayerControl what weapon is equipped
         playerControl.SetWeaponType(weaponType);
-
-        // Give it to the player's hand.
         playerControl.EquipWeapon(spawnedWeapon.transform);
 
-        Debug.Log("Equipped weapon: " + weaponPrefab.name);
+        Debug.Log(
+            "Equipped weapon: " + weaponPrefab.name
+        );
     }
 
     private void UnequipCurrentWeapon()
     {
-        if (spawnedWeapon == null)
+        // Your original code had this backwards.
+        if (spawnedWeapon != null)
         {
             Destroy(spawnedWeapon);
             spawnedWeapon = null;
         }
 
-        playerControl.SetWeaponType(WeaponType.None);
+        if (playerControl != null)
+        {
+            playerControl.SetWeaponType(WeaponType.None);
+        }
+    }
+
+    // =========================================================
+    // HEALING ITEMS
+    // =========================================================
+
+    private void HandleHealingSlot(SetSlot slot)
+    {
+        if (slot.Item == null)
+        {
+            return;
+        }
+
+        if (slot.Item.Base == greenHealingItemBase)
+        {
+            StartHealingEffect(
+                HerbType.Green,
+                greenDuration
+            );
+
+            return;
+        }
+
+        if (slot.Item.Base == redHealingItemBase)
+        {
+            StartHealingEffect(
+                HerbType.Red,
+                redDuration
+            );
+
+            return;
+        }
+
+        if (slot.Item.Base == blueHealingItemBase)
+        {
+            StartHealingEffect(
+                HerbType.Blue,
+                blueDuration
+            );
+
+            return;
+        }
+    }
+
+    private void StartHealingEffect(
+        HerbType herbType,
+        float duration)
+    {
+        if (activeHealingCoroutine != null)
+        {
+            StopCoroutine(activeHealingCoroutine);
+        }
+
+        activeHealingCoroutine = StartCoroutine(
+            ProcessHealingItem(herbType, duration)
+        );
+    }
+
+    private IEnumerator ProcessHealingItem(
+        HerbType herbType,
+        float duration)
+    {
+        Debug.Log(
+            $"Started {herbType} herb effect for {duration} seconds."
+        );
+
+        // Apply the effect immediately.
+        ApplyHerbEffect(herbType);
+
+        // Wait while the game is actually running.
+        yield return new WaitForSeconds(duration);
+
+        Debug.Log(
+            $"{herbType} herb duration finished."
+        );
+
+        RemoveHealingItemFromEquipment();
+
+        // Do NOT remove the player effect here.
+        // The effect is permanent once applied.
+        activeHealingCoroutine = null;
+    }
+
+    private void ApplyHerbEffect(HerbType herbType)
+    {
+        switch (herbType)
+        {
+            case HerbType.Green:
+                Debug.Log("Green herb effect applied.");
+                // Apply green herb buff/debuff here.
+                healingHerb.UseHerb(herbType);
+                break;
+
+            case HerbType.Red:
+                Debug.Log("Red herb effect applied.");
+                // Apply red herb buff/debuff here.
+                healingHerb.UseHerb(herbType);
+                break;
+
+            case HerbType.Blue:
+                Debug.Log("Blue herb effect applied.");
+                // Apply blue herb buff/debuff here.
+                healingHerb.UseHerb(herbType);
+                break;
+        }
+    }
+
+    private void RemoveHealingItemFromEquipment()
+    {
+        if (equipmentBag == null)
+            return;
+
+        foreach (SetSlot slot in equipmentBag.Slots)
+        {
+            if (slot.Key != "Healing Item")
+                continue;
+
+            if (slot.Item == null)
+                return;
+
+            // We found the equipped healing item.
+            slot.Clear();
+
+            Debug.Log(
+                "Healing item removed from equipment."
+            );
+
+            return;
+        }
     }
 }
