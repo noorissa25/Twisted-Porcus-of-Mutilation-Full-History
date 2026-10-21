@@ -1,6 +1,8 @@
 using UnityEngine;
 using System.Collections;
 using Microlight.MicroBar;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class PlayerHealth : MonoBehaviour
 {
@@ -10,10 +12,18 @@ public class PlayerHealth : MonoBehaviour
     [SerializeField] private float maxHealth = 100f;
     [SerializeField] private float currentHealth = 100f;
 
+    [Header("Game Over Screen")]
+    public GameObject gameOverScreen;
+
+    [Header("Player Input Accessibility")] PlayerInput playerInput;
+
     public float MaxHealth => maxHealth; 
     public float CurrentHealth => currentHealth;
 
     private Coroutine regenerationCoroutine;
+
+    private bool isDead; 
+
 
     private void Start()
     {
@@ -88,7 +98,37 @@ public class PlayerHealth : MonoBehaviour
 
     private void Die()
     {
+        if (isDead)
+        {
+            return;
+        }
+
+        isDead = true;
+
         Debug.Log("Player died.");
+
+        if (playerInput != null)
+        {
+            playerInput.actions.Disable();
+        }
+
+        if (gameOverScreen != null)
+        {
+            gameOverScreen.SetActive(true);
+        }
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        Time.timeScale = 0f;
+    }
+
+    public void RestartGame()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(
+            SceneManager.GetActiveScene().buildIndex
+        );
     }
 
     private void Update()
