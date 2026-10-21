@@ -231,14 +231,18 @@ public class PlayerControl : MonoBehaviour
         {
             Vector2 mouseDelta = mouse.delta.ReadValue();
 
+            // Horizontal mouse movement rotates the player
             rotationY += mouseDelta.x * lookSpeed;
 
+            transform.rotation = Quaternion.Euler(0f, rotationY, 0f);
+
+            // Vertical mouse movement rotates only the camera
             rotationX -= mouseDelta.y * lookSpeed;
             rotationX = Mathf.Clamp(
                 rotationX, -lookXLimit, lookXLimit);
 
             cameraPivot.localRotation =
-                Quaternion.Euler(rotationX, rotationY, 0f);
+                Quaternion.Euler(rotationX, 0f, 0f);
         }
 
         // Locomotion animations
