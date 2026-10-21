@@ -1,0 +1,547 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+[RequireComponent(typeof(CharacterController))]
+public class PlayerControl : MonoBehaviour
+{
+    [Header("References")]
+    public Camera playerCamera;
+    public Transform cameraPivot;
+    public Animator animator;
+
+    [Header("Movement")]
+    public float walkSpeed = 6f;
+    public float runSpeed = 12f;
+    public float gravity = 10f;
+
+    [Header("Mouse Look")]
+    public float lookSpeed = 2f;
+    public float lookXLimit = 45f;
+
+    [Header("Crouching")]
+    public float defaultHeight = 2f;
+    public float crouchHeight = 1f;
+    public float crouchSpeed = 3f;
+
+    [Header("Weapon")]
+    public Transform weaponHoldPoint;
+    private Transform equippedWeapon;
+    private WeaponType currentWeapon = WeaponType.None;
+    private float pelletKnockback; // Controls the impulse applied per pellet
+
+    [Header("Inventory")]
+    public GameObject inventoryPanel;
+    private bool inventoryOpen;
+
+    [Header("Shooting")]
+    public GameObject reticle;
+    public float shootingRange = 100f;
+    public float weaponDamage = 25f;
+    public LayerMask shootableLayers = ~0;
+    public AudioSource weaponAudioSource;
+    public AudioClip weaponShotSound;
+
+    [Header("Muzzle Flash")]
+    public GameObject muzzleFlashPrefab;
+    public Transform muzzlePoint;
+
+    [Header("Shotgun Settings")]
+    public int pelletsPerShot = 8; // 8 pellets are fired per trigger pull 
+    public float pelletSpread = 5f; // Controls how widely the pellets fan out
+    public float pelletDamage = 10f; // Each pellet deals 10 damage when it hits
+    public float fireCooldown = 0.8f; // Cooldown time between shots fired
+    public float shotgunPelletSpread = 5f;
+    public int shotgunPelletsPerShot = 8;
+    public AudioClip shotgunShotSound;
+    public float shotgunDamage = 10f;
+    public float shotgunRange = 30f;
+    public float shotgunFireCooldown = 0.8f;
+    public float shotgunKnockback = 2f;
+
+    [Header("Revolver Settings")]
+    public float revolverSpread = 1f;
+    public int revolverPelletsPerShot = 1;
+    public AudioClip revolverShotSound;
+    public float revolverDamage = 2.5f;
+    public float revolverRange = 12f;
+    public float revolverFireCooldown = 0.8f;
+    public float revolverKnockback = 0.4f;
+
+    [Header("Ammo")]
+    public int magazineCapacity = 6; // Max number of shells loaded
+    public int totalAmmo = 6; // Number of shells currently loaded
+    public int totalReserves = 10;
+
+    [Header("Reload Settings")]
+    public float reloadTimePerShell = 0.6f;
+
+    private float nextFireTime = 0f;
+    private bool isAmmoFull = true;
+    private bool isReloading = false;
+    private Vector3 moveDirection = Vector3.zero;
+    private float rotationX;
+    private float rotationY;
+
+    private CharacterController characterController;
+    private bool canMove = true;
+    private ItemInteract nearbyInteractable;
+
+    private void Start()
+    {
+        characterController = GetComponent<CharacterController>();
+
+        animator = GetComponentInChildren<Animator>();
+
+        characterController.height = defaultHeight;
+
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+
+        // Hide the reticle at startup
+        if (reticle != null)
+        {
+            reticle.SetActive(false);
+        }
+
+        // Initialize the inventory data first, then hide the UI.
+        if (inventoryPanel != null)
+        {
+            GDS.Core.UGUI.ListBagView inventoryView =
+                inventoryPanel.GetComponent<GDS.Core.UGUI.ListBagView>();
+
+            if (inventoryView != null)
+            {
+                inventoryView.Initialize();
+            }
+
+            inventoryPanel.SetActive(false);
+        }
+    }
+
+    private void Update()
+    {
+        if (characterController == null)
+        {
+            return;
+        }
+
+        Keyboard keyboard = Keyboard.current;
+        Mouse mouse = Mouse.current;
+
+        Vector2 movement = Vector2.zero;
+
+        if (keyboard != null && keyboard.pKey.wasPressedThisFrame)
+        {
+            ToggleInventory();
+        }
+
+        if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
+        {
+            if (!isReloading && totalAmmo < magazineCapacity && totalReserves > 0)
+            {
+                StartCoroutine(ReloadShotgun());
+            }
+        }
+
+        if (keyboard != null)
+        {
+            if (keyboard.wKey.isPressed) movement.y += 1f;
+            if (keyboard.sKey.isPressed) movement.y -= 1f;
+            if (keyboard.dKey.isPressed) movement.x += 1f;
+            if (keyboard.aKey.isPressed) movement.x -= 1f;
+
+            // Interact with the nearby object by pressing E.
+            if (keyboard.eKey.wasPressedThisFrame)
+            {
+                if (nearbyInteractable != null)
+                {
+                    Debug.Log("E pressed - interacting with " + nearbyInteractable);
+
+                    nearbyInteractable.Interact();
+                }
+                else
+                {
+                    Debug.Log("E pressed, but no interactable is in range.");
+                }
+            }
+        }
+
+        if (equippedWeapon != null && Mouse.current != null &&
+            Mouse.current.leftButton.wasPressedThisFrame &&
+            !isReloading &&
+            totalAmmo > 0 &&
+            Time.time >= nextFireTime)
+        {
+            Shoot();
+            nextFireTime = Time.time + fireCooldown;
+        }
+
+        if (movement.sqrMagnitude > 1f)
+        {
+            movement.Normalize();
+        }
+
+        bool isRunning =
+            keyboard != null && keyboard.leftShiftKey.isPressed;
+
+        bool isCrouching =
+            keyboard != null &&
+            keyboard.rKey.isPressed &&
+            canMove;
+
+        float speed = isCrouching
+            ? crouchSpeed
+            : (isRunning ? runSpeed : walkSpeed);
+
+        characterController.height =
+            isCrouching ? crouchHeight : defaultHeight;
+
+        if (canMove)
+        {
+            Vector3 forward = transform.forward;
+            Vector3 right = transform.right;
+
+            Vector3 horizontalMovement =
+                (forward * movement.y + right * movement.x) * speed;
+
+            moveDirection.x = horizontalMovement.x;
+            moveDirection.z = horizontalMovement.z;
+        }
+        else
+        {
+            moveDirection.x = 0f;
+            moveDirection.z = 0f;
+        }
+
+        // Gravity
+        if (characterController.isGrounded && moveDirection.y < 0f)
+        {
+            moveDirection.y = -2f;
+        }
+        else
+        {
+            moveDirection.y -= gravity * Time.deltaTime;
+        }
+
+        characterController.Move(moveDirection * Time.deltaTime);
+
+        // Third-person camera
+        if (canMove && mouse != null && cameraPivot != null)
+        {
+            Vector2 mouseDelta = mouse.delta.ReadValue();
+
+            // Horizontal mouse movement rotates the player
+            rotationY += mouseDelta.x * lookSpeed;
+
+            transform.rotation = Quaternion.Euler(0f, rotationY, 0f);
+
+            // Vertical mouse movement rotates only the camera
+            rotationX -= mouseDelta.y * lookSpeed;
+            rotationX = Mathf.Clamp(
+                rotationX, -lookXLimit, lookXLimit);
+
+            cameraPivot.localRotation =
+                Quaternion.Euler(rotationX, 0f, 0f);
+        }
+
+        // Locomotion animations
+        if (animator != null)
+        {
+            animator.SetFloat(
+                "MoveX", movement.x, 0.1f, Time.deltaTime);
+
+            animator.SetFloat(
+                "MoveY", movement.y, 0.1f, Time.deltaTime);
+        }
+    }
+
+    // Called by an interactable when the player enters its range.
+    public void SetNearbyInteractable(ItemInteract interactable)
+    {
+        nearbyInteractable = interactable;
+    }
+
+    // Called when the player leaves that object's range.
+    public void ClearNearbyInteractable(ItemInteract interactable)
+    {
+        if (nearbyInteractable == interactable)
+        {
+            nearbyInteractable = null;
+        }
+    }
+
+    public void EquipWeapon(Transform weaponRoot)
+    {
+        if ((weaponRoot == null) || weaponHoldPoint == null)
+        {
+            Debug.LogWarning(
+                "Cannot equip weapon: hold pint is not assigned.");
+            return;
+        }
+
+        //// Stop tracking this weapon as a nearby pickup
+        //ItemInteract interaction = weaponRoot.GetComponent<ItemInteract>();
+        //if (interaction != null)
+        //{
+        //    ClearNearbyInteractable(interaction);
+        //}
+
+        // Stop physics from fighting the hand animation
+        Rigidbody rb = weaponRoot.GetComponent<Rigidbody>();
+
+        if (rb != null)
+        {
+            rb.isKinematic = true;
+            rb.useGravity = false;
+            rb.detectCollisions = false;
+        }
+
+        // Disable the pickup and physical colliders while held
+        foreach (Collider col in weaponRoot.GetComponentsInChildren<Collider>(true))
+        {
+            col.enabled = false;
+        }
+
+        // Attach the weapon to the hand 
+        weaponRoot.SetParent(weaponHoldPoint, false);
+        weaponRoot.localPosition = Vector3.zero;
+        weaponRoot.localRotation = Quaternion.identity;
+
+        equippedWeapon = weaponRoot;
+
+        if (reticle != null)
+        {
+            reticle.SetActive(true);
+        }
+
+        // Switch to the armed animation state 
+        if (animator != null)
+        {
+            animator.SetBool("IsArmed", true);
+        }
+
+        Debug.Log("Weapon equipped!");
+    }
+
+    private void ToggleInventory()
+    {
+        if (inventoryPanel == null)
+        {
+            Debug.LogWarning("Inventory Panel is not assigned.");
+            return;
+        }
+
+        inventoryOpen = !inventoryOpen;
+        inventoryPanel.SetActive(inventoryOpen);
+
+        if (inventoryOpen)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            Time.timeScale = 0f;
+        }
+        else
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+            Time.timeScale = 1f;
+        }
+
+        Debug.Log(inventoryOpen ? "Inventory opened." : "Inventory closed");
+    }
+
+    private void Shoot()
+    {
+        if (playerCamera == null)
+        {
+            Debug.LogWarning("Cannot shoot: Player Camera is not assigned!");
+            return;
+        }
+
+        if (totalAmmo > 0)
+        {
+            // Play the gunshot sound before checking what the shot hits.
+            if (weaponAudioSource != null && weaponShotSound != null)
+            {
+                weaponAudioSource.PlayOneShot(weaponShotSound);
+            }
+            else
+            {
+                Debug.LogWarning(
+                    "Gunshot sound cannot play: AudioSource or AudioClip is missing!");
+            }
+
+            // Spawn the muzzle flash at the barrel.
+            if (muzzleFlashPrefab != null && muzzlePoint != null)
+            {
+                GameObject flash = Instantiate(
+                    muzzleFlashPrefab,
+                    muzzlePoint.position,
+                    muzzlePoint.rotation
+                );
+
+                Destroy(flash, 2f);
+            }
+
+            for (int i = 0; i < pelletsPerShot; i++)
+            {
+                // Aim through the center of the screen.
+                Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+
+                // Give each pellet a slightly different direction
+                float spreadX = Random.Range(-pelletSpread, pelletSpread);
+
+                float spreadY = Random.Range(-pelletSpread, pelletSpread);
+
+                ray.direction = Quaternion.Euler(spreadY, spreadX, 0f) * ray.direction;
+
+                // Find all valid hits and check the nearest one first
+                RaycastHit[] hits = Physics.RaycastAll(
+                    ray,
+                    shootingRange,
+                    shootableLayers,
+                    QueryTriggerInteraction.Ignore
+                );
+
+                System.Array.Sort(
+                    hits,
+                    (a, b) => a.distance.CompareTo(b.distance)
+                );
+
+                bool pelletHitSomething = false;
+
+                foreach (RaycastHit hit in hits)
+                {
+                    // Ignore the player and anything attached to the player, 
+                    // including the weapon held in the player's hand. 
+                    if (hit.transform == transform ||
+                        hit.transform.IsChildOf(transform))
+                    {
+                        continue;
+                    }
+
+                    pelletHitSomething = true;
+
+                    Debug.Log(
+                        "Shot hit: " + hit.collider.name +
+                        " at " + hit.point);
+
+                    // Damage the target if it has a Health component
+                    Health targetHealth = hit.collider.GetComponentInParent<Health>();
+
+                    if (targetHealth != null)
+                    {
+                        targetHealth.TakeDamage(pelletDamage);
+                    }
+
+                    Debug.DrawLine(
+                        ray.origin,
+                        hit.point,
+                        Color.red,
+                        2f);
+
+                    // Apply physical knockback
+                    Rigidbody hitRigidbody = hit.collider.GetComponentInParent<Rigidbody>();
+
+                    if (hitRigidbody != null && !hitRigidbody.isKinematic)
+                    {
+                        Vector3 knockbackDirection = (ray.direction + Vector3.up * 0.15f)
+                            .normalized;
+
+                        hitRigidbody.AddForce(
+                            knockbackDirection * pelletKnockback,
+                            ForceMode.Impulse
+                        );
+                    }
+
+                    Debug.DrawLine(
+                        ray.origin,
+                        hit.point,
+                        Color.red,
+                        2f
+                    );
+
+                    // This pellet stops at its first valid hit
+                    break;
+                }
+
+                if (!pelletHitSomething)
+                {
+                    Debug.DrawRay(
+                        ray.origin,
+                        ray.direction * shootingRange,
+                        Color.red,
+                        2f
+                    );
+                }
+            }
+
+            totalAmmo--;
+
+            Debug.Log("Shotgun fired " + pelletsPerShot + " pellets.");
+        }
+    }
+
+    private IEnumerator ReloadShotgun()
+    {
+        isReloading = true;
+
+        Debug.Log("Shotgun is reloading...");
+
+        while (totalAmmo < magazineCapacity && totalReserves > 0)
+        {
+            // Wait before inserting the next shell
+            yield return new WaitForSeconds(reloadTimePerShell);
+
+            totalAmmo++;
+            totalReserves--;
+
+            Debug.Log("Shell loaded: " + totalAmmo + "/" + magazineCapacity + " | " + "Reserve shells: " + totalReserves);
+
+        }
+
+        isReloading = false;
+
+        Debug.Log("Shotgun finished reloading!");
+    }
+
+    public void SetWeaponType(WeaponType weaponType)
+    {
+        currentWeapon = weaponType; 
+
+        switch (currentWeapon)
+        {
+            case WeaponType.Shotgun:
+                fireCooldown = 0.8f;
+                magazineCapacity = 5;
+                totalAmmo = magazineCapacity;
+                totalReserves = 10;
+                weaponShotSound = shotgunShotSound;
+                pelletSpread = shotgunPelletSpread;
+                pelletsPerShot = shotgunPelletsPerShot;
+                shootingRange = shotgunRange;
+                pelletDamage = shotgunDamage;
+                pelletKnockback = shotgunKnockback;
+                
+                break;
+
+            case WeaponType.Revolver:
+                fireCooldown = 0.35f;
+                magazineCapacity = 12;
+                totalAmmo = magazineCapacity;
+                totalReserves = 8;
+                weaponShotSound = revolverShotSound;
+                pelletSpread = revolverSpread;
+                pelletsPerShot = revolverPelletsPerShot;
+                shootingRange = revolverRange;
+                pelletDamage = revolverDamage;
+                break;
+
+            case WeaponType.None:
+                totalAmmo = 0;
+                weaponShotSound = null;
+                break;
+        }
+    }
+}
