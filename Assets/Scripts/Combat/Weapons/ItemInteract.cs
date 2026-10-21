@@ -116,6 +116,8 @@ public class ItemInteract : MonoBehaviour
         Debug.Log(
             $"Picked up {item.Name}: {result}"
         );
+
+        //Destroy(gameObject);
     }
 
     protected virtual void OnDisable()
