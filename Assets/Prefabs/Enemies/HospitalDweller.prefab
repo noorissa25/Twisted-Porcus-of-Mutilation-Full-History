@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3957220918468667682}
   - component: {fileID: 3300819897320184126}
   - component: {fileID: 4310655959476894716}
+  - component: {fileID: 6003058689265899765}
   m_Layer: 0
   m_Name: HospitalDweller
   m_TagString: Untagged
@@ -121,6 +122,49 @@ MonoBehaviour:
   onDied:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &6003058689265899765
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 271600877648642163}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 520ec3454ee15476b9c1c6772d740d0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  animator: {fileID: 7899141130633996160}
+  walkSpeed: 1.6
+  runSpeed: 3.3
+  waypoints: []
+  randomWaypointOrder: 0
+  wanderRadius: 7
+  idleTimeRange: {x: 2, y: 5}
+  hearingMultiplier: 1
+  searchDuration: 5
+  unknownAttackerDistance: 6
+  sightRange: 14
+  darkSightRange: 5
+  sightAngle: 140
+  closeSenseRange: 2.5
+  loseSightTime: 3
+  sightBlockers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  alertDuration: 0
+  emergeOnSpawn: 1
+  emergeDuration: 2
+  flinchChance: 1
+  hurtStunDuration: 1
+  corpseLifetime: 8
+  damagedMaterial: {fileID: 0}
+  damagedLookThreshold: 0.5
+  bodyRenderer: {fileID: 0}
+  logStateChanges: 0
+  melee: {fileID: 0}
+  hitTime: 0.45
+  hitDuration: 1.2
 --- !u!1001 &798173494902920841
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -185,5 +229,10 @@ PrefabInstance:
 --- !u!4 &222190136187243258 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 578376449398627443, guid: 6dc4cf4496348884d8ee27743ae38562, type: 3}
+  m_PrefabInstance: {fileID: 798173494902920841}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &7899141130633996160 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 7389507112651452681, guid: 6dc4cf4496348884d8ee27743ae38562, type: 3}
   m_PrefabInstance: {fileID: 798173494902920841}
   m_PrefabAsset: {fileID: 0}
