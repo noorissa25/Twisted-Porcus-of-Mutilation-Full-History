@@ -127,16 +127,17 @@ public class PlayerControl : MonoBehaviour
         }
 
         Keyboard keyboard = Keyboard.current;
+        Gamepad gamepad = Gamepad.current;
         Mouse mouse = Mouse.current;
 
         Vector2 movement = Vector2.zero;
 
-        if (keyboard != null && keyboard.pKey.wasPressedThisFrame)
+        if (keyboard != null && (keyboard.pKey.wasPressedThisFrame || gamepad.startButton.wasPressedThisFrame))
         {
             ToggleInventory();
         }
 
-        if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
+        if (keyboard != null && (keyboard.rKey.wasPressedThisFrame || gamepad.buttonNorth.wasPressedThisFrame))
         {
             if (!isReloading && totalAmmo < magazineCapacity && totalReserves > 0)
             {
@@ -152,7 +153,7 @@ public class PlayerControl : MonoBehaviour
             if (keyboard.aKey.isPressed) movement.x -= 1f;
 
             // Interact with the nearby object by pressing E.
-            if (keyboard.eKey.wasPressedThisFrame)
+            if (keyboard.eKey.wasPressedThisFrame || gamepad.buttonSouth.wasPressedThisFrame)
             {
                 if (nearbyInteractable != null)
                 {
@@ -167,8 +168,13 @@ public class PlayerControl : MonoBehaviour
             }
         }
 
+        if (gamepad != null)
+        {
+            movement = gamepad.leftStick.ReadValue();
+        }
+
         if (equippedWeapon != null && Mouse.current != null &&
-            Mouse.current.leftButton.wasPressedThisFrame &&
+            (Mouse.current.leftButton.wasPressedThisFrame || gamepad.rightTrigger.wasPressedThisFrame) &&
             !isReloading &&
             totalAmmo > 0 &&
             Time.time >= nextFireTime)
@@ -226,7 +232,7 @@ public class PlayerControl : MonoBehaviour
 
         characterController.Move(moveDirection * Time.deltaTime);
 
-        // Third-person camera
+        // Third-person camera for mouse
         if (canMove && mouse != null && cameraPivot != null)
         {
             Vector2 mouseDelta = mouse.delta.ReadValue();
@@ -237,9 +243,26 @@ public class PlayerControl : MonoBehaviour
             transform.rotation = Quaternion.Euler(0f, rotationY, 0f);
 
             // Vertical mouse movement rotates only the camera
-            rotationX -= mouseDelta.y * lookSpeed;
-            rotationX = Mathf.Clamp(
-                rotationX, -lookXLimit, lookXLimit);
+            rotationX -= mouseDelta.y * lookSpeed * 0.5f;
+            rotationX = Mathf.Clamp(rotationX, -lookXLimit, lookXLimit);
+
+            cameraPivot.localRotation =
+                Quaternion.Euler(rotationX, 0f, 0f);
+        }
+
+        // Third-person camera for gamepad
+        if (canMove && gamepad.rightStick != null && cameraPivot != null)
+        {
+            Vector2 rightStickDelta = gamepad.rightStick.ReadValue();
+
+            // Horizontal mouse movement rotates the player
+            rotationY += rightStickDelta.x * lookSpeed;
+
+            transform.rotation = Quaternion.Euler(0f, rotationY, 0f);
+
+            // Vertical mouse movement rotates only the camera
+            rotationX -= rightStickDelta.y * lookSpeed * 0.5f;
+            rotationX = Mathf.Clamp(rotationX, -lookXLimit, lookXLimit);
 
             cameraPivot.localRotation =
                 Quaternion.Euler(rotationX, 0f, 0f);
