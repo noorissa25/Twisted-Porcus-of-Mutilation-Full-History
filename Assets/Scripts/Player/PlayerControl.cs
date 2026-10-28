@@ -132,12 +132,14 @@ public class PlayerControl : MonoBehaviour
 
         Vector2 movement = Vector2.zero;
 
-        if (keyboard != null && (keyboard.pKey.wasPressedThisFrame || gamepad.startButton.wasPressedThisFrame))
+        //if (keyboard != null && (keyboard.pKey.wasPressedThisFrame || gamepad.startButton.wasPressedThisFrame)) causing errors
+        if ((keyboard != null && keyboard.pKey.wasPressedThisFrame) || (gamepad != null && gamepad.startButton.wasPressedThisFrame))
         {
             ToggleInventory();
         }
 
-        if (keyboard != null && (keyboard.rKey.wasPressedThisFrame || gamepad.buttonNorth.wasPressedThisFrame))
+        //if (keyboard != null && (keyboard.rKey.wasPressedThisFrame || gamepad.buttonNorth.wasPressedThisFrame)) causing errors
+        if ((keyboard != null && keyboard.rKey.wasPressedThisFrame) || (gamepad != null && gamepad.buttonNorth.wasPressedThisFrame))
         {
             if (!isReloading && totalAmmo < magazineCapacity && totalReserves > 0)
             {
@@ -153,7 +155,8 @@ public class PlayerControl : MonoBehaviour
             if (keyboard.aKey.isPressed) movement.x -= 1f;
 
             // Interact with the nearby object by pressing E.
-            if (keyboard.eKey.wasPressedThisFrame || gamepad.buttonSouth.wasPressedThisFrame)
+            //if (keyboard.eKey.wasPressedThisFrame || gamepad.buttonSouth.wasPressedThisFrame)
+            if (keyboard.eKey.wasPressedThisFrame || (gamepad != null && gamepad.buttonSouth.wasPressedThisFrame))
             {
                 if (nearbyInteractable != null)
                 {
@@ -173,8 +176,13 @@ public class PlayerControl : MonoBehaviour
             movement = gamepad.leftStick.ReadValue();
         }
 
-        if (equippedWeapon != null && Mouse.current != null &&
-            (Mouse.current.leftButton.wasPressedThisFrame || gamepad.rightTrigger.wasPressedThisFrame) &&
+        // if (equippedWeapon != null && Mouse.current != null &&
+        //     (Mouse.current.leftButton.wasPressedThisFrame || gamepad.rightTrigger.wasPressedThisFrame) &&
+        //     !isReloading &&
+        //     totalAmmo > 0 &&
+        //     Time.time >= nextFireTime)
+        if (equippedWeapon != null && ((mouse != null && mouse.leftButton.wasPressedThisFrame) ||
+            (gamepad != null && gamepad.rightTrigger.wasPressedThisFrame)) &&
             !isReloading &&
             totalAmmo > 0 &&
             Time.time >= nextFireTime)
@@ -251,7 +259,8 @@ public class PlayerControl : MonoBehaviour
         }
 
         // Third-person camera for gamepad
-        if (canMove && gamepad.rightStick != null && cameraPivot != null)
+        //if (canMove && gamepad.rightStick != null && cameraPivot != null)
+        if (canMove && gamepad != null && cameraPivot != null)
         {
             Vector2 rightStickDelta = gamepad.rightStick.ReadValue();
 
