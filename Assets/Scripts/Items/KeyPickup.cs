@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 
 namespace MagiciansForHire.Items
 {
@@ -38,6 +39,7 @@ namespace MagiciansForHire.Items
 
         private Vector3 startPosition;
         private bool collected;
+        private bool playerInRange = false;
 
         public string KeyName
         {
@@ -67,6 +69,11 @@ namespace MagiciansForHire.Items
             transform.Rotate(0f, spinSpeed * Time.deltaTime, 0f, Space.World);
             float bob = Mathf.Sin(Time.time * bobSpeed) * bobHeight;
             transform.position = startPosition + Vector3.up * bob;
+            if (playerInRange && !collected && Keyboard.current != null &&
+                Keyboard.current.eKey.wasPressedThisFrame) //collect the key only when the player is nearby and presses E
+                {
+                    Collect();
+                }
         }
 
         private void OnTriggerEnter(Collider other)
@@ -76,7 +83,16 @@ namespace MagiciansForHire.Items
                 return;
             }
 
-            Collect();
+            //Collect();
+            playerInRange = true;
+        }
+
+        private void OnTriggerExit(Collider other)
+        {
+            if (IsPlayer(other))
+            {
+                playerInRange = false;
+            }
         }
 
         private void Collect()
