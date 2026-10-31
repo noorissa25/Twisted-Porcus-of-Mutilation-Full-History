@@ -1,0 +1,77 @@
+using UnityEngine;
+using MagiciansForHire.Items;
+using UnityEngine.InputSystem;
+using System.Collections;
+
+public class DoorLockSystem : MonoBehaviour
+{
+    public AutomaticDoor targetDoor; //references to the door being locked
+    public GameObject lockVisuals; //references to chain and lock
+    public string requiredKeyName = "CafeteriaKey"; //name of key for that named door
+
+    private bool isUnlocked = false; //door has been unlocked
+    private bool playerNearby = false; //player is near to interact
+
+    private void Update()
+    {
+        if (playerNearby && !isUnlocked && Keyboard.current != null && Keyboard.current.kKey.wasPressedThisFrame)
+        { //player uses key k when they are nearby the door to unlock it
+            if (KeyPickup.HasKey(requiredKeyName)) //is it the required key
+            {
+                UnlockDoor();
+            }
+            else 
+            {
+                Debug.Log("You need the " + requiredKeyName + "."); //when key is missing
+            }
+        }
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Player")) //when player enters the lock's interaction area
+        {
+            playerNearby = true;
+        }
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.CompareTag("Player")) //stop allowinginteraction when the player leaves the area
+        {
+            playerNearby = false;
+        }
+    }
+
+    private void UnlockDoor()
+    {
+        isUnlocked = true; //door is unlocked so it cannot be unlocked again
+        targetDoor.isLocked = false; //disable the door's locked state
+
+        //cafeteriaDoor.doorAnimator.SetBool("IsOpen", true);
+
+        StartCoroutine(HideLockVisuals()); //start the chain and lock remove animation 
+
+        Debug.Log(requiredKeyName + " door unlocked!");
+    }
+
+    private IEnumerator HideLockVisuals()
+    {
+        Vector3 originalScale = lockVisuals.transform.localScale; //store the orginal size of the chain and lock
+        float duration = 3f; //shrinking animation for 3 seconds
+        float elapsed = 0f;
+
+        while (elapsed < duration) //shrink the chain and lock until they disappear
+        {
+            elapsed += Time.deltaTime;
+        
+        float progress = Mathf.Clamp01(elapsed/duration); //calc animation progress from 0 to 1
+        lockVisuals.transform.localScale = Vector3.Lerp(originalScale, Vector3.zero, progress); //reduce the visuals' scales to zero
+        yield return null; //wait until the next frame before continuing
+        }
+        lockVisuals.SetActive(false); //hide the chains and lock
+        //targetDoor.doorAnimator.SetBool("IsOpen", true); //open the door once the lock and chains disappear
+    }
+    
+
+}
