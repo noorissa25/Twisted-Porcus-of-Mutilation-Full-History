@@ -3,8 +3,10 @@ using System.Collections;
 using Microlight.MicroBar;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using MagiciansForHire.Combat;
 
-public class PlayerHealth : MonoBehaviour
+// IDamageable lets monsters hurt the player (melee swipes, thrown goop, etc.)
+public class PlayerHealth : MonoBehaviour, IDamageable
 {
     [SerializeField] MicroBar healthBar;
     
@@ -19,6 +21,15 @@ public class PlayerHealth : MonoBehaviour
 
     public float MaxHealth => maxHealth; 
     public float CurrentHealth => currentHealth;
+
+    // YP: For IDamageable. The player is alive until their health reaches zero
+    public bool IsAlive
+    {
+        get
+        {
+            return !isDead && currentHealth > 0f;
+        }
+    }
 
     private Coroutine regenerationCoroutine;
 
@@ -41,6 +52,12 @@ public class PlayerHealth : MonoBehaviour
         {
             Die();
         }
+    }
+
+    // YP: Overloaded function for IDamageable. This called by monster attacks and projectiles when they hit the player.
+    public void TakeDamage(DamageInfo damage)
+    {
+        TakeDamage(damage.Amount);
     }
 
     public void HealOverTime(float amount, float duration)

@@ -1263,6 +1263,10 @@ PrefabInstance:
       propertyPath: healthBar
       value: 
       objectReference: {fileID: 687427702}
+    - target: {fileID: 8138540968026113355, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
+      propertyPath: gameOverScreen
+      value: 
+      objectReference: {fileID: 1940867789}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3676,6 +3680,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5b243e86a305ec748bcb7fd2b4b18293, type: 3}
+--- !u!1 &1940867789 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1115097143741903618, guid: 2793ed1284d3159439e57af806924a57, type: 3}
+  m_PrefabInstance: {fileID: 526405800}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1941560058 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8610500939473560750, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
