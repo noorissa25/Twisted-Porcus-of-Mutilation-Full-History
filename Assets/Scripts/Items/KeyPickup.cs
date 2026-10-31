@@ -31,6 +31,8 @@ namespace MagiciansForHire.Items
         [Header("Inspector hooks for things like (sounds, VFX, UI)")]
         public UnityEvent onPickedUp = new UnityEvent();
 
+        [Header("Key Pickup Notification")]
+        public NotificationUI notificationUI; //reference to the notification panel
         // Raised whenever any key is picked up. The string is the key's name
         public static event Action<string> KeyCollected;
 
@@ -109,7 +111,8 @@ namespace MagiciansForHire.Items
             {
                 onPickedUp.Invoke();
             }
-
+            string keyDisplayName = keyName.Replace("Key", " Key");
+            notificationUI.ShowNotification("Picked up " + keyDisplayName + "!");
             Debug.Log($"Picked up the {keyName}");
             Destroy(gameObject);
         }

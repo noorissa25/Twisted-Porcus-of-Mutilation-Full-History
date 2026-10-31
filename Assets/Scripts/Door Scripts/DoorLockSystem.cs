@@ -8,6 +8,7 @@ public class DoorLockSystem : MonoBehaviour
     public AutomaticDoor targetDoor; //references to the door being locked
     public GameObject lockVisuals; //references to chain and lock
     public string requiredKeyName = "CafeteriaKey"; //name of key for that named door
+    public NotificationUI notificationUI; //reference to the notification system
 
     private bool isUnlocked = false; //door has been unlocked
     private bool playerNearby = false; //player is near to interact
@@ -22,7 +23,9 @@ public class DoorLockSystem : MonoBehaviour
             }
             else 
             {
-                Debug.Log("You need the " + requiredKeyName + "."); //when key is missing
+                string keyDisplayName = requiredKeyName.Replace("Key", " Key");
+                notificationUI.ShowNotification("You need the " + keyDisplayName + " to unlock this area.");
+                // Debug.Log("You need the " + requiredKeyName + "."); //when key is missing
             }
         }
     }
@@ -51,8 +54,9 @@ public class DoorLockSystem : MonoBehaviour
         //cafeteriaDoor.doorAnimator.SetBool("IsOpen", true);
 
         StartCoroutine(HideLockVisuals()); //start the chain and lock remove animation 
-
-        Debug.Log(requiredKeyName + " door unlocked!");
+        string areaName = requiredKeyName.Replace("Key", "");
+        notificationUI.ShowNotification(areaName + " unlocked!");
+        // Debug.Log(requiredKeyName + " door unlocked!");
     }
 
     private IEnumerator HideLockVisuals()
