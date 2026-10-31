@@ -98,6 +98,15 @@ namespace MagiciansForHire.Systems
             Vector3 pushPoint = new Vector3(hit.point.x, body.worldCenterOfMass.y, hit.point.z);
             body.AddForceAtPosition(pushDirection * (targetSpeed - currentSpeed) * body.mass, pushPoint, ForceMode.Impulse);
 
+            // Bumping into a noisy prop makes noise. How hard depends on how fast we were going,
+            // so sneaking into a box is quiet and running into one is loud.
+            // (NoisyProp's cooldown stops this from firing every frame while we keep pushing.)
+            NoisyProp noisyProp = body.GetComponent<NoisyProp>();
+            if (noisyProp != null)
+            {
+                noisyProp.Bump(recentSpeed, hit.point);
+            }
+
             if (logPushes)
             {
                 Debug.Log($"PropPusher: pushed {body.name} toward {pushDirection} at {targetSpeed:F1} m/s", body);

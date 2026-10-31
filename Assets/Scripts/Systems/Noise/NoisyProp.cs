@@ -29,6 +29,10 @@ namespace MagiciansForHire.Systems
         [Tooltip("Random pitch change for each hit so repeated hits don't sound identical.")]
         [SerializeField, Range(0f, 0.5f)] private float pitchVariation = 0.1f;
 
+        [Header("Debug")]
+        [Tooltip("Print every noise this prop makes and how far it carries.")]
+        [SerializeField] private bool logNoises = false;
+
         // Props settle onto the floor when the scene starts. Ignore those first hits.
         private const float StartupGracePeriod = 1f;
 
@@ -45,9 +49,23 @@ namespace MagiciansForHire.Systems
             nextNoiseTime = Time.time + StartupGracePeriod;
         }
 
+        // The prop slammed into something (a wall, the floor after falling, another prop)
         private void OnCollisionEnter(Collision collision)
         {
-            float impactSpeed = collision.relativeVelocity.magnitude;
+            MakeNoise(collision.relativeVelocity.magnitude, collision.GetContact(0).point, collision.collider.name);
+        }
+
+        // Something hit this prop that doesn't show up as a physics collision.
+        // The player bumping into it is the main one: the player's CharacterController doesn't
+        // trigger OnCollisionEnter, and a shoved prop just slides along the floor without a new hit.
+        // PropPusher calls this when the player shoves the prop.
+        public void Bump(float impactSpeed, Vector3 point)
+        {
+            MakeNoise(impactSpeed, point, "the player");
+        }
+
+        private void MakeNoise(float impactSpeed, Vector3 point, string hitBy)
+        {
             if (impactSpeed < minImpactSpeed || Time.time < nextNoiseTime)
             {
                 return;
@@ -57,10 +75,15 @@ namespace MagiciansForHire.Systems
 
             // 0 for the softest hit that counts, 1 for the hardest
             float strength = Mathf.InverseLerp(minImpactSpeed, maxImpactSpeed, impactSpeed);
-            Vector3 hitPoint = collision.GetContact(0).point;
 
-            NoiseSystem.Emit(hitPoint, Mathf.Lerp(minNoiseRadius, maxNoiseRadius, strength), gameObject);
+            float radius = Mathf.Lerp(minNoiseRadius, maxNoiseRadius, strength);
+            NoiseSystem.Emit(point, radius, gameObject);
             PlayImpactSound(strength);
+
+            if (logNoises)
+            {
+                Debug.Log($"NoisyProp: {name} hit by {hitBy} at {impactSpeed:F1} m/s, noise heard up to {radius:F1} m", this);
+            }
         }
 
         private void PlayImpactSound(float strength)
