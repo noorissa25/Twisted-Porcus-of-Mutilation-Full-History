@@ -29,12 +29,24 @@ namespace MagiciansForHire.Systems
         [SerializeField] private AudioClip[] crunchSounds;
         [SerializeField, Range(0f, 0.5f)] private float pitchVariation = 0.15f;
 
+        [Header("Debug")]
+        [Tooltip("Print every crunch and how far it carries.")]
+        [SerializeField] private bool logNoises = false;
+
         private AudioSource audioSource;
 
         // The player while they are standing on the glass, null otherwise
         private Transform player;
+        private CharacterController playerController;
         private Vector3 lastPlayerPosition;
         private float distanceSinceLastStep;
+
+        // The player has more than one collider (body, weapon...), and each one enters and leaves
+        // the glass on its own. Count them so we only treat the player as "off the glass" when all of them have left.
+        private int playerCollidersOnGlass;
+
+        // Below this speed (m/s) the player is standing still, so no crunch
+        private const float StandingStillSpeed = 0.1f;
 
         private void Awake()
         {
@@ -53,7 +65,16 @@ namespace MagiciansForHire.Systems
                 return;
             }
 
+            playerCollidersOnGlass++;
+
+            // Already on the glass with another collider, nothing new happened
+            if (player != null)
+            {
+                return;
+            }
+
             player = playerRoot;
+            playerController = player.GetComponent<CharacterController>();
             lastPlayerPosition = player.position;
             // Crunch on the very first step onto the glass
             distanceSinceLastStep = stepDistance;
@@ -61,9 +82,17 @@ namespace MagiciansForHire.Systems
 
         private void OnTriggerExit(Collider other)
         {
-            if (player != null && FindPlayer(other) == player)
+            if (player == null || FindPlayer(other) != player)
             {
+                return;
+            }
+
+            playerCollidersOnGlass--;
+            if (playerCollidersOnGlass <= 0)
+            {
+                playerCollidersOnGlass = 0;
                 player = null;
+                playerController = null;
             }
         }
 
@@ -103,14 +132,39 @@ namespace MagiciansForHire.Systems
                 return;
             }
 
+            // Use the controller's speed when we have it. Working it out from one frame's movement
+            // is unreliable (some frames the player barely moves) and made every crunch sound like sneaking.
+            float playerSpeed;
+            if (playerController != null)
+            {
+                Vector3 velocity = playerController.velocity;
+                velocity.y = 0f;
+                playerSpeed = velocity.magnitude;
+            }
+            else
+            {
+                playerSpeed = distance / Time.deltaTime;
+            }
+
+            // Standing on the glass doesn't crunch, only stepping on it does
+            if (playerSpeed < StandingStillSpeed)
+            {
+                return;
+            }
+
             distanceSinceLastStep = 0f;
 
             // 0 when sneaking, 1 when running
-            float playerSpeed = distance / Time.deltaTime;
             float loudness = Mathf.InverseLerp(sneakSpeed, runSpeed, playerSpeed);
 
-            NoiseSystem.Emit(player.position, Mathf.Lerp(sneakNoiseRadius, runNoiseRadius, loudness), player.gameObject);
+            float radius = Mathf.Lerp(sneakNoiseRadius, runNoiseRadius, loudness);
+            NoiseSystem.Emit(player.position, radius, player.gameObject);
             PlayCrunch(loudness);
+
+            if (logNoises)
+            {
+                Debug.Log($"GlassShards: crunch at {playerSpeed:F1} m/s, noise heard up to {radius:F1} m", this);
+            }
         }
 
         private void PlayCrunch(float loudness)
