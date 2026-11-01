@@ -41,6 +41,10 @@ namespace MagiciansForHire.Items
         private bool hasBeenRead;
         private float timeScaleBeforeReading = 1f;
 
+        // The note that's open right now (shared by every chart), so only one can be open at a time
+        private static PatientChart openChart;
+        private static int lastClosedFrame = -1;
+
         public bool HasBeenRead
         {
             get
@@ -69,7 +73,11 @@ namespace MagiciansForHire.Items
                     Close();
                 }
             }
-            else if (InteractPressed())
+            // Only one note open at a time. When two charts are close together the player is in range of both,
+            // and one E press used to open both. The second one then remembered "paused" as the speed to go back to,
+            // so the game stayed frozen after closing. Also skip the frame a note was closed, or the same E
+            // that closed one note would open the one next to it.
+            else if (openChart == null && Time.frameCount != lastClosedFrame && InteractPressed())
             {
                 Open();
             }
@@ -111,6 +119,7 @@ namespace MagiciansForHire.Items
             }
 
             isReading = true;
+            openChart = this;
             SetPromptVisible(false);
 
             if (titleText != null)
@@ -147,6 +156,11 @@ namespace MagiciansForHire.Items
         private void Close()
         {
             isReading = false;
+            if (openChart == this)
+            {
+                openChart = null;
+            }
+            lastClosedFrame = Time.frameCount;
 
             if (readingPanel != null)
             {
@@ -204,6 +218,14 @@ namespace MagiciansForHire.Items
             }
 
             return false;
+        }
+
+        // Same fix as KeyPickup: static variables need to be reset when we press Play
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            openChart = null;
+            lastClosedFrame = -1;
         }
     }
 }
