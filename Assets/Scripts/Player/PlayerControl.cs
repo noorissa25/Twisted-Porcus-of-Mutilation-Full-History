@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using MagiciansForHire.Combat;
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerControl : MonoBehaviour
@@ -459,12 +460,14 @@ public class PlayerControl : MonoBehaviour
                         "Shot hit: " + hit.collider.name +
                         " at " + hit.point);
 
-                    // Damage the target if it has a Health component
-                    Health targetHealth = hit.collider.GetComponentInParent<Health>();
+                    // YP: Damage the target if it can take damage (monsters, or anything else that is IDamageable)
+                    IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
 
-                    if (targetHealth != null)
+                    if (target != null && target.IsAlive)
                     {
-                        targetHealth.TakeDamage(pelletDamage);
+                        // YP: Passing the player as the source lets a monster know who shot it. This way it can come after them
+                        DamageInfo damage = new DamageInfo(pelletDamage, hit.point, ray.direction, gameObject);
+                        target.TakeDamage(damage);
                     }
 
                     Debug.DrawLine(
