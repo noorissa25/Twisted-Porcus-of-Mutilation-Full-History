@@ -152,17 +152,4 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     {
         Application.Quit();
     }
-
-    private void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.K))
-        {
-            TakeDamage(10f);
-        }
-
-        if (Input.GetKeyDown(KeyCode.H))
-        {
-            HealOverTime(10f, 10f);
-        }
-    }
 }
