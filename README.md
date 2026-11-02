@@ -1,12 +1,24 @@
-# Twisted Porcus 
+# Twisted Porcus of Mutilation
 
 ## Overview
+ Twisted Porcus of Mutilation is 3D horror game that explores 3D game design and implementation. Our team was inspired by several horror games and settings such as Resident Evil and 1980s/90s hospitals. The game features over shoulder gun combat, an organized inventory system, resource management, challenging enemies and thoughtful level design. 
 
 ## Start Scene
 
 ## How To Play
+In Twisted Porcus of Mutilation, the player's main goal is to explorer the Abandoned Hospital for keys to unlock new areas to gain access to the final boss. The final boss holds the Master Key, a special item that allows the player to escape the hospital. Throughout their survival adventure, the player will need to find weapons and healing herbs wot fend themseleves from the creatures lurking the hospital. 
 
-## Technology Requirements
+### Controls
+
+| Action | Keyboard | Xbox |
+|---|---|---|
+| Move | WASD | Left Stick |
+| Camera | Mouse | Right Stick | 
+| Interact | E | A | 
+| Open Doors | K | ----- | 
+| Pause/Open Inventory | P | Start | 
+
+## Observation of Technology Requirements
 
 ## Known Problem Areas
 
@@ -41,6 +53,7 @@
 - Used NavMesh for the asylum asset so that the monsters can find paths through the map
 - Placed the goop monster and final boss
 - Added the death screen
+
 ### Aditi
 **Scripts**
 - HospitalDwellerAI.cs –  Monster that moves slowly around the hospital and attacks the player when they come into view.
