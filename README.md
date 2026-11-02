@@ -17,7 +17,30 @@
 ### Monia 
 
 ### Yash 
+**Scripts**
+- Combat/DamageInfo.cs - holds all of the details of a single hit. Like how much damage it does, where it landed, which direction, and who caused it.
+- Combat/Health.cs - Interface class for anything that can be hurt, so weapons and monsters can damage things without explicitly knowing what they are hitting
+- Combat/IDamageable.cs - A class for the hit points for monsters. Includes events for when they take damage, change health, or die.
+- Combat/MeleeAttack.cs - Reusable class for close range hits that only connects if the target is still in range and in front of the attacker when it lands so that the player can dodge it.
+- Combat/Projectile.cs - A class to enable projectiles damaging what it hits. It spawns an impact effect.
+- Combat/ProjectileThrower.cs - A class to spawn and aim projectiles in an arm that lands on the target and checks for a clear shot and a cooldown before firing again.
+- DebugTools/DebugClickToDamage.cs - A test tool we used early on to make sure the damage interface class works as intended.
+- DebugTools/DebugFlyCamera.cs - A test tool we used early on to fly through the rendered map to move around the level.
+- Enemies/MonsterAI.cs - A state machine class that is used and shared by every monster.
+- Enemies/GoopMonster/GoopMonsterAI.cs - Monster that throws goop balls at the player.
+- Enemies/PigMonster/PigMonsterAI.cs - A melee monster that bites or punches.
+- Enemies/FinalBoss/FinalBossAI.cs - The AI for the final boss. This class was used originally but sort of replaced by DrHallowayAI.
+- Enemies/FinalBoss/DrHallowayAI.cs - The final boss who slashes his blade and shoots bolts at range. When at low health it speeds up.
+- Enemies/FinalBoss/BossNameBanner.cs - Floating red banner above the boss to signify that he is the boss.
+- Items/DropOnDeath.cs - Spawns at item when its object dies.
+- Items/KeyPickup.cs - A spinning, bobbing key that the player picks up by walking into it.
+- Systems/NoiseSystem.cs - A sound system class that uses a design pattern where any object that interacts with sound can register to the interface and determine if that object cares about the sound that was made.
 
+**Level design**
+- Created LockerRoom.unity, which became the main game scene.
+- Used NavMesh for the asylum asset so that the monsters can find paths through the map
+- Placed the goop monster and final boss
+- Added the death screen
 ### Aditi
 
 ### Noor 
