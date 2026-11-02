@@ -33,6 +33,8 @@ namespace MagiciansForHire.Items
 
         [Header("Key Pickup Notification")]
         public NotificationUI notificationUI; //reference to the notification panel
+        [Header("Interaction Prompt")]
+        [SerializeField] private GameObject interactionPrompt; //World-space [E] interact popup
         // Raised whenever any key is picked up. The string is the key's name
         public static event Action<string> KeyCollected;
 
@@ -63,6 +65,10 @@ namespace MagiciansForHire.Items
 
             // Make sure the collider is a trigger so the player walks into it instead of bumping into it
             GetComponent<Collider>().isTrigger = true;
+            if (interactionPrompt != null) //keep the interaction prompt hidden until the player approaches.
+            {
+                interactionPrompt.SetActive(false);
+            }
         }
 
         private void Update()
@@ -87,6 +93,10 @@ namespace MagiciansForHire.Items
 
             //Collect();
             playerInRange = true;
+            if (interactionPrompt != null) //show [E] Interact when the player enters the key's trigger
+            {
+                interactionPrompt.SetActive(true);
+            }
         }
 
         private void OnTriggerExit(Collider other)
@@ -94,12 +104,20 @@ namespace MagiciansForHire.Items
             if (IsPlayer(other))
             {
                 playerInRange = false;
+                if (interactionPrompt != null) //hide the prompt when the player leaves the interaction range.
+                {
+                    interactionPrompt.SetActive(false);
+                }
             }
         }
 
         private void Collect()
         {
             collected = true;
+             if (interactionPrompt != null) //hide the interaction prompt after collecting the key
+            {
+                interactionPrompt.SetActive(false);
+            }
             CollectedKeys.Add(keyName);
 
             if (KeyCollected != null)
