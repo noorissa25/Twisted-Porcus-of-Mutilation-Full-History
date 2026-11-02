@@ -4,7 +4,7 @@
  Twisted Porcus of Mutilation is 3D horror game that explores 3D game design and implementation. Our team was inspired by several horror games and settings such as Resident Evil and 1980s/90s hospitals. The game features over shoulder gun combat, an organized inventory system, resource management, challenging enemies and thoughtful level design. 
 
 ## Start Scene
-In our porject, the start scene file is called "StartMenu.unity". This scene contains the title of our game, alongside a "start game" button to advance the player to the opening level of the game. 
+In our project, the start scene file is called "StartMenu.unity". This scene contains the title of our game, alongside a "start game" button to advance the player to the opening level of the game. 
 
 ## How To Play
 In Twisted Porcus of Mutilation, the player's main goal is to explorer the Abandoned Hospital for keys to unlock new areas to gain access to the final boss. The final boss holds the Master Key, a special item that allows the player to escape the hospital. Throughout their survival adventure, the player will need to find weapons and healing herbs wot fend themseleves from the creatures lurking the hospital. 
@@ -20,7 +20,14 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 | Pause/Open Inventory | P | Start | 
 
 ## Observation of Technology Requirements
-
+- Start Menu: Observe the start screen and the start button which allows the user to transition into the game
+- Player Ability: Player's functionality when moving, running, or walking throughout the hospital when armed/unarmed.
+- Weapons: Examine the capability to pickup weapons and shoot as well as reload them.
+- Doors and Keys: Observe different rooms in the hospital such as the cafeteria or the office to see automatic doors, key collection, and unlocking animations.
+- Enemies: Explore the hospital to see various monsters such as pig monsters, goop monsters, and hospital dwellers that have the ability to chase as well as attack the player.
+- Gaming Interface: Observe the health bar, inventory, and messages throughout the game.
+- Audio effects: Examine the sounds of the player's footsteps, weapons, and the doors creaking.
+  
 ## Known Problem Areas
 - Current title screen is a placeholder and needs to be changed after the alpha
 - Player character animations need to be polished, as the player t-poses while holding a weapon
@@ -51,7 +58,7 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - Implemented distinction amongst how each weapon in the game plays
 - Configured and implemented a drag and drop inventory system while using a pre-made asset as the basis
 - Designed the efects for each healing item provides for the player 
-- Configured post-porcessing components and settings to develop an eerie atmosphere
+- Configured post-processing components and settings to develop an eerie atmosphere
 - Developed the system for the player to pick up weapons and healing items
 
 
@@ -140,6 +147,9 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 **Level design**
 - Created StartMenu.unity, which became the start game scene.
 - Placed the hospital dweller and developed the animations as well as movements for it that occur within a strict radius
+
+**Prefabs and Shared Assets**
+- HospitalDweller.prefab: added the dweller monster
 
 ### Noor 
 **Scripts**
