@@ -42,6 +42,13 @@
 - Placed the goop monster and final boss
 - Added the death screen
 ### Aditi
+**Scripts**
+- HospitalDwellerAI.cs –  Monster that moves slowly around the hospital and attacks the player when they come into view.
+- StartGame.cs - Initializes the start menu for the Game.
+
+**Level design**
+- Created StartMenu.unity, which became the start game scene.
+- Placed the hospital dweller and developed the animations as well as movements for it that occur within a strict radius
 
 ### Noor 
 **Scripts**
