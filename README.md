@@ -1,18 +1,76 @@
-# Twisted Porcus 
+# Twisted Porcus of Mutilation
 
 ## Overview
+ Twisted Porcus of Mutilation is 3D horror game that explores 3D game design and implementation. Our team was inspired by several horror games and settings such as Resident Evil and 1980s/90s hospitals. The game features over shoulder gun combat, an organized inventory system, resource management, challenging enemies and thoughtful level design. 
 
 ## Start Scene
+In our porject, the start scene file is called "StartMenu.unity". This scene contains the title of our game, alongside a "start game" button to advance the player to the opening level of the game. 
 
 ## How To Play
+In Twisted Porcus of Mutilation, the player's main goal is to explorer the Abandoned Hospital for keys to unlock new areas to gain access to the final boss. The final boss holds the Master Key, a special item that allows the player to escape the hospital. Throughout their survival adventure, the player will need to find weapons and healing herbs wot fend themseleves from the creatures lurking the hospital. 
 
-## Technology Requirements
+### Controls
+
+| Action | Keyboard | Xbox |
+|---|---|---|
+| Move | WASD | Left Stick |
+| Camera | Mouse | Right Stick | 
+| Interact | E | A | 
+| Open Doors | K | ----- | 
+| Pause/Open Inventory | P | Start | 
+
+## Observation of Technology Requirements
 
 ## Known Problem Areas
+- Current title screen is a placeholder and needs to be changed after the alpha
+- Player character animations need to be polished, as the player t-poses while holding a weapon
+- The inventory screen does not have a proper resume and quit game buttons 
+- Level is not fully fleshed out 
+- Elevator game object does not currently move
+- Game controller (Xbox, PS4, etc.) need to be able to navigate the menus effectively 
+- Difficulty balancing
+- Lack of music
 
 ## Manifest
 
-### Ishmael 
+### Ishmael
+**Scripts**
+- PlayerController.cs -
+- EquipmentController.cs -
+- PlayerHealth.cs -
+- PlayerStats.cs -
+- HerbSystem.cs - 
+- HerbType.cs - 
+- ItemInteract.cs - 
+- ListBagView.cs - 
+- GunConfig.cs - 
+- GunInteract.cs - 
+
+**Technical Design**
+- Designed the overall feel for the player's movement in the game, priotizing a tank-like approach to the movement 
+- Implemented distinction amongst how each weapon in the game plays
+- Configured and implemented a drag and drop inventory system while using a pre-made asset as the basis
+- Designed the efects for each healing item provides for the player 
+- Configured post-porcessing components and settings to develop an eerie atmosphere
+- Developed the system for the player to pick up weapons and healing items
+
+
+**Animations and Animator Controllers**
+- Configured the player's Animator for animation states of idle, walk, run based on whether the player is armed or unarmed 
+
+**Audio**
+- Sourced and integrated sfx for player's movement with the involement of footsteps
+- Sourced and implemented distinct sfx for the weapons present in the game
+
+**Prefabs and Shared Assets**  
+- Player.prefab - reusable player gameObject equipped with appropriate component settings
+- Canvas.prefab - reusable gameplay canvas containing the major UI elements and screens such as the health bar, reticle and inventory
+- Herb_RedPot_Variant.prefab - reusable red healing herb object with its special healing buffs and debuffs
+- Herb_BluePot_Variant.prefab - reusable blue healing herb object with its special healing buffs and debuffs
+- Herb_GreenPot_Variant.prefab - reusable green healing herb object with its special healing buffs and debuffs
+- Gun_Root.prefab - the source of where the weapons will be transformed in relative to the player
+- Weapon.prefab - reusbale shotgun game object for the player to pick up, store and equip in their inventory 
+- Revolver.prefab - reusbale revolver game object for the player to pick up, store and equip in their inventory
 
 ### Monia 
 **Scripts**
@@ -73,6 +131,7 @@
 - Used NavMesh for the asylum asset so that the monsters can find paths through the map
 - Placed the goop monster and final boss
 - Added the death screen
+
 ### Aditi
 **Scripts**
 - HospitalDwellerAI.cs –  Monster that moves slowly around the hospital and attacks the player when they come into view.
@@ -102,3 +161,5 @@
 **Shared prefab changes**
 - Player.prefab: added PropPusher
 - PigMonster.prefab: added PigMonsterAudio so every pig in the game has sounds
+
+## Asset References
