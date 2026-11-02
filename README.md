@@ -26,7 +26,7 @@
 
 **Level design - Hospital doors and key interactions (LockerRoom.unity)**
 - implemented automatic single and double doors throughout the hospital (21 doors and all levels of the scene) 
-- Configured fice locked areas requiring corresponding collectible keys
+- Configured five locked areas requiring corresponding collectible keys
 - Added chains and padlocks that disappear when doors are unlocked
 - Added "[E] Interact" prompts for collectible keys and "[K] Interact" prompts for locked doors
 - Integrated typewriter notifcations for key collection, missing keys, and successful unlocking
