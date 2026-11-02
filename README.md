@@ -20,7 +20,8 @@
 - DoorLockSystem.cs - manages five key-locked doors (Cafeteria, Bedroom, Locker Room, Office, Surgery Room), checks required keys, removes chains and padlocks after unlocking, and handles lock interaction prompts and chain rattling audio.
 - NotificationUI.cs - reusable typewriter notification system for key pcikups, missing keys, and sucessful door unlocking
 - InteractionNotification.cs - modified the existing key-pickup script to integrate interaction prompts based on player proximity
-- KeyPickup.cs - modified the existing key-pickup script to integrate interaction prompts and pickup notifcations.
+- KeyPickupNotificationUI.cs - an early notification system prototype that displays a message for 3 seconds after a key is collected; later replaced by the reusuable typewriter-style NotificationUI.cs system
+- KeyPickup.cs - extended the existing key-pickup system to support "[E] Interact" proximity prompts and key collection notifcations. 
 - PlayerControl.cs - fixed NullReferenceException errors cause by accessing gamepad controls when no controller was connected; added null checks for inventory, reloading, interaction, shooting, and camera controls so keyboard and mouse input works without requiring a connected gamepad. Made modifications during the eariler door implementation work.
 
 **Level design - Hospital doors and key interactions (LockerRoom.unity)**
