@@ -162,4 +162,7 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - Player.prefab: added PropPusher
 - PigMonster.prefab: added PigMonsterAudio so every pig in the game has sounds
 
+**Bug fixes**
+- StartMenu: hooked up the Start button so it loads the game (its On Click was empty, so clicking it did nothing)
+
 ## Asset References
