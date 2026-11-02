@@ -176,3 +176,27 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - StartMenu: hooked up the Start button so it loads the game (its On Click was empty, so clicking it did nothing)
 
 ## Asset References
+
+**Abandoned Asylum**
+https://assetstore.unity.com/packages/3d/environments/urban/abandoned-asylum-49137
+
+**Models**
+Pig Monsters: https://assetstore.unity.com/packages/3d/characters/creatures/creep-horror-creature-244853
+Goop Monster: https://assetstore.unity.com/packages/3d/characters/creatures/demon-horror-creature-with-weapon-247792
+Dr.Halloway: https://assetstore.unity.com/packages/3d/characters/creatures/cyber-monsters-2-161380
+HospitalDwellers: 
+Player:
+
+**Item Models**
+Key: This work is based on "Old Rusty Key" (https://sketchfab.com/3d-models/old-rusty-key-8a43dbbd400740a886cc58d0831edc2c) by James Gorman (https://sketchfab.com/gormangallery) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Chains: This work is based on "Rusty Chains" (https://sketchfab.com/3d-models/rusty-chains-be9648f8e0324bbd967c10b44007bee1) by amanda_98 (https://sketchfab.com/amanda_98) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+PadLock: This work is based on "Rusty Steel Door Lock" (https://sketchfab.com/3d-models/rusty-steel-door-lock-a36ce37e97c843a78a48b08adbf322e8) by Incg5764 (https://sketchfab.com/incg5764) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Healing Herbs: https://assetstore.unity.com/packages/3d/props/retro-psx-horror-healing-item-pack-icon-lowpoly-251611
+Weapons: https://assetstore.unity.com/packages/3d/props/weapons/m1911-hd-101318
+
+**Lighting**
+https://assetstore.unity.com/packages/tools/level-design/light-master-light-animation-212801
+
+**Audio**
+Chain Sound Asset: https://pixabay.com/sound-effects/search/chain/
+Door Creaking Asset: https://pixabay.com/sound-effects/search/creaking%20door/
