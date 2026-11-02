@@ -184,7 +184,7 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - Pig Monsters: https://assetstore.unity.com/packages/3d/characters/creatures/creep-horror-creature-244853
 - Goop Monster: https://assetstore.unity.com/packages/3d/characters/creatures/demon-horror-creature-with-weapon-247792
 - Dr.Halloway: https://assetstore.unity.com/packages/3d/characters/creatures/cyber-monsters-2-161380
-- HospitalDwellers: 
+- HospitalDwellers: https://assetstore.unity.com/packages/3d/characters/humanoids/zombie-30232 
 - Player:
 
 **Item Models**
