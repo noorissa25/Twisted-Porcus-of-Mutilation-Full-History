@@ -15,6 +15,37 @@
 ### Ishmael 
 
 ### Monia 
+**Scripts**
+- AutomaticDoor.cs - proximity-based automatic door system using Unity Animator; supports locked doors, opening and closing animations, and door creaking audio
+- DoorLockSystem.cs - manages five key-locked doors (Cafeteria, Bedroom, Locker Room, Office, Surgery Room), checks required keys, removes chains and padlocks after unlocking, and handles lock interaction prompts and chain rattling audio.
+- NotificationUI.cs - reusable typewriter notification system for key pcikups, missing keys, and sucessful door unlocking
+- InteractionNotification.cs - modified the existing key-pickup script to integrate interaction prompts based on player proximity
+- KeyPickup.cs - modified the existing key-pickup script to integrate interaction prompts and pickup notifcations.
+- PlayerControl.cs - fixed NullReferenceException errors cause by accessing gamepad controls when no controller was connected; added null checks for inventory, reloading, interaction, shooting, and camera controls so keyboard and mouse input works without requiring a connected gamepad. Made modifications during the eariler door implementation work.
+
+**Level design - Hospital doors and key interactions (LockerRoom.unity)**
+- implemented automatic single and double doors throughout the hospital (21 doors and all levels of the scene) 
+- Configured fice locked areas requiring corresponding collectible keys
+- Added chains and padlocks that disappear when doors are unlocked
+- Added "[E] Interact" prompts for collectible keys and "[K] Interact" prompts for locked doors
+- Integrated typewriter notifcations for key collection, missing keys, and successful unlocking
+- Configured door triggers, colliders, animations, and Inspector references throughout the scene
+
+**Animations and Animator controllers**
+- Created automatic door opening, closing, and idle animations
+- Confugured Animator state transitions for proximity-based door behavior
+- Created and modified door Animator controllers, including DoubleDoorTest.controller and Door.controller
+
+**Audio**
+- Sourced and integrated chain rattling sound effects for locked door interactions
+- Sourced and integrated door creaking sound effects for automatic doors
+
+**Prefabs and shared assests**
+- DoubleDoorTest.prefab - reusable automatic double-door prefab
+- DoubleMetalDoors.prefab - double-door prefav used during door implementation
+- SingleDoor_Automatic.prefab - reusable automatic single door prefab
+- CafeKeyInteractionCanvas.prefab -reusable world-space interaction prompt UI
+- Modified door placements and configurations in LockerRoom.unity and the Asylum enviroment. 
 
 ### Yash 
 **Scripts**
