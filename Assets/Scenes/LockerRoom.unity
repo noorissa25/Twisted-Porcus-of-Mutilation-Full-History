@@ -4361,6 +4361,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Herb_GreenPot Variant
       objectReference: {fileID: 0}
+    - target: {fileID: 1887385747777989759, guid: b053b6dc53869494daaf66f49f84d93e, type: 3}
+      propertyPath: inventory
+      value: 
+      objectReference: {fileID: 930400740}
     - target: {fileID: 4423850033621508213, guid: b053b6dc53869494daaf66f49f84d93e, type: 3}
       propertyPath: m_Radius
       value: 0.75
@@ -5684,6 +5688,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 944978129355812588, guid: 0ffbf4e5cd9e576419fdeae979eb5c00, type: 3}
+      propertyPath: inventory
+      value: 
+      objectReference: {fileID: 930400740}
     - target: {fileID: 5171008583275722750, guid: 0ffbf4e5cd9e576419fdeae979eb5c00, type: 3}
       propertyPath: m_Radius
       value: 0.75
