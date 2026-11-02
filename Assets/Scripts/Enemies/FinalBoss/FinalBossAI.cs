@@ -84,7 +84,7 @@ namespace MagiciansForHire.Enemies
             }
         }
 
-        // Smash if the player is close. Throw if they are further away and we have a clear shot.
+        // YP: Smash if the player is close. Throw if they are further away and we have a clear shot.
         protected override bool CanStartAttack(float distanceToPlayer)
         {
             if (melee.IsInRange(distanceToPlayer))
@@ -95,8 +95,7 @@ namespace MagiciansForHire.Enemies
             return thrower.IsReady && IsGoodThrowSpot(distanceToPlayer);
         }
 
-        // Only stop walking once we're close enough to smash.
-        // Otherwise the boss keeps walking at the player between throws.
+        // YP: Only stop walking once it is close enough to smash. Otherwise the boss keeps walking at the player between throws.
         protected override bool ShouldHoldPosition(float distanceToPlayer)
         {
             return melee.IsInRange(distanceToPlayer);
@@ -127,7 +126,7 @@ namespace MagiciansForHire.Enemies
             }
         }
 
-        // Deal the damage / throw at the right moment in the animation, then tell MonsterAI we're done
+        // YP: Deal the damage / throw at the right moment in the animation, then tell MonsterAI we're done
         protected override bool UpdateAttack()
         {
             float hitTime;
@@ -144,7 +143,7 @@ namespace MagiciansForHire.Enemies
                 duration = throwDuration;
             }
 
-            // Keep turning toward the player until the hit lands or the blob is thrown
+            // YP: Keep turning toward the player until the hit lands or the blob is thrown
             if (!hasHit)
             {
                 TurnTowards(Player.position, 240f);
@@ -167,14 +166,14 @@ namespace MagiciansForHire.Enemies
             return TimeInState >= duration;
         }
 
-        // At half health the boss turns bloody and gets enraged
+        // YP: At half health the boss turns bloody and gets enraged
         protected override void ApplyDamagedLook()
         {
             SwapToBloodyMaterials();
             Enrage();
         }
 
-        // The boss has no death animation, so it falls over backwards instead
+        // YP: It doesnt come with a death animation so I make it fall over backwards instead
         protected override void PlayDeathAnimation()
         {
             StartCoroutine(FallOver());
@@ -194,7 +193,7 @@ namespace MagiciansForHire.Enemies
             Debug.Log($"{name} is enraged!", this);
         }
 
-        // Goes through every renderer on the boss and swaps each normal material for its bloody version
+        // YP: Goes through every renderer on the boss and swaps each normal material for its bloody version
         private void SwapToBloodyMaterials()
         {
             if (normalMaterials == null || bloodyMaterials == null)
@@ -217,12 +216,12 @@ namespace MagiciansForHire.Enemies
                     }
                 }
 
-                // Assigning sharedMaterials on this renderer only affects this boss, not the asset.
+                // YP: Assigning sharedMaterials on this renderer only affects this boss, not the asset.
                 r.sharedMaterials = materials;
             }
         }
 
-        // Freezes the animation and tips the model over backwards, pivoting on its feet
+        // YP: Freezes the animation and tips the model over backwards which makes it start pivoting on its feet
         private IEnumerator FallOver()
         {
             if (MonsterAnimator == null)
@@ -247,7 +246,7 @@ namespace MagiciansForHire.Enemies
             model.localRotation = end;
         }
 
-        // Can we hit the player from here? (they're in range, and nothing is in the way)
+        // YP: Can we hit the player from here? (they are in range and nothing is in the way)
         private bool IsGoodThrowSpot(float distanceToPlayer)
         {
             if (!thrower.IsInRange(distanceToPlayer))
