@@ -16,7 +16,8 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 | Move | WASD | Left Stick |
 | Camera | Mouse | Right Stick | 
 | Interact | E | A | 
-| Open Doors | K | ----- | 
+| Fire Gun | Left Click | Right Trigger |
+| Open Doors | K | N/A | 
 | Pause/Open Inventory | P | Start | 
 
 ## Observation of Technology Requirements
@@ -39,19 +40,19 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - Lack of music
 
 ## Manifest
-
 ### Ishmael
 **Scripts**
-- PlayerController.cs -
-- EquipmentController.cs -
-- PlayerHealth.cs -
-- PlayerStats.cs -
-- HerbSystem.cs - 
-- HerbType.cs - 
-- ItemInteract.cs - 
-- ListBagView.cs - 
-- GunConfig.cs - 
-- GunInteract.cs - 
+- PlayerController.cs - manages the player's core gameplay functionality, including movement, camera controls, keyboard and gamepad input, weapon handling, shooting, reloading, inventory management, and object interactions.
+- EquipmentController.cs - manages the items/weapons the player equips in their inventory and updates the game scene with the respective item/weapon equipped. 
+- PlayerHealth.cs - management system that keeps track of the player's health and updates the UI to correspond with the damage that has been taken
+- PlayerStats.cs - a damage and armor modifier script supports buffs and debuffs to the player's damage output (varies with weapon type) and damage inflicted on the player (varies with enemy type)
+- HerbSystem.cs - a stats bank to hold the appropriate buffs and debuffs associated with each herb type
+- HerbType.cs - defines the available herb types through an enumeration: None, Red, Green and Blue. 
+- ItemInteract.cs - management system that detects when the player is in range of an interactable item in the game scene.
+- ListBagView.cs - modified the inventory initialization process by adding an Initialize() method to ensure the ListBag is properly initialized when the inventory UI is inactive, and updated PlayerControl.Start() to initialize the inventory panel while keeping it hidden and non-interactable using a CanvasGroup.
+- GunConfig.cs - defines a ScriptableObject that stores configuarable attributes belonging to the weapon, such as name, type, base firing rate, shot recoil, continous firing, override level and the reticle sprite. 
+- GunInteract.cs - inherits from the ItemInteract class and specifies for gun objects the player is within range.
+
 
 **Technical Design**
 - Designed the overall feel for the player's movement in the game, priotizing a tank-like approach to the movement 
