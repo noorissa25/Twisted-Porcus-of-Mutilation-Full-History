@@ -21,7 +21,7 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 | Pause/Open Inventory | P | Start | 
 
 ## Observation of Technology Requirements
-- Start Menu: Observe the start screen and the start button which allows the user to transition into the game
+- Start Menu: Observe the start screen and the start button which allows the user to transition into the game.
 - Player Ability: Player's functionality when moving, running, or walking throughout the hospital when armed/unarmed.
 - Weapons: Examine the capability to pickup weapons and shoot as well as reload them.
 - Doors and Keys: Observe different rooms in the hospital such as the cafeteria or the office to see automatic doors, key collection, and unlocking animations.
