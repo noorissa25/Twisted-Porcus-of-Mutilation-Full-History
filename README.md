@@ -21,7 +21,7 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 | Pause/Open Inventory | P | Start | 
 
 ## Observation of Technology Requirements
-- Start Menu: Observe the start screen and the start button which allows the user to transition into the game
+- Start Menu: Observe the start screen and the start button which allows the user to transition into the game.
 - Player Ability: Player's functionality when moving, running, or walking throughout the hospital when armed/unarmed.
 - Weapons: Examine the capability to pickup weapons and shoot as well as reload them.
 - Doors and Keys: Observe different rooms in the hospital such as the cafeteria or the office to see automatic doors, key collection, and unlocking animations.
@@ -194,10 +194,18 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - PadLock: This work is based on "Rusty Steel Door Lock" (https://sketchfab.com/3d-models/rusty-steel-door-lock-a36ce37e97c843a78a48b08adbf322e8) by Incg5764 (https://sketchfab.com/incg5764) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - Healing Herbs: https://assetstore.unity.com/packages/3d/props/retro-psx-horror-healing-item-pack-icon-lowpoly-251611
 - Weapons: https://assetstore.unity.com/packages/3d/props/weapons/m1911-hd-101318
+- Guns: https://assetstore.unity.com/packages/3d/props/guns/guns-pack-low-poly-guns-collection-192553
 
 **Lighting**
 - https://assetstore.unity.com/packages/tools/level-design/light-master-light-animation-212801
 
+**Tools**
+- Healthbar: https://assetstore.unity.com/packages/tools/gui/microbar-animated-health-bar-framework-239154
+- Inventory: https://assetstore.unity.com/packages/tools/gui/inventory-framework-free-283656
+- Crosshair: https://assetstore.unity.com/packages/2d/gui/icons/too-many-crosshairs-126069
+
 **Audio**
+- Footsteps: https://assetstore.unity.com/packages/audio/sound-fx/foley/footsteps-essentials-189879
+- Weapon Sounds: https://assetstore.unity.com/packages/audio/sound-fx/weapons/free-weapon-sound-effects-388474
 - Chain Sound Asset: https://pixabay.com/sound-effects/search/chain/
 - Door Creaking Asset: https://pixabay.com/sound-effects/search/creaking%20door/
