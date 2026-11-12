@@ -1,131 +1,326 @@
+
 using UnityEngine;
 using UnityEngine.AI;
 
-
 namespace MagiciansForHire.Enemies
 {
-    // Inside the namespace on purpose: if someone later adds a global class called
-    // "Health", these still resolve to ours instead of silently switching.
-    using MagiciansForHire.Combat;
-    using MagiciansForHire.Systems;
-
-    [RequireComponent(typeof(MeleeAttack))]
-    public class HospitalDwellerAI : MonsterAI
+    [RequireComponent(typeof(NavMeshAgent))]
+    [RequireComponent(typeof(Animator))]
+    public class HospitalDwellerAI : MonoBehaviour
     {
-        [Header("Hospital Dweller Attack")]
-        [Tooltip("Does the actual hit. Lives on this same object.")]
-        [SerializeField] private MeleeAttack melee;
+        [SerializeField] private float walk = 0.8f;
+        [SerializeField] private float chase = 4.5f;
+        [SerializeField] private float lookAround = 1.2f;
+        [SerializeField] private float maxDistance = 5f;
+        [SerializeField] private float minStop = 1f;
+        [SerializeField] private float maxStop = 2f;
 
-        [Tooltip("Seconds into the hit animation when the attack lands.")]
-        [SerializeField, Min(0f)] private float hitTime = 0.45f;
+        [SerializeField] private Transform player;
+        [SerializeField] private float seeView = 3f;
+        [SerializeField] private float pauseTime = 2f;
+        [SerializeField] private float chaseTime = 5f;
+        [SerializeField] private float lookTime = 4f;
 
-        [Tooltip("Total length of the hit animation")]
-        [SerializeField, Min(0.1f)] private float hitDuration = 1.2f;
+        [SerializeField] private float attackLength = 1.5f;
 
-        [Tooltip("Max Radius Dweller is allowed to occupy")]
-        [SerializeField, Min(0.1f)] private float maxDistance = 4f;
+        [SerializeField] private float attackAmount = 10f;
 
-        private static readonly int AttackTrigger = Animator.StringToHash("Hit 0");
-        private static readonly int SpeedParam = Animator.StringToHash("Speed");
-        private bool hasHit;
+        [SerializeField] private bool canAttack = true;
+
+        [SerializeField] private float aliveHealth = 100f;
+
         private NavMeshAgent agent;
-        private bool maxDistanceReached;
-        private float distanceBetweenDwellerAndRadius;
-        private float distanceDweller;
-        protected override void Awake()
-        {
-            base.Awake();
-            agent = GetComponent<NavMeshAgent>();
-            // If the melee attack wasn't set in the Inspector, look for it on this object
-            if (melee == null)
-            {
-                melee = GetComponent<MeleeAttack>();
-            }
-        }
-        
-        protected override void Update()
-        {
-            if(CurrentState == State.Chase){
-                if(maxDistanceReached == false){
-                     distanceBetweenDwellerAndRadius = Vector3.Distance(transform.position,HomePosition);
-                     if(distanceBetweenDwellerAndRadius >= maxDistance){
-                        maxDistanceReached = true;
-                     }
-                }
-            }
-            //dweller has reached its max radius
-            if (maxDistanceReached)
-            {
-                //dweller is active
-                if (agent != null && agent.enabled && agent.isOnNavMesh){
-                    //stop the agent because it reached its max radius and reset its path
-                    agent.isStopped = true;
-                    agent.ResetPath();
-                }
-                //set speed to 0
-                MonsterAnimator?.SetFloat(SpeedParam, 0f);
-                bool playerVisible = Player != null && CanSeePlayer();
-                distanceDweller = Vector3.Distance(Player.position, HomePosition);
+        private Animator animator;
+        private Vector3 startPos;
+        private Vector3 lastPlayerPos;
 
-                if (Player != null && CanSeePlayer())
-                {
-                    if(Player != null && distanceDweller >= maxDistance)
-                        maxDistanceReached = false;
-                        base.Update();
-                        return;
-                }
-                if (!playerVisible)
-                {
-                    maxDistanceReached = false;
-                    Investigate(HomePosition);
-                }
+        private float lookTimer;
+        private float chaseTimer;
+        private bool dwellerDead;
+
+
+        private string currState = "Walk";
+
+        private void Awake()
+        {
+            agent = GetComponent<NavMeshAgent>();
+            animator = GetComponent<Animator>();
+        }
+
+        private void Start()
+        {
+            startPos = transform.position;
+            currState = "Walk";
+
+            if (agent.isOnNavMesh)
+                agent.speed = walk;
+        }
+
+        private void Update()
+        {
+            if (!agent.enabled || !agent.isOnNavMesh)
+                return;
+            
+            if (dwellerDead) return;
+
+            switch (currState)
+            {
+                case "Walk":
+                    UpdateWalk();
+                    break;
+
+                case "LookAround":
+                    UpdateLookAround();
+                    break;
+
+                case "Surge":
+                    UpdateSurge();
+                    break;
+
+                case "Find":
+                    UpdateFind();
+                    break;
+
+                case "Attack":
+                    UpdateAttack();
+                    break;
+
+                case "Death" :
+                    break;
+            }
+            animator?.SetFloat("Speed", agent.velocity.magnitude);
+        }
+
+        private void UpdateWalk()
+        {
+            float original = 0f;
+            bool path = agent.pathPending;
+            bool pathTrue = agent.hasPath;
+            float randTime = Random.Range(minStop,maxStop);
+            float randDistance = Random.Range(-maxDistance,maxDistance);
+            float randDistance2 = Random.Range(-maxDistance,maxDistance);
+            Vector3 dist = new Vector3(randDistance,original,randDistance2);
+            Vector3 finalDist = startPos + dist;
+            if (canAttack && CanSeePlayer())
+            {
+                lastPlayerPos = player.position;
+                agent.ResetPath();
+                agent.isStopped = true;
+                lookTimer = lookTime;
+                currState = "LookAround";
                 return;
             }
-            base.Update();
+
+            if (pauseTime > original)
+            {
+                pauseTime -= Time.deltaTime;
+                return;
+            }
+
+            if (path) {
+                return;
+            }
+            
+            if(pathTrue){
+                if(agent.stoppingDistance < agent.remainingDistance){
+                    return;
+                }
+            }
+
+            if(pathTrue){
+                agent.ResetPath();
+                pauseTime = randTime;
+                return;
+            }
+
+            agent.speed = walk;
+            agent.isStopped = false;
+            agent.SetDestination(finalDist);
         }
 
-        protected override void StartAttack()
+        private bool CanSeePlayer()
         {
-            hasHit = false;
-            melee.StartCooldown();
+            if (player == null)
+                return false;
 
-            if (MonsterAnimator != null)
+            Vector3 pos = player.position;
+            Vector3 transformPos = transform.position;
+            float distance = (pos - transformPos).magnitude;
+            Vector3 forwardDir = transform.forward;
+            float currTilt = Vector3.Angle(forwardDir,pos-transformPos);
+            float maxTilt = 60f;
+            Vector3 upDir = Vector3.up;
+            //make sure player can't see behind or through wals
+            bool canSeePlayer1 = Physics.Raycast(transformPos + upDir,pos-transformPos, out RaycastHit hit,seeView);
+
+            if (seeView < distance)
+                return false;
+
+            if (maxTilt < currTilt)
+                return false;
+
+            if (canSeePlayer1)
             {
-                MonsterAnimator.SetTrigger(AttackTrigger);
+                //players different parts are accounted for
+                return hit.transform == player ||
+                hit.transform.IsChildOf(player);
+            }
+
+            return false;
+        }
+
+        private void UpdateLookAround()
+        {
+            if (player == null)
+            {
+                currState = "Walk";
+                return;
+            }
+
+            agent.isStopped = true;
+            transform.LookAt(player);
+
+            if (CanSeePlayer()){
+                lastPlayerPos = player.position;
+            }
+
+            lookTimer -= Time.deltaTime;
+
+            if (lookTimer > 0f){ return; }
+
+            agent.isStopped = false;
+            agent.speed = chase;
+            chaseTimer = chaseTime;
+            //player is visible surge to it
+            currState = "Surge";
+        }
+
+        private void UpdateSurge()
+        {
+            Vector3 temp1 = transform.position;
+            float dist = Vector3.Distance(startPos, temp1);
+
+            if (maxDistance < dist)
+            {
+                agent.ResetPath();
+                currState = "Walk";
+                return;
+            }
+            agent.isStopped = false;
+            agent.speed = chase;
+            chaseTimer -= Time.deltaTime;
+
+            if (CanSeePlayer())
+            {
+                float distance = Vector3.Distance(transform.position, player.position);
+
+                //player is in attack range
+                if (distance <= attackLength)
+                {
+                    agent.ResetPath();
+                    agent.isStopped = true;
+                    animator.SetTrigger("Hit 0");
+                    currState = "Attack";
+                    return;
+                }
+            }
+
+            if (CanSeePlayer())
+            {
+                lastPlayerPos = player.position;
+                agent.SetDestination(player.position);
+            }
+            else
+            {
+               agent.SetDestination(lastPlayerPos);
+            }
+
+             if (chaseTimer <= 0f)
+            {
+                    agent.speed = lookAround;
+                    agent.SetDestination(lastPlayerPos);
+                    lookTimer = lookTime;
+                    currState = "Find";
             }
         }
 
-        // Attack once the player is close enough and the cooldown is over
-        protected override bool CanStartAttack(float distanceToPlayer)
+        private void UpdateAttack()
         {
-            return melee.IsInRange(distanceToPlayer) && melee.IsReady;
-        }
+           agent.isStopped = true;
 
-        // Close enough to hit, so stop and face the player while waiting for the cooldown.
-        // We use 80% of the reach so it doesn't stop right at the edge, where the player can easily step out of range.
-        protected override bool ShouldHoldPosition(float distanceToPlayer)
-        {
-            return distanceToPlayer <= melee.Range * 0.8f;
-        }
+           bool temp = false;
+           bool isHitAnimation = animator.GetCurrentAnimatorStateInfo(0).IsName("Hit");
 
-        // Deal the damage at the right moment in the animation, then tell MonsterAI we're done
-        protected override bool UpdateAttack()
-        {
-            // Keep turning toward the player until the hit lands
-            if (!hasHit)
+           bool isAnimationHappening = animator.IsInTransition(0);
+
+            if (isHitAnimation)
             {
-                TurnTowards(Player.position, 300f);
+                return;
             }
 
-            if (!hasHit && TimeInState >= hitTime)
+            if (isAnimationHappening)
             {
-                hasHit = true;
-                melee.TryHit(Player);
+                return;
             }
 
-            return TimeInState >= hitDuration;
+            agent.isStopped = temp;
+            currState = "Surge";
         }
-        
-       
+
+        private void UpdateFind()
+        {
+            bool path = agent.pathPending;
+            bool pathTrue = agent.hasPath;
+            Vector3 up = Vector3.up;
+            float speed = 90f;
+            float rotate = speed * Time.deltaTime;
+            
+            float original = 0f;
+
+            if(path){
+                return;
+            }
+            if(agent.stoppingDistance < agent.remainingDistance){
+                return;
+            }
+            agent.isStopped = true;
+            transform.Rotate(up, rotate);
+
+            lookTimer -= Time.deltaTime;
+
+            if (lookTimer <= 0f)
+            {
+                agent.isStopped = false;
+                currState = "Walk";
+            }
+        }
+    
+    public void damageEffect()
+        {
+            if (dwellerDead) return;
+            Vector3 temp1 = transform.position;
+            Vector3 temp2 = player.position;
+            float dist = Vector3.Distance(temp1,temp2);
+
+            if (player == null)
+                return;
+
+            if (attackLength < dist)
+                return;
+
+            player.GetComponent<PlayerHealth>()?.TakeDamage(attackAmount);
+        }
+
+    public void Death(){
+             if(dwellerDead){
+                return;
+            }
+            dwellerDead = true;
+            agent.isStopped = true;
+            agent.enabled = false;
+            animator.SetTrigger("Death");
+       }
     }
+
+
 }
