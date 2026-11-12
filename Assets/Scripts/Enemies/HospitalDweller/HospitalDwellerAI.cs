@@ -21,9 +21,9 @@ namespace MagiciansForHire.Enemies
         [SerializeField] private float chaseTime = 5f;
         [SerializeField] private float lookTime = 4f;
 
-        [SerializeField] private float attackRange = 1.5f;
+        [SerializeField] private float attackLength = 1.5f;
 
-        [SerializeField] private float attackDamage = 10f;
+        [SerializeField] private float attackAmount = 10f;
 
         [SerializeField] private bool canAttack = true;
 
@@ -209,7 +209,7 @@ namespace MagiciansForHire.Enemies
                 float distance = Vector3.Distance(transform.position, player.position);
 
                 //player is in attack range
-                if (distance <= attackRange)
+                if (distance <= attackLength)
                 {
                     agent.ResetPath();
                     agent.isStopped = true;
@@ -298,10 +298,10 @@ namespace MagiciansForHire.Enemies
             if (player == null)
                 return;
 
-            if (attackRange < dist)
+            if (attackLength < dist)
                 return;
 
-            player.GetComponent<PlayerHealth>()?.TakeDamage(attackDamage);
+            player.GetComponent<PlayerHealth>()?.TakeDamage(attackAmount);
         }
     }
     
