@@ -5437,6 +5437,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6174326141219191701, guid: 80e578b2d7250b542b1c305c12391f3e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 797674139}
+    - targetCorrespondingSourceObject: {fileID: 6174326141219191701, guid: 80e578b2d7250b542b1c305c12391f3e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 797674144}
   m_SourcePrefab: {fileID: 100100000, guid: 80e578b2d7250b542b1c305c12391f3e, type: 3}
 --- !u!1 &797674138 stripped
 GameObject:
@@ -5466,9 +5469,10 @@ MonoBehaviour:
   pauseTime: 2
   chaseTime: 5
   lookTime: 2
-  attackRange: 1.5
-  attackDamage: 10
+  attackLength: 1.5
+  attackAmount: 10
   canAttack: 1
+  aliveHealth: 100
 --- !u!195 &797674140
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -5491,6 +5495,42 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &797674144
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 797674138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: defc4070ba95ae7438eb0141620ba4cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 60
+  invulnerabilityAfterHit: 0
+  lowHealthFraction: 0.25
+  onDamaged:
+    m_PersistentCalls:
+      m_Calls: []
+  onHealthChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  onDied:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 797674139}
+        m_TargetAssemblyTypeName: MagiciansForHire.Enemies.HospitalDwellerAI, Assembly-CSharp
+        m_MethodName: Death
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &807964485 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4475502725899707271, guid: ed730a4119984d642aa820d4fcd2ab64, type: 3}
@@ -5964,11 +6004,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1248066069131407785, guid: b97a930929a95154b85d0742ab015eb9, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 3.88
       objectReference: {fileID: 0}
     - target: {fileID: 1248066069131407785, guid: b97a930929a95154b85d0742ab015eb9, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 10.43
       objectReference: {fileID: 0}
     - target: {fileID: 1248066069131407785, guid: b97a930929a95154b85d0742ab015eb9, type: 3}
       propertyPath: m_LocalRotation.w
@@ -6016,6 +6056,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3348641785564449632, guid: b97a930929a95154b85d0742ab015eb9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 844470134}
+    - targetCorrespondingSourceObject: {fileID: 3348641785564449632, guid: b97a930929a95154b85d0742ab015eb9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 844470139}
   m_SourcePrefab: {fileID: 100100000, guid: b97a930929a95154b85d0742ab015eb9, type: 3}
 --- !u!1 &844470133 stripped
 GameObject:
@@ -6045,9 +6088,10 @@ MonoBehaviour:
   pauseTime: 2
   chaseTime: 5
   lookTime: 2
-  attackRange: 1.5
-  attackDamage: 10
+  attackLength: 1.5
+  attackAmount: 10
   canAttack: 0
+  aliveHealth: 100
 --- !u!195 &844470135
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -6070,6 +6114,42 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &844470139
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 844470133}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: defc4070ba95ae7438eb0141620ba4cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 60
+  invulnerabilityAfterHit: 0
+  lowHealthFraction: 0.25
+  onDamaged:
+    m_PersistentCalls:
+      m_Calls: []
+  onHealthChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  onDied:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 844470134}
+        m_TargetAssemblyTypeName: MagiciansForHire.Enemies.HospitalDwellerAI, Assembly-CSharp
+        m_MethodName: Death
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &854181537
 GameObject:
   m_ObjectHideFlags: 0
@@ -8782,9 +8862,10 @@ MonoBehaviour:
   pauseTime: 2
   chaseTime: 5
   lookTime: 4
-  attackRange: 1.5
-  attackDamage: 10
+  attackLength: 1.5
+  attackAmount: 10
   canAttack: 1
+  aliveHealth: 100
 --- !u!114 &1339672990 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4567084259112449125, guid: 5b243e86a305ec748bcb7fd2b4b18293, type: 3}
@@ -11345,9 +11426,10 @@ MonoBehaviour:
   pauseTime: 2
   chaseTime: 5
   lookTime: 2
-  attackRange: 1.5
-  attackDamage: 10
+  attackLength: 1.5
+  attackAmount: 10
   canAttack: 0
+  aliveHealth: 100
 --- !u!195 &1661803553
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -11370,6 +11452,42 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &1661803557
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1661803551}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: defc4070ba95ae7438eb0141620ba4cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 60
+  invulnerabilityAfterHit: 0
+  lowHealthFraction: 0.25
+  onDamaged:
+    m_PersistentCalls:
+      m_Calls: []
+  onHealthChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  onDied:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1661803552}
+        m_TargetAssemblyTypeName: MagiciansForHire.Enemies.HospitalDwellerAI, Assembly-CSharp
+        m_MethodName: Death
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &1672247774
 GameObject:
   m_ObjectHideFlags: 0
@@ -13059,6 +13177,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4675573491783898455, guid: b737903a0cefa1e4aa4c22e91c6ec5dd, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1661803552}
+    - targetCorrespondingSourceObject: {fileID: 4675573491783898455, guid: b737903a0cefa1e4aa4c22e91c6ec5dd, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1661803557}
   m_SourcePrefab: {fileID: 100100000, guid: b737903a0cefa1e4aa4c22e91c6ec5dd, type: 3}
 --- !u!1 &1883726130
 GameObject:
@@ -13811,6 +13932,58 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7912158023713101314, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
   m_PrefabInstance: {fileID: 552257401}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1975386651 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 246224589373263875, guid: a0370b5cddd7f416cb728e7d0fd9aaa9, type: 3}
+  m_PrefabInstance: {fileID: 2409388387737395459}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1975386655 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: -1851165866208006040, guid: a0370b5cddd7f416cb728e7d0fd9aaa9, type: 3}
+  m_PrefabInstance: {fileID: 2409388387737395459}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1975386651}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 520ec3454ee15476b9c1c6772d740d0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1975386657
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1975386651}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: defc4070ba95ae7438eb0141620ba4cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 60
+  invulnerabilityAfterHit: 0
+  lowHealthFraction: 0.25
+  onDamaged:
+    m_PersistentCalls:
+      m_Calls: []
+  onHealthChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  onDied:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1975386655}
+        m_TargetAssemblyTypeName: MagiciansForHire.Enemies.HospitalDwellerAI, Assembly-CSharp
+        m_MethodName: Death
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1001 &1984386437
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15139,7 +15312,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 246224589373263875, guid: a0370b5cddd7f416cb728e7d0fd9aaa9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1975386657}
   m_SourcePrefab: {fileID: 100100000, guid: a0370b5cddd7f416cb728e7d0fd9aaa9, type: 3}
 --- !u!1001 &3564162715343928843
 PrefabInstance:

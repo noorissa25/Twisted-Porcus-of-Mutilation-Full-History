@@ -27,6 +27,8 @@ namespace MagiciansForHire.Enemies
 
         [SerializeField] private bool canAttack = true;
 
+        [SerializeField] private float aliveHealth = 100f;
+
         private NavMeshAgent agent;
         private Animator animator;
         private Vector3 startPos;
@@ -34,6 +36,8 @@ namespace MagiciansForHire.Enemies
 
         private float lookTimer;
         private float chaseTimer;
+        private bool dwellerDead;
+
 
         private string currState = "Walk";
 
@@ -56,6 +60,8 @@ namespace MagiciansForHire.Enemies
         {
             if (!agent.enabled || !agent.isOnNavMesh)
                 return;
+            
+            if (dwellerDead) return;
 
             switch (currState)
             {
@@ -291,6 +297,7 @@ namespace MagiciansForHire.Enemies
     
     public void damageEffect()
         {
+            if (dwellerDead) return;
             Vector3 temp1 = transform.position;
             Vector3 temp2 = player.position;
             float dist = Vector3.Distance(temp1,temp2);
@@ -303,6 +310,17 @@ namespace MagiciansForHire.Enemies
 
             player.GetComponent<PlayerHealth>()?.TakeDamage(attackAmount);
         }
+
+    public void Death(){
+             if(dwellerDead){
+                return;
+            }
+            dwellerDead = true;
+            agent.isStopped = true;
+            agent.enabled = false;
+            animator.SetTrigger("Death");
+       }
     }
-    
+
+
 }
