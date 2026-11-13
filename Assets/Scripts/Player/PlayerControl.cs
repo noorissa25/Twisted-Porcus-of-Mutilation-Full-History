@@ -167,7 +167,7 @@ public class PlayerControl : MonoBehaviour
                 }
                 else
                 {
-                    Debug.Log("E pressed, but no interactable is in range.");
+                    // Debug.Log("E pressed, but no interactable is in range.");
                 }
             }
         }
