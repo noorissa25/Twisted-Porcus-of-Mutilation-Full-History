@@ -4,6 +4,10 @@ using System.Collections;
 
 public class PuzzleChestInspection : MonoBehaviour
 {
+    [Header("Chest Opening Notification")]
+    public NotificationUI notificationUI; //making notification for box is opening
+    [Header("Inspection Instructions")]
+    public GameObject inspectionInstructions;
     public GameObject chestPrefab; //chest prefab during inspection
     public Transform inspectionPoint; //the position in front of player's camera
     public Camera playerCamera; //reference tp player's camera
@@ -54,6 +58,7 @@ public class PuzzleChestInspection : MonoBehaviour
                     isPuzzleZoomed = true;
                     inspectionChest.SetActive(false); //hide the chest
                     slidingPuzzlePanel.SetActive(true); //show the 2D puzzle
+                    inspectionInstructions.SetActive(false); //hide instructions during puzzle
                     Cursor.lockState = CursorLockMode.None;
                     Cursor.visible = true;
                     Debug.Log("Puzzle zoom requested");
@@ -98,6 +103,7 @@ public class PuzzleChestInspection : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked; //lock the cursor
         Cursor.visible = false; //hide cursor
         Debug.Log("The chest is opening!");
+        notificationUI.ShowNotification("The box is opening!");
         StartCoroutine(ExitAfterOpening());
     }
     IEnumerator ExitAfterOpening()
@@ -170,6 +176,7 @@ public class PuzzleChestInspection : MonoBehaviour
         playerCamera.gameObject.SetActive(false);
         inspectionCamera.gameObject.SetActive(true); //enable the inspection camera
         inspectionCanvas.SetActive(true); //blurred background
+        inspectionInstructions.SetActive(true);
     }
     void StopInspection()
     {
@@ -187,6 +194,7 @@ public class PuzzleChestInspection : MonoBehaviour
         playerCamera.gameObject.SetActive(true);
         inspectionCamera.gameObject.SetActive(false); //hide
         inspectionCanvas.SetActive(false); //restore
+        inspectionInstructions.SetActive(false);
         slidingPuzzlePanel.SetActive(false);
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
