@@ -160,6 +160,13 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - PatientChart.cs – readable patient notes with a shared reading panel (E to read, pauses the game, only one open at a time)
 - PigAmbush.cs – taking the ward key makes hidden pigs climb out of the floor and hunt the player
 - PigMonsterAudio.cs – state-driven pig sounds (wandering grunts, spotted squeal, chase growls, bite, hurt, death, emerge)
+- LongNeckPoseFix.cs – keeps the long neck pig's curved neck while it plays borrowed humanoid animations (restores the neck/head bones every frame after the Animator runs)
+
+**Goop monster → long neck pig**
+- Swapped the goop monster's model to the Pig Demon (set up as a Humanoid rig, material and textures)
+- LongNeckPig.controller: built the animator by reusing zombie/Mixamo clips (idle, walk, run, throw, hit, death) with the same states and parameters GoopMonsterAI expects
+- Moved the goop ThrowPoint onto the pig's head so goop comes out of its head
+- Added PigMonsterAudio to the goop monster so it uses the pig sounds
 
 **Level design – 2nd floor patient ward (PatientRooms.prefab, placed in LockerRoom)**
 - Designed the ward as a stealth room: glass at the entrance and crates in the walkway punish rushing, ward pigs only see 6 m so sneaking works
@@ -183,7 +190,7 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 
 **Models**
 - Pig Monsters: https://assetstore.unity.com/packages/3d/characters/creatures/creep-horror-creature-244853
-- Goop Monster: https://assetstore.unity.com/packages/3d/characters/creatures/demon-horror-creature-with-weapon-247792
+- Goop Monster (Long Neck Pig): This work is based on "Pig Demon" (https://sketchfab.com/3d-models/pig-demon-bba636efaee04b3ea988b2ae4487cfc1) by Lexinator117 (https://sketchfab.com/Lexinator117) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - Dr.Halloway: https://assetstore.unity.com/packages/3d/characters/creatures/cyber-monsters-2-161380
 - HospitalDwellers: https://assetstore.unity.com/packages/3d/characters/humanoids/zombie-30232 
 - Player:
