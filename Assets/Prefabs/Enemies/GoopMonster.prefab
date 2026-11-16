@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 5135705369626042731}
   - component: {fileID: 4417190362251874301}
   - component: {fileID: 4417190362251874302}
+  - component: {fileID: 7310462215559871234}
   m_Layer: 0
   m_Name: GoopMonster
   m_TagString: Untagged
@@ -458,3 +459,19 @@ MonoBehaviour:
   volume: 1
   pitchVariation: 0.15
   hearingDistance: 25
+--- !u!114 &7310462215559871234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1243687952366731740}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb3f6d3d6a89af143a76b298754085af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MagiciansForHire.Items.DropOnDeath
+  itemPrefab: {fileID: 7222674800646921731, guid: 0ae523e54862405dab81b1b0179886f9, type: 3}
+  dropChance: 1
+  dropDelay: 1.5
+  dropOffset: {x: 0, y: 0.8, z: 0}

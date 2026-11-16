@@ -560,7 +560,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &36937670
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7582,7 +7582,7 @@ GameObject:
   m_Component:
   - component: {fileID: 814787006}
   m_Layer: 0
-  m_Name: SurgeryRoom
+  m_Name: Auditorium
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7597,7 +7597,7 @@ Transform:
   m_GameObject: {fileID: 814787005}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.2, y: 3.8, z: -9.2}
+  m_LocalPosition: {x: 22, y: 0, z: -29}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -20895,6 +20895,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: LockerRoomKey
       objectReference: {fileID: 0}
+    - target: {fileID: 5712236595734217349, guid: cb195704ae554e947bb6ac5753be31c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -21625,6 +21629,80 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7a4bfd5269de41b448de9a939a89fa37, type: 3}
+--- !u!1 &1937001001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1937001002}
+  - component: {fileID: 1937001003}
+  - component: {fileID: 1937001004}
+  - component: {fileID: 1937001005}
+  m_Layer: 5
+  m_Name: PlayerFeedbackUI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1937001002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1937001001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1937001003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1937001001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52641462aa35470893e54c70f5f62c19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MagiciansForHire.UI.AmmoUI
+  player: {fileID: 0}
+  font: {fileID: 11400000, guid: de60bac3dd2a43148b66cc241b70aca1, type: 2}
+--- !u!114 &1937001004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1937001001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e41feb8e55944a6abcc517a9eb8afe41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MagiciansForHire.UI.ScreenEdgeFlash
+  playerHealth: {fileID: 0}
+--- !u!114 &1937001005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1937001001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 444d43da54fe4d50966ec611ef8fe8e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MagiciansForHire.UI.ItemTooltip
+  font: {fileID: 11400000, guid: de60bac3dd2a43148b66cc241b70aca1, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -21720,3 +21798,4 @@ SceneRoots:
   - {fileID: 1913550747}
   - {fileID: 248253973}
   - {fileID: 370173163}
+  - {fileID: 1937001002}

@@ -65,6 +65,12 @@ namespace MagiciansForHire.Items
 
             // Make sure the collider is a trigger so the player walks into it instead of bumping into it
             GetComponent<Collider>().isTrigger = true;
+
+            // YP: Keys dropped by monsters are spawned at runtime, so find the notification UI in the scene
+            if (notificationUI == null)
+            {
+                notificationUI = FindFirstObjectByType<NotificationUI>();
+            }
             if (interactionPrompt != null) //keep the interaction prompt hidden until the player approaches.
             {
                 interactionPrompt.SetActive(false);
@@ -96,6 +102,11 @@ namespace MagiciansForHire.Items
             if (interactionPrompt != null) //show [E] Interact when the player enters the key's trigger
             {
                 interactionPrompt.SetActive(true);
+            }
+            else if (notificationUI != null)
+            {
+                // YP: Dropped keys have no [E] prompt, so tell the player with a notification instead
+                notificationUI.ShowNotification("Press [E] to pick up the " + GetDisplayName());
             }
         }
 
@@ -129,10 +140,18 @@ namespace MagiciansForHire.Items
             {
                 onPickedUp.Invoke();
             }
-            string keyDisplayName = keyName.Replace("Key", " Key");
-            notificationUI.ShowNotification("Picked up " + keyDisplayName + "!");
+            if (notificationUI != null)
+            {
+                notificationUI.ShowNotification("Picked up " + GetDisplayName() + "!");
+            }
             Debug.Log($"Picked up the {keyName}");
             Destroy(gameObject);
+        }
+
+        // YP: Turns "LockerRoomKey" into "LockerRoom Key" for messages
+        private string GetDisplayName()
+        {
+            return keyName.Replace("Key", " Key");
         }
 
         // The player's collider might be on a child object, so check the parents for the "Player" tag too
