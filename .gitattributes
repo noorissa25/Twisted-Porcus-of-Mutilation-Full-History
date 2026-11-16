@@ -1,3 +1,4 @@
 *.fbx filter=lfs diff=lfs merge=lfs -text
 Assets/PuzzleBoxes/shkatulka.tga filter=lfs diff=lfs merge=lfs -text
 Assets/PuzzleBoxes/Sunduk_complete.obj filter=lfs diff=lfs merge=lfs -text
+*.obj filter=lfs diff=lfs merge=lfs -text
