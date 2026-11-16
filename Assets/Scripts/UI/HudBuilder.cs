@@ -4,10 +4,10 @@ using UnityEngine.UI;
 
 namespace MagiciansForHire.UI
 {
-    // YP: Small helpers to build simple UI from code, so nothing has to be set up by hand in the scene
+    // YP: Small helpers to build simple UI from code, so that nothing has to be set up by hand in the scene
     public static class HudBuilder
     {
-        // YP: Makes a canvas that draws on top of the game. Higher sorting order draws on top of lower ones.
+        // YP: Makes a canvas that draws on top of the game. A higher sorting order draws on top of lower ones.
         public static Canvas MakeCanvas(Transform parent, string name, int sortingOrder)
         {
             GameObject canvasObject = new GameObject(name);
@@ -17,7 +17,7 @@ namespace MagiciansForHire.UI
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = sortingOrder;
 
-            // YP: Same settings as our main HUD canvas, so sizes look the same on any screen
+            // YP: Same settings as the main HUD canvas, so sizes look the same on any screen
             CanvasScaler scaler = canvasObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);

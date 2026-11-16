@@ -43,7 +43,6 @@ namespace MagiciansForHire.UI
             rect.pivot = new Vector2(1f, 0f);
             rect.anchoredPosition = new Vector2(-screenOffset.x, screenOffset.y);
             rect.sizeDelta = new Vector2(500f, 150f);
-
             ammoText.gameObject.SetActive(false);
         }
 
@@ -53,7 +52,6 @@ namespace MagiciansForHire.UI
             {
                 return;
             }
-
             bool hasWeapon = HasWeapon();
             ammoText.gameObject.SetActive(hasWeapon);
 
@@ -61,7 +59,6 @@ namespace MagiciansForHire.UI
             {
                 return;
             }
-
             string message = "Ammo  " + player.totalAmmo + " / " + player.magazineCapacity;
             message += "\nReserve  " + player.totalReserves;
 
@@ -89,7 +86,6 @@ namespace MagiciansForHire.UI
             {
                 return false;
             }
-
             return player.weaponHoldPoint.childCount > 0;
         }
     }
