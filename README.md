@@ -194,6 +194,7 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - Dr.Halloway: https://assetstore.unity.com/packages/3d/characters/creatures/cyber-monsters-2-161380
 - HospitalDwellers: https://assetstore.unity.com/packages/3d/characters/humanoids/zombie-30232 
 - Player:
+- Plague Doctor: "Plague Doctor - Bone Mask & Warding Cane" (https://skfb.ly/pLOwE) by Pigcraft is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
 
 **Item Models**
 - Key: This work is based on "Old Rusty Key" (https://sketchfab.com/3d-models/old-rusty-key-8a43dbbd400740a886cc58d0831edc2c) by James Gorman (https://sketchfab.com/gormangallery) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
@@ -216,3 +217,4 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - Weapon Sounds: https://assetstore.unity.com/packages/audio/sound-fx/weapons/free-weapon-sound-effects-388474
 - Chain Sound Asset: https://pixabay.com/sound-effects/search/chain/
 - Door Creaking Asset: https://pixabay.com/sound-effects/search/creaking%20door/
+
