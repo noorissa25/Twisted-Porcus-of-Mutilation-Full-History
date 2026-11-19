@@ -13,6 +13,7 @@ public class PuzzleChestInspection : MonoBehaviour
     public Camera playerCamera; //reference tp player's camera
     public float interactionDistance = 3f; //max dist for interacting with chest
     private bool isInspecting = false; //tracks whether the player is inspecting the chest
+    public static bool IsAnyChestBeingInspected {get; private set;}
     private bool isPuzzleZoomed = false; //tracks is player viewing the tile game
     private bool isPuzzleSolved = false; //tracks if puzzle is completed
     private GameObject inspectionChest; //stores the temp chest during inspection
@@ -29,6 +30,7 @@ public class PuzzleChestInspection : MonoBehaviour
     public Camera roomCaptureCamera; //capture a screenshot of the room
     public RenderTexture roomCaptureTexture; //stores frozen image of the room
     public GameObject playerModel; //playermodel
+    public PlayerControl playerControl; //ref the crosshair
     
   
 
@@ -127,6 +129,11 @@ public class PuzzleChestInspection : MonoBehaviour
     IEnumerator CaptureRoom()
     {
         isInspecting = true;
+        if (playerControl != null && playerControl.reticle != null)
+        {
+            playerControl.reticle.SetActive(false); //hide crosshair during inspection
+        }
+        IsAnyChestBeingInspected = true;
         puzzleBoxInteractionPrompt.SetActive(false);
         cafeKeyInteractionPrompt.SetActive(false);
         // playerModel.SetActive(false); //hide the player from being in the picture
@@ -199,6 +206,11 @@ public class PuzzleChestInspection : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
         isInspecting = false;
+        if (playerControl != null && playerControl.reticle != null)
+        {
+            playerControl.reticle.SetActive(playerControl.HasEquippedWeapon);
+        }
+        IsAnyChestBeingInspected = false;
         isPuzzleZoomed = false;
         puzzleBoxInteractionPrompt.SetActive(playerInRange && !isPuzzleSolved);
     }

@@ -28,6 +28,7 @@ public class PlayerControl : MonoBehaviour
     [Header("Weapon")]
     public Transform weaponHoldPoint;
     private Transform equippedWeapon;
+    public bool HasEquippedWeapon => equippedWeapon != null;
     private WeaponType currentWeapon = WeaponType.None;
     private float pelletKnockback; // Controls the impulse applied per pellet
 
@@ -386,6 +387,10 @@ public class PlayerControl : MonoBehaviour
 
     private void Shoot()
     {
+        if (PuzzleChestInspection.IsAnyChestBeingInspected)
+        {
+            return; //don't shoot while inspecting the chest
+        }
         if (playerCamera == null)
         {
             Debug.LogWarning("Cannot shoot: Player Camera is not assigned!");

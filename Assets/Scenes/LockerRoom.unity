@@ -2317,6 +2317,7 @@ MonoBehaviour:
   roomCaptureCamera: {fileID: 895717667}
   roomCaptureTexture: {fileID: 8400000, guid: a32018650c88d194085cd056b56afb83, type: 2}
   playerModel: {fileID: 1888349038}
+  playerControl: {fileID: 1971531516}
 --- !u!54 &184029023
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -2495,6 +2496,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4392d5dcab4632e4da21d29d371d1e10, type: 3}
       insertIndex: -1
       addedObject: {fileID: 926273847}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4392d5dcab4632e4da21d29d371d1e10, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 926273850}
   m_SourcePrefab: {fileID: 100100000, guid: 4392d5dcab4632e4da21d29d371d1e10, type: 3}
 --- !u!1 &193998797
 GameObject:
@@ -10766,6 +10770,42 @@ MonoBehaviour:
   tableHoldPoint: {fileID: 1521795718}
   throwForce: 80
   throwUpwardForce: 15
+--- !u!114 &926273850
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 926273843}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: defc4070ba95ae7438eb0141620ba4cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  invulnerabilityAfterHit: 0
+  lowHealthFraction: 0.25
+  onDamaged:
+    m_PersistentCalls:
+      m_Calls: []
+  onHealthChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  onDied:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 926273847}
+        m_TargetAssemblyTypeName: CafeMonsterAI, Assembly-CSharp
+        m_MethodName: Die
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &930400740 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3609638267050316687, guid: 2793ed1284d3159439e57af806924a57, type: 3}
@@ -22077,6 +22117,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7912158023713101314, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
   m_PrefabInstance: {fileID: 552257401}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1971531516 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2504801947080283973, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
+  m_PrefabInstance: {fileID: 552257401}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4cdfebdb8da5a04c957eb64706ce5dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1975386651 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 246224589373263875, guid: a0370b5cddd7f416cb728e7d0fd9aaa9, type: 3}

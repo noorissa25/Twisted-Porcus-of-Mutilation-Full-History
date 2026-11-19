@@ -184,4 +184,10 @@ public class CafeMonsterAI : MonoBehaviour
         }
         return nearestTable; //return the closest avialable table
     }
+    public void Die()
+    {
+        agent.isStopped = true; //stop the monster from moving
+        animator.SetBool("IsWalking", false); //stop walking animation
+        enabled = false; //disable monster AI so it cant attack anymore
+    }
 }
