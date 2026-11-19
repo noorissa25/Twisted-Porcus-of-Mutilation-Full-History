@@ -5414,6 +5414,18 @@ PrefabInstance:
       propertyPath: m_RenderPostProcessing
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1436036705904778379, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.52
+      objectReference: {fileID: 0}
+    - target: {fileID: 1436036705904778379, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.733
+      objectReference: {fileID: 0}
+    - target: {fileID: 1436036705904778379, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -1.396
+      objectReference: {fileID: 0}
     - target: {fileID: 1527874112893113817, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
       propertyPath: playerStats
       value: 
