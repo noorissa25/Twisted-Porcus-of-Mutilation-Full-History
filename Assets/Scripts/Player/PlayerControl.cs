@@ -17,7 +17,7 @@ public class PlayerControl : MonoBehaviour
     public float gravity = 10f;
 
     [Header("Mouse Look")]
-    public float lookSpeed = 2f;
+    public float lookSpeed = 0.25f;
     public float lookXLimit = 45f;
 
     [Header("Crouching")]
@@ -247,12 +247,12 @@ public class PlayerControl : MonoBehaviour
             Vector2 mouseDelta = mouse.delta.ReadValue();
 
             // Horizontal mouse movement rotates the player
-            rotationY += mouseDelta.x * lookSpeed;
+            rotationY += mouseDelta.x * lookSpeed * 0.08f;
 
             transform.rotation = Quaternion.Euler(0f, rotationY, 0f);
 
             // Vertical mouse movement rotates only the camera
-            rotationX -= mouseDelta.y * lookSpeed * 0.5f;
+            rotationX -= mouseDelta.y * lookSpeed * 0.08f;
             rotationX = Mathf.Clamp(rotationX, -lookXLimit, lookXLimit);
 
             cameraPivot.localRotation =
