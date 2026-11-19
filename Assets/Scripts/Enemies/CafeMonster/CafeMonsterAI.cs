@@ -150,6 +150,12 @@ public class CafeMonsterAI : MonoBehaviour
         currentTable.transform.SetParent(null); //release table from monster's hands
         tableRb.isKinematic = false; //enable physics
         tableRb.useGravity = true; //table to fall
+        CafeTableDamage tableDamageScript = currentTable.GetComponent<CafeTableDamage>();
+        if (tableDamageScript != null)
+        {
+            tableDamageScript.damage = tableDamage; //use the monster's table damage val
+            tableDamageScript.SetThrown(true); //activate damage for this throw
+        }
         Vector3 throwDirection = (player.position - currentTable.transform.position).normalized; //aim toward player
         Vector3 throwVelocity = throwDirection * throwForce + Vector3.up * throwUpwardForce; //add forward and upward motion
         tableRb.AddForce(throwVelocity, ForceMode.Impulse); //launch table toward player
