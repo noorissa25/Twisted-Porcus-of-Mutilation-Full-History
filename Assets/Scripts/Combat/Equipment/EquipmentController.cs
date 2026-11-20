@@ -158,6 +158,13 @@ public class EquipmentController : MonoBehaviour
 
         spawnedWeapon = Instantiate(weaponPrefab);
 
+        // The original pickup gets made invisible after it's picked up (see ItemInteract),
+        // and the copy starts out invisible too, so show the copy
+        foreach (Renderer weaponRenderer in spawnedWeapon.GetComponentsInChildren<Renderer>(true))
+        {
+            weaponRenderer.enabled = true;
+        }
+
         playerControl.SetWeaponType(weaponType);
         playerControl.EquipWeapon(spawnedWeapon.transform);
 

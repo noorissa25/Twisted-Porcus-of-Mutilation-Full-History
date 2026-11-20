@@ -161,12 +161,22 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - PigAmbush.cs – taking the ward key makes hidden pigs climb out of the floor and hunt the player
 - PigMonsterAudio.cs – state-driven pig sounds (wandering grunts, spotted squeal, chase growls, bite, hurt, death, emerge)
 - LongNeckPoseFix.cs – keeps the long neck pig's curved neck while it plays borrowed humanoid animations (restores the neck/head bones every frame after the Animator runs)
+- EnemyHitFeedback.cs – hit feedback on every shot that lands: the enemy flashes red, blood/goo sprays where the bullet hit, a hurt sound plays, and the upper body jolts back without stopping the enemy (on the pigs, long neck pig and boss)
+- BossFightCues.cs – Dr. Halloway's roars and attack warnings: he leans back, shakes, glows and roars when he first sees the player and again when he enrages at half health, and his armour glows (yellow = slash, blue = shot) with a grunt right before each attack
+- ControlsScreen.cs – press H (or Select on a controller) for a full-screen list of every control; pauses the game while open, and a "Press H for controls" reminder shows for the first 10 seconds (answers the Alpha feedback "How do you open the inventory? What button does what?")
+- ControlHints.cs – one-time tips the first time the player needs them: how to equip a gun or herb (P, then drag it into the slot), how to shoot and reload once a gun is equipped, and how to unlock a door with a key (K)
 
 **Goop monster → long neck pig**
 - Swapped the goop monster's model to the Pig Demon (set up as a Humanoid rig, material and textures)
 - LongNeckPig.controller: built the animator by reusing zombie/Mixamo clips (idle, walk, run, throw, hit, death) with the same states and parameters GoopMonsterAI expects
 - Moved the goop ThrowPoint onto the pig's head so goop comes out of its head
 - Added PigMonsterAudio to the goop monster so it uses the pig sounds
+
+**Final boss (Dr. Halloway) – addressing the Alpha feedback ("died so fast", "needs feedback when shooting", "meaningful behavioral differences")**
+- DrHallowayAI.cs (changes): intro roar (no attacks for 2.5 s the first time he sees the player), rage roar at half health before he speeds up, and a 0.5 s warning before every slash/shot so attacks can be dodged
+- Lowered his damage (slash 30 → 20, shot 15 → 10) so the player survives long enough to fight back
+- Boss animations: the intro roar, rage roar and hit reactions are procedural animations (BossFightCues and EnemyHitFeedback move his spine bone in code after the Animator runs, layered on top of his idle/attack clips), since the boss model has no roar or hit clip. If a "Roar" state is added to his animator later, it plays instead automatically
+- Added EnemyHitFeedback and BossFightCues to DrHalloway.prefab
 
 **Level design – 2nd floor patient ward (PatientRooms.prefab, placed in LockerRoom)**
 - Designed the ward as a stealth room: glass at the entrance and crates in the walkway punish rushing, ward pigs only see 6 m so sneaking works
@@ -179,9 +189,9 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 **Shared prefab changes**
 - Player.prefab: added PropPusher
 - PigMonster.prefab: added PigMonsterAudio so every pig in the game has sounds
-
-**Bug fixes**
-- StartMenu: hooked up the Start button so it loads the game (its On Click was empty, so clicking it did nothing)
+- PigMonster, GoopMonster and DrHalloway prefabs: added EnemyHitFeedback
+- Weapon.prefab and Revolver.prefab: bigger pickup zone (about 0.5 m → 1.25 m) so guns are easier to grab
+- Player.prefab: added ControlsScreen and ControlHints (built in code, so no scene setup needed)
 
 ## Asset References
 
