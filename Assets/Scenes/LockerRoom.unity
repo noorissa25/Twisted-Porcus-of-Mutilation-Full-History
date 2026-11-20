@@ -119,6 +119,73 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &1899569
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1899572}
+  - component: {fileID: 1899571}
+  - component: {fileID: 1899570}
+  m_Layer: 0
+  m_Name: CafeMonsterTrigger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1899570
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1899569}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7bd20078cfec6d43a31dfd796cca294, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  monster: {fileID: 926273847}
+--- !u!65 &1899571
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1899569}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 4.289076, y: 2.557119, z: 1.1514301}
+  m_Center: {x: 0.55417347, y: 0.77855945, z: 0.075715065}
+--- !u!4 &1899572
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1899569}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -22.59, y: 0.535, z: -15.25}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &7518347
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2406,7 +2473,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4392d5dcab4632e4da21d29d371d1e10, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -23.529032
+      value: -23.52903
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4392d5dcab4632e4da21d29d371d1e10, type: 3}
       propertyPath: m_LocalPosition.y
@@ -2444,9 +2511,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -8469010687444049869, guid: 4392d5dcab4632e4da21d29d371d1e10, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.0003178495
+      objectReference: {fileID: 0}
     - target: {fileID: -3734945139963175338, guid: 4392d5dcab4632e4da21d29d371d1e10, type: 3}
       propertyPath: m_Name
       value: LeftShoulder
+      objectReference: {fileID: 0}
+    - target: {fileID: -1592876964110901005, guid: 4392d5dcab4632e4da21d29d371d1e10, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.0003178495
       objectReference: {fileID: 0}
     - target: {fileID: -1028706426418355871, guid: 4392d5dcab4632e4da21d29d371d1e10, type: 3}
       propertyPath: m_Name
@@ -2479,6 +2554,10 @@ PrefabInstance:
     - target: {fileID: 8411693701369756162, guid: 4392d5dcab4632e4da21d29d371d1e10, type: 3}
       propertyPath: m_Name
       value: LeftLeg
+      objectReference: {fileID: 0}
+    - target: {fileID: 8593968108744027143, guid: 4392d5dcab4632e4da21d29d371d1e10, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.0002246144
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -10864,11 +10943,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   player: {fileID: 1971531512}
   attackRange: 12
-  meleeRange: 2
+  meleeRange: 3
   meleeDamage: 20
   tableDamage: 30
   tablePickupRange: 4
   attackCooldown: 3
+  detectionRange: 10
+  patrolRadius: 10
+  patrolWaitTime: 3
   throwableTables:
   - {fileID: 870490231}
   - {fileID: 646457809}
@@ -24776,3 +24858,4 @@ SceneRoots:
   - {fileID: 858888635}
   - {fileID: 1650211120}
   - {fileID: 1873734503}
+  - {fileID: 1899572}
