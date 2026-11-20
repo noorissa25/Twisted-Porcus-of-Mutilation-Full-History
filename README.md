@@ -173,6 +173,7 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 **Final boss (Dr. Halloway) – addressing the Alpha feedback ("died so fast", "needs feedback when shooting", "meaningful behavioral differences")**
 - DrHallowayAI.cs (changes): intro roar (no attacks for 2.5 s the first time he sees the player), rage roar at half health before he speeds up, and a 0.5 s warning before every slash/shot so attacks can be dodged
 - Lowered his damage (slash 30 → 20, shot 15 → 10) so the player survives long enough to fight back
+- Boss animations: the intro roar, rage roar and hit reactions are procedural animations (BossFightCues and EnemyHitFeedback move his spine bone in code after the Animator runs, layered on top of his idle/attack clips), since the boss model has no roar or hit clip. If a "Roar" state is added to his animator later, it plays instead automatically
 - Added EnemyHitFeedback and BossFightCues to DrHalloway.prefab
 
 **Level design – 2nd floor patient ward (PatientRooms.prefab, placed in LockerRoom)**
@@ -188,12 +189,6 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - PigMonster.prefab: added PigMonsterAudio so every pig in the game has sounds
 - PigMonster, GoopMonster and DrHalloway prefabs: added EnemyHitFeedback
 - Weapon.prefab and Revolver.prefab: bigger pickup zone (about 0.5 m → 1.25 m) so guns are easier to grab
-
-**Bug fixes**
-- StartMenu: hooked up the Start button so it loads the game (its On Click was empty, so clicking it did nothing)
-- ItemInteract.cs + EquipmentController.cs: picked-up guns and herbs no longer stay floating on the floor (the pickup is made invisible after it goes into the inventory, and the equipped copy is made visible)
-- PropPusher.cs: walking into a gun, herb or key no longer kicks it away (it was pushing pickups like crates, which made guns hard to grab)
-- PigMonsterAudio.cs: no double hurt sound when a pig flinches, now that EnemyHitFeedback plays one on every hit
 
 ## Asset References
 
