@@ -35,6 +35,7 @@ public class PauseMenu : MonoBehaviour
             panel?.SetActive(true);
             ScreenVisible(false);
             HandleTime(zero,CursorLockMode.None,true);
+            
         }
     }
 
@@ -43,10 +44,16 @@ public class PauseMenu : MonoBehaviour
         if (pause)
         {
             Time.timeScale = zero;
+           
         }
 
         bool escTrue = Input.GetKeyDown(KeyCode.Escape);
         bool pauseTrue =  Input.GetKeyDown(KeyCode.P);
+        if (escTrue && PuzzleChestInspection.IsAnyChestBeingInspected)
+        {
+            return;
+        }
+        
         if(escTrue || pauseTrue)
         {
             isPaused();
