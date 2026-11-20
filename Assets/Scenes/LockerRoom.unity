@@ -6545,6 +6545,9 @@ PrefabInstance:
       addedObject: {fileID: 1888349041}
     - targetCorrespondingSourceObject: {fileID: 1697136571795687232, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 1888349043}
+    - targetCorrespondingSourceObject: {fileID: 1697136571795687232, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 1888349040}
   m_SourcePrefab: {fileID: 100100000, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
 --- !u!114 &552257402 stripped
@@ -21624,6 +21627,20 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 8c2c6c300bd8fc441878f426377bec64, type: 3}
   - {fileID: 8300000, guid: f8e559768bed7ed4680ab0449da7ec3a, type: 3}
   volume: 0.5
+--- !u!114 &1888349043
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1888349038}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d24498538c10fa14e88e4df98108505b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  deathSound: {fileID: 8300000, guid: 4065144364918534b906e6fd9839df3e, type: 3}
+  volume: 1
 --- !u!1 &1895747200
 GameObject:
   m_ObjectHideFlags: 0
@@ -25000,3 +25017,4 @@ SceneRoots:
   - {fileID: 1650211120}
   - {fileID: 1873734503}
   - {fileID: 1899572}
+  - {fileID: 128812906}
