@@ -21,11 +21,6 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     [Header("Death Settings")]
     [SerializeField] private float deathAnimationDuration = 6f;
 
-    [Header("Death Sound")]
-    [SerializeField] private AudioClip deathSound;
-    AudioSource gameOverAudioSource;
-
-
     public Animator animator;
     public bool IsArmed { get; private set; }
 
@@ -61,11 +56,6 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (animator == null)
         {
             animator = GetComponentInChildren<Animator>();
-        }
-
-        if (gameOverAudioSource == null)
-        {
-            gameOverAudioSource = GetComponent<AudioSource>();
         }
 
         if (playerInput == null)
@@ -148,11 +138,6 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         healthBar.UpdateBar(currentHealth, true);
 
         regenerationCoroutine = null;
-    }
-
-    public void DeathGrunt()
-    {
-        gameOverAudioSource.PlayOneShot(deathSound);
     }
 
     public void PlayDeathAnimation()
