@@ -173,6 +173,7 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 **Final boss (Dr. Halloway) – addressing the Alpha feedback ("died so fast", "needs feedback when shooting", "meaningful behavioral differences")**
 - DrHallowayAI.cs (changes): intro roar (no attacks for 2.5 s the first time he sees the player), rage roar at half health before he speeds up, and a 0.5 s warning before every slash/shot so attacks can be dodged
 - Lowered his damage (slash 30 → 20, shot 15 → 10) so the player survives long enough to fight back
+- Boss animations: the intro roar, rage roar and hit reactions are procedural animations (BossFightCues and EnemyHitFeedback move his spine bone in code after the Animator runs, layered on top of his idle/attack clips), since the boss model has no roar or hit clip. If a "Roar" state is added to his animator later, it plays instead automatically
 - Added EnemyHitFeedback and BossFightCues to DrHalloway.prefab
 
 **Level design – 2nd floor patient ward (PatientRooms.prefab, placed in LockerRoom)**
