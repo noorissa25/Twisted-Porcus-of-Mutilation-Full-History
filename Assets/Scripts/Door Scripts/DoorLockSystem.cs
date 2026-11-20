@@ -15,6 +15,9 @@ public class DoorLockSystem : MonoBehaviour
     [SerializeField] private GameObject interactionPrompt; //World-space [K] Interact popup
 
     private bool isUnlocked = false; //door has been unlocked
+    public bool IsUnlocked => isUnlocked;
+    [Header("Door Unlock Settings")]
+    public bool unlockDoorDirectly = true;
     private bool playerNearby = false; //player is near to interact
 
     private void Start()
@@ -85,8 +88,10 @@ public class DoorLockSystem : MonoBehaviour
         {
             interactionPrompt.SetActive(false);
         }
+        if (unlockDoorDirectly)
+        {
         targetDoor.isLocked = false; //disable the door's locked state
-
+        }
         //cafeteriaDoor.doorAnimator.SetBool("IsOpen", true);
 
         StartCoroutine(HideLockVisuals()); //start the chain and lock remove animation 

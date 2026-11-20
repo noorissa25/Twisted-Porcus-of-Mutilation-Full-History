@@ -96,8 +96,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90fe994c334c6d14d8e896cad10001e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  keyName: CafeteriaBossKey
-  displayName: Chef Daniel's Master Key
+  keyName: Dr. Halloway's 3rd Master Key
+  displayName: Dr. Halloway's 3rd Master Key
   spinSpeed: 90
   bobHeight: 0.1
   bobSpeed: 2
