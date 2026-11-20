@@ -10,6 +10,12 @@ public class CafeMonsterAI : MonoBehaviour
     public float tableDamage = 30f; //damage when a thrown table hits the player
     public float tablePickupRange = 2f; //distance the monster must be from the table to pick up
     public float attackCooldown = 5f; // seconds between attacks
+    [Header("Patrol")]
+    public float detectionRange = 18f; //distance at which monster notices player
+    public float patrolRadius = 8f; //how far monster wanders from starting position
+    public float patrolWaitTime = 3f; //seconds to wait between patrol destinations
+    private Vector3 patrolCenter; //monster's starting positon
+    private float nextPatrolTime = 0f; //when to choose another patrol point
     public GameObject[] throwableTables; //tables the monster will pick up and throw
     public Transform tableHoldPoint; //position between the monster's hands above his hand
     public float throwForce = 15f; //force used to throw table
@@ -22,11 +28,13 @@ public class CafeMonsterAI : MonoBehaviour
     private bool isAttacking = false; //if monster is performing an attack
     private bool isApproachingTable = false; //is moving toward a table
     private bool isMeleeAttacking = false; //the current attack is melee
+    private bool playerEnteredCafe = false;
     
     void Start()
     {
         agent = GetComponent<NavMeshAgent>(); //get the navmesh agent attached to the monster
         animator = GetComponent<Animator>(); //get the animator attached to the monster
+        patrolCenter = transform.position; //remember where the monster started
         // tableRb = throwableTable.GetComponent<Rigidbody>(); //get the table's Rigidbody
         
     }
@@ -60,6 +68,19 @@ public class CafeMonsterAI : MonoBehaviour
         return; //dont chase player while approaching a table
         }
         float distanceToPlayer = Vector3.Distance(transform.position, player.position); //calc dist to player
+        if (!playerEnteredCafe)
+        {
+            Patrol();
+            animator.SetBool("IsWalking", agent.velocity.magnitude > 0.1f);
+            return;
+        }
+        if (distanceToPlayer > detectionRange)
+        {
+            Patrol(); //wander when the player is too far away
+            bool isPatrolling = agent.velocity.magnitude > 0.1f;
+            animator.SetBool("IsWalking", isPatrolling);
+            return; //dont chase or attack the player
+        }
             if (distanceToPlayer <= meleeRange)
             {
                 StartMeleeAttack(); //use melee attack when player is close
@@ -184,10 +205,30 @@ public class CafeMonsterAI : MonoBehaviour
         }
         return nearestTable; //return the closest avialable table
     }
+    private void Patrol()
+    {
+        if (Time.time < nextPatrolTime)
+        return; //wait until its time to choose another patrol point
+        Vector3 randomPosition = patrolCenter + Random.insideUnitSphere * patrolRadius; //choose a random pos around the starting local
+        NavMeshHit hit; //find a walkable pos on the NavMesh
+        if (NavMesh.SamplePosition(randomPosition, out hit, 2f, NavMesh.AllAreas))
+        {
+            agent.isStopped = false; 
+            agent.SetDestination(hit.position);
+            nextPatrolTime = Time.time + patrolWaitTime; //wait before choosing another patrol dest
+        }
+
+    }
+    public void ActivateMonster()
+    {
+        playerEnteredCafe = true; //player has entered the cafe
+    }
     public void Die()
     {
         agent.isStopped = true; //stop the monster from moving
+        agent.ResetPath(); //clear its destination
         animator.SetBool("IsWalking", false); //stop walking animation
+        animator.SetTrigger("Die"); //play death anim
         enabled = false; //disable monster AI so it cant attack anymore
     }
 }
