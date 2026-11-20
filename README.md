@@ -190,12 +190,6 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - PigMonster, GoopMonster and DrHalloway prefabs: added EnemyHitFeedback
 - Weapon.prefab and Revolver.prefab: bigger pickup zone (about 0.5 m → 1.25 m) so guns are easier to grab
 
-**Bug fixes**
-- StartMenu: hooked up the Start button so it loads the game (its On Click was empty, so clicking it did nothing)
-- ItemInteract.cs + EquipmentController.cs: picked-up guns and herbs no longer stay floating on the floor (the pickup is made invisible after it goes into the inventory, and the equipped copy is made visible)
-- PropPusher.cs: walking into a gun, herb or key no longer kicks it away (it was pushing pickups like crates, which made guns hard to grab)
-- PigMonsterAudio.cs: no double hurt sound when a pig flinches, now that EnemyHitFeedback plays one on every hit
-
 ## Asset References
 
 **Abandoned Asylum**
