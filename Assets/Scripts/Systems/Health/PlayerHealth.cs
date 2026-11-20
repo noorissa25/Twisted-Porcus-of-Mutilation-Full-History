@@ -4,6 +4,7 @@ using Microlight.MicroBar;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using MagiciansForHire.Combat;
+using GLTFast.Schema;
 
 // IDamageable lets monsters hurt the player (melee swipes, thrown goop, etc.)
 public class PlayerHealth : MonoBehaviour, IDamageable
@@ -17,7 +18,16 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     [Header("Game Over Screen")]
     public GameObject gameOverScreen;
 
+    [Header("Death Settings")]
+    [SerializeField] private float deathAnimationDuration = 6f;
+
+
+    public Animator animator;
+    public bool IsArmed { get; private set; }
+
     [Header("Player Input Accessibility")] PlayerInput playerInput;
+
+    private PlayerControl playerControl;
 
     public float MaxHealth => maxHealth; 
     public float CurrentHealth => currentHealth;
@@ -40,6 +50,24 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     {
         healthBar.Initialize(CurrentHealth);
         healthBar.UpdateBar(currentHealth, true);
+    }
+
+    private void Awake()
+    {
+        if (animator == null)
+        {
+            animator = GetComponentInChildren<Animator>();
+        }
+
+        if (playerInput == null)
+        {
+            playerInput = GetComponent<PlayerInput>();
+        }
+
+        if(playerControl == null)
+        {
+            playerControl = GetComponent<PlayerControl>();
+        }
     }
 
     public void TakeDamage(float damage)
@@ -113,6 +141,15 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         regenerationCoroutine = null;
     }
 
+    public void PlayDeathAnimation()
+    {
+        if (animator != null)
+        {
+            animator.SetBool("IsDead", true);
+        }
+    }
+
+
     private void Die()
     {
         if (isDead)
@@ -124,21 +161,50 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
         Debug.Log("Player died.");
 
+        // Stop health regeneration
+        if (regenerationCoroutine != null)
+        {
+            StopCoroutine(regenerationCoroutine);
+            regenerationCoroutine = null;
+        }
+
+        // Disable the Unity Input System actions
         if (playerInput != null)
         {
             playerInput.actions.Disable();
         }
 
+        // Trigger the death animation
+        PlayDeathAnimation();
+
+        // Disable PlayerControl to prevent movement and shooting
+        if (playerControl != null)
+        {
+            playerControl.enabled = false;
+        }
+
+        // Unlock cursor
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        // Wait for the death animation to finish
+        StartCoroutine(DeathSequence());
+    }
+
+    private IEnumerator DeathSequence()
+    {
+        yield return new WaitForSeconds(deathAnimationDuration);
+
+        // Display Game Over screen
         if (gameOverScreen != null)
         {
             gameOverScreen.SetActive(true);
         }
 
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-
+        // Pause the game
         Time.timeScale = 0f;
     }
+
 
     public void RestartGame()
     {
