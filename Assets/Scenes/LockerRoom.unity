@@ -2707,6 +2707,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4392d5dcab4632e4da21d29d371d1e10, type: 3}
       insertIndex: -1
       addedObject: {fileID: 926273850}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4392d5dcab4632e4da21d29d371d1e10, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 926273853}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4392d5dcab4632e4da21d29d371d1e10, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 926273854}
   m_SourcePrefab: {fileID: 100100000, guid: 4392d5dcab4632e4da21d29d371d1e10, type: 3}
 --- !u!1 &193998797
 GameObject:
@@ -11120,7 +11126,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: defc4070ba95ae7438eb0141620ba4cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 100
+  maxHealth: 250
   invulnerabilityAfterHit: 0
   lowHealthFraction: 0.25
   onDamaged:
@@ -11144,6 +11150,45 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &926273853
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 926273843}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb3f6d3d6a89af143a76b298754085af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  itemPrefab: {fileID: 7222674800646921731, guid: ccf8dbaacedadf245bc1457988288d70, type: 3}
+  dropChance: 1
+  dropDelay: 2
+  dropOffset: {x: 1.5, y: 0.5, z: 0}
+--- !u!136 &926273854
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 926273843}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.9793706
+  m_Height: 3.800438
+  m_Direction: 1
+  m_Center: {x: 0.000006357829, y: 0.062670976, z: 0}
 --- !u!114 &930400740 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3609638267050316687, guid: 2793ed1284d3159439e57af806924a57, type: 3}
@@ -25000,3 +25045,4 @@ SceneRoots:
   - {fileID: 1650211120}
   - {fileID: 1873734503}
   - {fileID: 1899572}
+  - {fileID: 128812906}
