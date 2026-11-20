@@ -197,6 +197,7 @@ namespace MagiciansForHire.Combat
             // Doing a max here for the case where current - damage.Amount does negative health.
             // So if a player has 10 health and loses 20, instead of -20 it will just be 0.
             current = Mathf.Max(0f, current - damage.Amount);
+            Debug.Log($"{gameObject.name} HP: {current}/{maxHealth} | Damage: {damage.Amount}");
             LastDamage = damage;
 
             RaiseHealthChanged();
