@@ -3323,6 +3323,7 @@ GameObject:
   - component: {fileID: 231597224}
   - component: {fileID: 231597223}
   - component: {fileID: 231597222}
+  - component: {fileID: 231597226}
   m_Layer: 5
   m_Name: MiniMap_Camera
   m_TagString: Untagged
@@ -3452,6 +3453,19 @@ RectTransform:
   m_AnchoredPosition: {x: 0.02, y: 34.171}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &231597226
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 231597221}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7932c88e9ff915d41824f249df4af5a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  player: {fileID: 1926134045}
 --- !u!1001 &234198003
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6182,6 +6196,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5232921213682045901, guid: 2793ed1284d3159439e57af806924a57, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -498.15
+      objectReference: {fileID: 0}
     - target: {fileID: 5334207315269864714, guid: 2793ed1284d3159439e57af806924a57, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -6601,6 +6619,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 4857746494216750097, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
+      propertyPath: m_CullingMask.m_Bits
+      value: 63
+      objectReference: {fileID: 0}
     - target: {fileID: 6335402960839142826, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
       propertyPath: healingHerb
       value: 
@@ -6706,7 +6728,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1527874112893113817, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
   m_PrefabInstance: {fileID: 552257401}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 1926134045}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c01c37fa06640dc4192cabbd6d7f31ca, type: 3}
@@ -15277,7 +15299,7 @@ GameObject:
   - component: {fileID: 1384589095}
   m_Layer: 0
   m_Name: PlayerMarker
-  m_TagString: Untagged
+  m_TagString: PlayerMarker
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -22413,6 +22435,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1914005085}
   m_CullTransparentMesh: 1
+--- !u!1 &1926134045 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2544890130658688354, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
+  m_PrefabInstance: {fileID: 552257401}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1937001001
 GameObject:
   m_ObjectHideFlags: 0
@@ -22917,7 +22944,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8408428537115387189, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
   m_PrefabInstance: {fileID: 552257401}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 1926134045}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 11f08f9fd57584a47994fea262a2c31e, type: 3}
@@ -22928,7 +22955,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8138540968026113355, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
   m_PrefabInstance: {fileID: 552257401}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 1926134045}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3da444aee1e2d8d4ba81e4a9dd185211, type: 3}
@@ -22944,7 +22971,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2504801947080283973, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
   m_PrefabInstance: {fileID: 552257401}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 1926134045}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a4cdfebdb8da5a04c957eb64706ce5dd, type: 3}
