@@ -13,6 +13,9 @@ public class ItemInteract : MonoBehaviour
 
     protected PlayerControl playerInRange { get; private set; }
 
+    // Raised with the item's name whenever something goes into the inventory (ControlHints uses it to explain how to equip)
+    public static event System.Action<string> ItemPickedUp;
+
     protected virtual void Awake()
     {
         if (interactCanvas != null)
@@ -126,6 +129,11 @@ public class ItemInteract : MonoBehaviour
         if (result is GDS.Core.Events.PlaceItemSuccess)
         {
             HideOnFloor();
+
+            if (ItemPickedUp != null)
+            {
+                ItemPickedUp.Invoke(item.Name);
+            }
         }
     }
 
