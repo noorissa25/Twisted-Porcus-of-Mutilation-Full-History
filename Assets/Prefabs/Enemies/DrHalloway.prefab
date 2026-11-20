@@ -18,6 +18,8 @@ GameObject:
   - component: {fileID: 7336137908830533029}
   - component: {fileID: 418896158471447142}
   - component: {fileID: 4547401904975559936}
+  - component: {fileID: 4841404478390313811}
+  - component: {fileID: 4841404478390314922}
   m_Layer: 0
   m_Name: DrHalloway
   m_TagString: Untagged
@@ -143,7 +145,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19a34494a8da5cd4fbe9281b95c64684, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  damage: 30
+  damage: 20
   range: 2.6
   hitAngle: 120
   cooldown: 2.2
@@ -161,7 +163,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   projectilePrefab: {fileID: 2436176761676849291, guid: bae8a5b0b64340ff985d76cbbd2bf829, type: 3}
   throwPoint: {fileID: 3854164231316002464}
-  damage: 15
+  damage: 10
   throwSpeed: 24
   minRange: 3.5
   maxRange: 18
@@ -232,6 +234,9 @@ MonoBehaviour:
   enragedSpeedMultiplier: 1.3
   enragedCooldownMultiplier: 0.6
   enragedGlowColor: {r: 6, g: 0.3, b: 0.15, a: 1}
+  introRoarDuration: 2.5
+  rageRoarDuration: 2.5
+  attackWarningTime: 0.5
 --- !u!114 &4547401904975559936
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -253,6 +258,60 @@ MonoBehaviour:
   showHealthBar: 1
   healthColor: {r: 1, g: 0.82, b: 0.2, a: 1}
   missingHealthColor: {r: 0.08, g: 0, b: 0, a: 1}
+--- !u!114 &4841404478390313811
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4841404478390312454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ffe895aefcb4369ab7b10ff098b2335, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  flashColor: {r: 2.5, g: 0.3, b: 0.3, a: 1}
+  flashDuration: 0.15
+  splatPrefab: {fileID: 1918605758309115918, guid: 1cd84c1926d93204b9f0d2b85cc408f7, type: 3}
+  splatLifetime: 2
+  maxSplatsPerShot: 3
+  hurtSounds:
+  - {fileID: 8300000, guid: d13362b3f124c44949e77485eaedc5f9, type: 3}
+  - {fileID: 8300000, guid: 3add30f3cf8c14911809c498c52bcb67, type: 3}
+  hurtVolume: 0.8
+  pitchRange: {x: 0.6, y: 0.75}
+  minTimeBetweenSounds: 0.3
+  joltBone: {fileID: 0}
+  joltBoneName: Character1_Spine2
+  joltAngle: 8
+  joltDuration: 0.25
+--- !u!114 &4841404478390314922
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4841404478390312454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 821ba14667224705874e2acda34aed07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  roarSounds:
+  - {fileID: 8300000, guid: d13362b3f124c44949e77485eaedc5f9, type: 3}
+  - {fileID: 8300000, guid: 39226a23412204c8bab0c99970fa1feb, type: 3}
+  roarVolume: 1
+  roarPitch: 0.55
+  roarLeanAngle: 22
+  roarShakeAngle: 3
+  roarGlowColor: {r: 8, g: 1.2, b: 0.4, a: 1}
+  roarStateName: Roar
+  warningSounds:
+  - {fileID: 8300000, guid: 3add30f3cf8c14911809c498c52bcb67, type: 3}
+  warningVolume: 0.9
+  warningPitch: 0.7
+  slashWarningColor: {r: 6, g: 4, b: 0.5, a: 1}
+  shotWarningColor: {r: 0.5, g: 3, b: 6, a: 1}
 --- !u!1 &6241890250552049864
 GameObject:
   m_ObjectHideFlags: 0
@@ -292,6 +351,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 280626524586077936}
     m_Modifications:
+    - target: {fileID: 100198, guid: a4544f3443b35324db34bf13819a2a48, type: 3}
+      propertyPath: m_Name
+      value: Model
+      objectReference: {fileID: 0}
     - target: {fileID: 400198, guid: a4544f3443b35324db34bf13819a2a48, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.35
@@ -344,20 +407,16 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 100198, guid: a4544f3443b35324db34bf13819a2a48, type: 3}
-      propertyPath: m_Name
-      value: Model
-      objectReference: {fileID: 0}
     - target: {fileID: 9500000, guid: a4544f3443b35324db34bf13819a2a48, type: 3}
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 9100000, guid: 4a64c3bba47e431b9c8a92c8248fbee7, type: 2}
     - target: {fileID: 9500000, guid: a4544f3443b35324db34bf13819a2a48, type: 3}
-      propertyPath: m_ApplyRootMotion
+      propertyPath: m_CullingMode
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9500000, guid: a4544f3443b35324db34bf13819a2a48, type: 3}
-      propertyPath: m_CullingMode
+      propertyPath: m_ApplyRootMotion
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -365,13 +424,13 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a4544f3443b35324db34bf13819a2a48, type: 3}
---- !u!4 &8070336759799243226 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 400198, guid: a4544f3443b35324db34bf13819a2a48, type: 3}
-  m_PrefabInstance: {fileID: 8070336759799118492}
-  m_PrefabAsset: {fileID: 0}
 --- !u!95 &8070336759789686780 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 9500000, guid: a4544f3443b35324db34bf13819a2a48, type: 3}
+  m_PrefabInstance: {fileID: 8070336759799118492}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8070336759799243226 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 400198, guid: a4544f3443b35324db34bf13819a2a48, type: 3}
   m_PrefabInstance: {fileID: 8070336759799118492}
   m_PrefabAsset: {fileID: 0}

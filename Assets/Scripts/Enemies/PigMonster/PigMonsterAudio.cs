@@ -46,9 +46,14 @@ namespace MagiciansForHire.Enemies
         private MonsterAI.State lastState;
         private float nextRepeatSoundTime;
 
+        // If EnemyHitFeedback is on this pig, it plays a hurt sound on every hit,
+        // so we skip ours when the pig flinches (otherwise you'd hear two at once)
+        private EnemyHitFeedback hitFeedback;
+
         private void Awake()
         {
             monster = GetComponent<MonsterAI>();
+            hitFeedback = GetComponent<EnemyHitFeedback>();
 
             audioSource = GetComponent<AudioSource>();
             audioSource.playOnAwake = false;
@@ -100,7 +105,10 @@ namespace MagiciansForHire.Enemies
                     PlayRandom(attackSounds);
                     break;
                 case MonsterAI.State.Hurt:
-                    PlayRandom(hurtSounds);
+                    if (hitFeedback == null || !hitFeedback.PlaysHurtSounds)
+                    {
+                        PlayRandom(hurtSounds);
+                    }
                     break;
                 case MonsterAI.State.Dead:
                     // Cut off whatever it was saying so the death squeal is clear

@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 4417190362251874301}
   - component: {fileID: 4417190362251874302}
   - component: {fileID: 7310462215559871234}
+  - component: {fileID: 1243687952366733097}
   m_Layer: 0
   m_Name: GoopMonster
   m_TagString: Untagged
@@ -475,3 +476,29 @@ MonoBehaviour:
   dropChance: 1
   dropDelay: 1.5
   dropOffset: {x: 0, y: 0.8, z: 0}
+--- !u!114 &1243687952366733097
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1243687952366731740}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ffe895aefcb4369ab7b10ff098b2335, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  flashColor: {r: 2.5, g: 0.3, b: 0.3, a: 1}
+  flashDuration: 0.15
+  splatPrefab: {fileID: 2350658174200837516, guid: 8f665141e96e5b44083a88247eee3fae, type: 3}
+  splatLifetime: 2
+  maxSplatsPerShot: 3
+  hurtSounds:
+  - {fileID: 8300000, guid: 39226a23412204c8bab0c99970fa1feb, type: 3}
+  - {fileID: 8300000, guid: 3add30f3cf8c14911809c498c52bcb67, type: 3}
+  hurtVolume: 0.8
+  pitchRange: {x: 0.75, y: 0.9}
+  minTimeBetweenSounds: 0.3
+  joltBone: {fileID: 0}
+  joltAngle: 12
+  joltDuration: 0.25

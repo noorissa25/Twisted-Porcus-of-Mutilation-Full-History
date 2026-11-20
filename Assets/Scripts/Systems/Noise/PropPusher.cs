@@ -63,6 +63,12 @@ namespace MagiciansForHire.Systems
                 return;
             }
 
+            // Don't kick away things the player is trying to pick up (guns, herbs, keys)
+            if (body.GetComponentInParent<ItemInteract>() != null || body.GetComponentInParent<MagiciansForHire.Items.KeyPickup>() != null)
+            {
+                return;
+            }
+
             // Don't push things we're standing on top of, only things in front of us.
             // We check the surface we touched instead of our move direction, because PlayerControl
             // always moves us slightly down (gravity) and that would make a normal walk look like "standing on it".

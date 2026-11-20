@@ -118,6 +118,47 @@ public class ItemInteract : MonoBehaviour
         );
 
         //Destroy(gameObject);
+
+        // Hide the one on the floor once it's in the inventory, so it doesn't stay floating there.
+        // It's only made invisible and untouchable, not destroyed or turned off, because
+        // EquipmentController makes the gun in the player's hand by copying this object,
+        // and the player's gunshot sound plays from this object's AudioSource.
+        if (result is GDS.Core.Events.PlaceItemSuccess)
+        {
+            HideOnFloor();
+        }
+    }
+
+    private void HideOnFloor()
+    {
+        foreach (Renderer itemRenderer in GetComponentsInChildren<Renderer>(true))
+        {
+            itemRenderer.enabled = false;
+        }
+
+        // No colliders = it can't be picked up again or bumped into
+        foreach (Collider itemCollider in GetComponentsInChildren<Collider>(true))
+        {
+            itemCollider.enabled = false;
+        }
+
+        // Without colliders it would fall through the floor, so keep it where it is
+        Rigidbody body = GetComponent<Rigidbody>();
+        if (body != null)
+        {
+            body.isKinematic = true;
+        }
+
+        if (interactCanvas != null)
+        {
+            interactCanvas.gameObject.SetActive(false);
+        }
+
+        if (playerInRange != null)
+        {
+            playerInRange.ClearNearbyInteractable(this);
+            playerInRange = null;
+        }
     }
 
     protected virtual void OnDisable()
