@@ -18,7 +18,8 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 | Interact | E | A | 
 | Fire Gun | Left Click | Right Trigger |
 | Open Doors | K | N/A | 
-| Pause/Open Inventory | P | Start | 
+| Pause | P | Start |
+| Open Inventory | I | Start |
 
 ## Observation of Technology Requirements
 - Start Menu: Observe the start screen and the start button which allows the user to transition into the game.
