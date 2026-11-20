@@ -136,8 +136,7 @@ public class PlayerControl : MonoBehaviour
 
         Vector2 movement = Vector2.zero;
 
-        //if (keyboard != null && (keyboard.pKey.wasPressedThisFrame || gamepad.startButton.wasPressedThisFrame)) causing errors
-        if ((keyboard != null && keyboard.pKey.wasPressedThisFrame) || (gamepad != null && gamepad.startButton.wasPressedThisFrame))
+        if ((keyboard != null && keyboard.iKey.wasPressedThisFrame) || (gamepad != null && gamepad.startButton.wasPressedThisFrame))
         {
             ToggleInventory();
         }
