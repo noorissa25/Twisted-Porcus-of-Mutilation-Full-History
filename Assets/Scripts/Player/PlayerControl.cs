@@ -88,6 +88,8 @@ public class PlayerControl : MonoBehaviour
     private bool canMove = true;
     private ItemInteract nearbyInteractable;
 
+    public bool IsArmed { get; private set; }
+
     private void Start()
     {
         characterController = GetComponent<CharacterController>();
@@ -351,7 +353,8 @@ public class PlayerControl : MonoBehaviour
         // Switch to the armed animation state 
         if (animator != null)
         {
-            animator.SetBool("IsArmed", true);
+            IsArmed = true;
+            animator.SetBool("IsArmed", IsArmed);
         }
 
         Debug.Log("Weapon equipped!");
@@ -384,6 +387,14 @@ public class PlayerControl : MonoBehaviour
         Debug.Log(inventoryOpen ? "Inventory opened." : "Inventory closed");
     }
 
+    public void PlayShootAnimation()
+    {
+        if (IsArmed)
+        {
+            animator.SetTrigger("Shoot");
+        }
+    }
+
     private void Shoot()
     {
         if (playerCamera == null)
@@ -394,6 +405,9 @@ public class PlayerControl : MonoBehaviour
 
         if (totalAmmo > 0)
         {
+            // Play shoot animation
+            PlayShootAnimation();
+
             // Play the gunshot sound before checking what the shot hits.
             if (weaponAudioSource != null && weaponShotSound != null)
             {
