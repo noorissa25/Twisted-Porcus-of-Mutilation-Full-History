@@ -21,7 +21,6 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     [Header("Death Settings")]
     [SerializeField] private float deathAnimationDuration = 6f;
 
-
     public Animator animator;
     public bool IsArmed { get; private set; }
 
