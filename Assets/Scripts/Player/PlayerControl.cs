@@ -144,8 +144,7 @@ public class PlayerControl : MonoBehaviour
 
         Vector2 movement = Vector2.zero;
 
-        //if (keyboard != null && (keyboard.pKey.wasPressedThisFrame || gamepad.startButton.wasPressedThisFrame)) causing errors
-        if ((keyboard != null && keyboard.pKey.wasPressedThisFrame) || (gamepad != null && gamepad.startButton.wasPressedThisFrame))
+        if ((keyboard != null && keyboard.iKey.wasPressedThisFrame) || (gamepad != null && gamepad.startButton.wasPressedThisFrame))
         {
             ToggleInventory();
         }
@@ -253,7 +252,7 @@ public class PlayerControl : MonoBehaviour
         characterController.Move(moveDirection * Time.deltaTime);
 
         // Third-person camera for mouse
-        if (canMove && mouse != null && cameraPivot != null)
+        if (canMove && Time.timeScale > 0f && mouse != null && cameraPivot != null)
         {
             Vector2 mouseDelta = mouse.delta.ReadValue();
 
@@ -272,7 +271,7 @@ public class PlayerControl : MonoBehaviour
 
         // Third-person camera for gamepad
         //if (canMove && gamepad.rightStick != null && cameraPivot != null)
-        if (canMove && gamepad != null && cameraPivot != null)
+        if (canMove && Time.timeScale > 0f && gamepad != null && cameraPivot != null)
         {
             Vector2 rightStickDelta = gamepad.rightStick.ReadValue();
 

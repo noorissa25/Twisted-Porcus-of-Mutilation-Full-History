@@ -18,6 +18,7 @@ namespace MagiciansForHire.Items
     {
         [Tooltip("KeyPickup::keyName: Name other scripts use to check for this key, like \"MasterKey\".")]
         [SerializeField] private string keyName = "MasterKey";
+        [SerializeField] private string displayName = "";
 
         [Tooltip("KeyPickup::spinSpeed: Degrees per second it spins.")]
         [SerializeField] private float spinSpeed = 90f;
@@ -151,6 +152,11 @@ namespace MagiciansForHire.Items
         // YP: Turns "LockerRoomKey" into "LockerRoom Key" for messages
         private string GetDisplayName()
         {
+            // return keyName.Replace("Key", " Key");
+            if (!string.IsNullOrWhiteSpace(displayName))
+            {
+                return displayName;
+            }
             return keyName.Replace("Key", " Key");
         }
 

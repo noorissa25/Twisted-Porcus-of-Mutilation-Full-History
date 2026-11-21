@@ -97,12 +97,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   keyName: MasterKey
+  displayName: Dr. Halloway's Master Key
   spinSpeed: 90
   bobHeight: 0.1
   bobSpeed: 2
   onPickedUp:
     m_PersistentCalls:
       m_Calls: []
+  notificationUI: {fileID: 0}
+  interactionPrompt: {fileID: 0}
 --- !u!1 &8513853788489667808
 GameObject:
   m_ObjectHideFlags: 0
