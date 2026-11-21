@@ -4,6 +4,6 @@ public class StartGame : MonoBehaviour
 {
    public void StartGameBtn()
     {
-        SceneManager.LoadScene("LockerRoom");
+        SceneManager.LoadScene("Cutscene1");
     }
 }

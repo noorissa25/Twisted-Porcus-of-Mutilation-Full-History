@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/Scenes/StartMenu.unity
     guid: 4b43cd7993b6c4d88a788e569c2ee39b
   - enabled: 1
+    path: Assets/Scenes/Cutscene1/Cutscene1.unity
+    guid: 4c54067b3e2b10a48b1587aa91bc7181
+  - enabled: 1
     path: Assets/Scenes/LockerRoom.unity
     guid: 5586db71c04a9eb4cbefce68b04461e4
   m_configObjects:
