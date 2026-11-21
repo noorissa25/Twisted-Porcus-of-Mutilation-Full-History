@@ -36,6 +36,14 @@ public class PlayerControl : MonoBehaviour
     public GameObject inventoryPanel;
     private bool inventoryOpen;
 
+    [Header("Mini Map")]
+    public GameObject miniMap;
+    private bool miniMapOpen = true;
+
+    [Header("Health UI")]
+    public GameObject healthBar;
+    private bool healthBarOpen = true;
+
     [Header("Shooting")]
     public GameObject reticle;
     public float shootingRange = 100f;
@@ -372,14 +380,24 @@ public class PlayerControl : MonoBehaviour
         inventoryOpen = !inventoryOpen;
         inventoryPanel.SetActive(inventoryOpen);
 
+        miniMapOpen = !miniMapOpen;
+        miniMap.SetActive(miniMapOpen);
+
+        healthBarOpen = !healthBarOpen;
+        healthBar.SetActive(healthBarOpen);
+
         if (inventoryOpen)
         {
+            miniMapOpen = false;
+            healthBarOpen = false;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             Time.timeScale = 0f;
         }
         else
         {
+            miniMapOpen = true;
+            healthBarOpen = true;
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
             Time.timeScale = 1f;

@@ -6604,9 +6604,17 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1971531506}
     - target: {fileID: 2504801947080283973, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
+      propertyPath: miniMap
+      value: 
+      objectReference: {fileID: 2128753667}
+    - target: {fileID: 2504801947080283973, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
       propertyPath: reticle
       value: 
       objectReference: {fileID: 2055005291}
+    - target: {fileID: 2504801947080283973, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
+      propertyPath: healthBar
+      value: 
+      objectReference: {fileID: 1786132813}
     - target: {fileID: 2504801947080283973, guid: 927d04802b31ddc438565b367f8b8ef6, type: 3}
       propertyPath: inventoryPanel
       value: 
@@ -7945,7 +7953,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4926647227133384675, guid: 2793ed1284d3159439e57af806924a57, type: 3}
   m_PrefabInstance: {fileID: 526405800}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 1786132813}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 09da2f98b89e85d4daf792708bdc0f06, type: 3}
@@ -20669,6 +20677,11 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!1 &1786132813 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1851064484819931718, guid: 2793ed1284d3159439e57af806924a57, type: 3}
+  m_PrefabInstance: {fileID: 526405800}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1793895506
 GameObject:
   m_ObjectHideFlags: 0
