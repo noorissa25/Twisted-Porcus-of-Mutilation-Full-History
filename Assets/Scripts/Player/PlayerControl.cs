@@ -55,6 +55,12 @@ public class PlayerControl : MonoBehaviour
     [Header("Muzzle Flash")]
     public GameObject muzzleFlashPrefab;
     public Transform muzzlePoint;
+    [Tooltip("YP: Size of the muzzle flash. The effect is made for big guns, so it gets scaled down.")]
+    public float muzzleFlashScale = 0.35f;
+    [Tooltip("YP: Light up the area around the gun for a moment when it fires")]
+    public bool muzzleFlashLight = true;
+    public Color muzzleLightColor = new Color(1f, 0.6f, 0.25f, 1f);
+    public float muzzleLightDuration = 0.06f;
 
     [Header("Shotgun Settings")]
     public int pelletsPerShot = 8; // 8 pellets are fired per trigger pull 
@@ -368,6 +374,9 @@ public class PlayerControl : MonoBehaviour
 
         equippedWeapon = weaponRoot;
 
+        // YP: Each gun has its barrel in a different spot, so the muzzle point is found again on the first shot
+        muzzlePoint = null;
+
         if (reticle != null)
         {
             reticle.SetActive(true);
@@ -483,6 +492,12 @@ public class PlayerControl : MonoBehaviour
             }
 
             // Spawn the muzzle flash at the barrel.
+            // YP: The muzzle point is found on the first shot, when the player is already holding the gun up to aim
+            if (muzzlePoint == null && equippedWeapon != null)
+            {
+                muzzlePoint = FindOrCreateMuzzlePoint(equippedWeapon);
+            }
+
             if (muzzleFlashPrefab != null && muzzlePoint != null)
             {
                 GameObject flash = Instantiate(
@@ -491,7 +506,16 @@ public class PlayerControl : MonoBehaviour
                     muzzlePoint.rotation
                 );
 
-                Destroy(flash, 2f);
+                // YP: Make it small, then attach it to the barrel so it moves with the gun
+                flash.transform.localScale = Vector3.one * muzzleFlashScale;
+                flash.transform.SetParent(muzzlePoint, true);
+
+                Destroy(flash, 1f);
+            }
+
+            if (muzzleFlashLight && muzzlePoint != null)
+            {
+                StartCoroutine(MuzzleLightFlash());
             }
 
             for (int i = 0; i < pelletsPerShot; i++)
@@ -592,6 +616,130 @@ public class PlayerControl : MonoBehaviour
             totalAmmo--;
 
             Debug.Log("Shotgun fired " + pelletsPerShot + " pellets.");
+        }
+    }
+
+    // YP: Finds the end of the gun's barrel. If the gun model has a child with "Muzzle" in its name it uses that.
+    // Otherwise it guesses: the barrel runs along the longest side of the gun, and the end that points
+    // the most toward where the player is aiming is the muzzle. A "MuzzlePoint" object is made there.
+    private Transform FindOrCreateMuzzlePoint(Transform weaponRoot)
+    {
+        foreach (Transform child in weaponRoot.GetComponentsInChildren<Transform>(true))
+        {
+            if (child.name.ToLower().Contains("muzzle"))
+            {
+                return child;
+            }
+        }
+
+        MeshFilter[] meshFilters = weaponRoot.GetComponentsInChildren<MeshFilter>();
+        if (meshFilters.Length == 0)
+        {
+            return null;
+        }
+
+        // YP: Put the corners of every mesh into the gun's own space, so we get a box around the whole gun
+        bool hasBounds = false;
+        Bounds gunBounds = new Bounds();
+        foreach (MeshFilter meshFilter in meshFilters)
+        {
+            if (meshFilter.sharedMesh == null)
+            {
+                continue;
+            }
+
+            Bounds meshBounds = meshFilter.sharedMesh.bounds;
+            for (int i = 0; i < 8; i++)
+            {
+                // YP: i goes through all 8 corners, each bit picks the low or high side of one axis
+                Vector3 corner = meshBounds.min;
+                if ((i & 1) != 0)
+                {
+                    corner.x = meshBounds.max.x;
+                }
+                if ((i & 2) != 0)
+                {
+                    corner.y = meshBounds.max.y;
+                }
+                if ((i & 4) != 0)
+                {
+                    corner.z = meshBounds.max.z;
+                }
+
+                Vector3 worldCorner = meshFilter.transform.TransformPoint(corner);
+                Vector3 localCorner = weaponRoot.InverseTransformPoint(worldCorner);
+
+                if (!hasBounds)
+                {
+                    gunBounds = new Bounds(localCorner, Vector3.zero);
+                    hasBounds = true;
+                }
+                else
+                {
+                    gunBounds.Encapsulate(localCorner);
+                }
+            }
+        }
+
+        if (!hasBounds)
+        {
+            return null;
+        }
+
+        // YP: The longest side of the box is the barrel
+        Vector3 barrelAxis = Vector3.forward;
+        float barrelLength = gunBounds.extents.z;
+        if (gunBounds.extents.x > barrelLength)
+        {
+            barrelAxis = Vector3.right;
+            barrelLength = gunBounds.extents.x;
+        }
+        if (gunBounds.extents.y > barrelLength)
+        {
+            barrelAxis = Vector3.up;
+            barrelLength = gunBounds.extents.y;
+        }
+
+        // YP: Pick the end of the barrel that points toward where the player is aiming
+        Vector3 aimDirection = transform.forward;
+        if (playerCamera != null)
+        {
+            aimDirection = playerCamera.transform.forward;
+        }
+
+        Vector3 barrelDirection = weaponRoot.TransformDirection(barrelAxis);
+        if (Vector3.Dot(barrelDirection, aimDirection) < 0f)
+        {
+            barrelAxis = -barrelAxis;
+            barrelDirection = -barrelDirection;
+        }
+
+        GameObject muzzleObject = new GameObject("MuzzlePoint");
+        muzzleObject.transform.SetParent(weaponRoot, false);
+        muzzleObject.transform.localPosition = gunBounds.center + barrelAxis * barrelLength;
+        muzzleObject.transform.rotation = Quaternion.LookRotation(barrelDirection.normalized, Vector3.up);
+
+        return muzzleObject.transform;
+    }
+
+    // YP: A quick orange light at the barrel, so the shot lights up the dark hallways for a moment
+    private IEnumerator MuzzleLightFlash()
+    {
+        GameObject lightObject = new GameObject("MuzzleLight");
+        lightObject.transform.SetParent(muzzlePoint, false);
+
+        Light flashLight = lightObject.AddComponent<Light>();
+        flashLight.type = LightType.Point;
+        flashLight.color = muzzleLightColor;
+        flashLight.range = 5f;
+        flashLight.intensity = 3f;
+
+        yield return new WaitForSeconds(muzzleLightDuration);
+
+        // YP: The gun might have been unequipped (and the light destroyed with it) while we waited
+        if (lightObject != null)
+        {
+            Destroy(lightObject);
         }
     }
 

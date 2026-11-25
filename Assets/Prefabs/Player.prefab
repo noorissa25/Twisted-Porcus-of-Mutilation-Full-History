@@ -238,8 +238,12 @@ MonoBehaviour:
     m_Bits: 4294967295
   weaponAudioSource: {fileID: 0}
   weaponShotSound: {fileID: 8300000, guid: a42a25bfe713e63498febabb408fceea, type: 3}
-  muzzleFlashPrefab: {fileID: 0}
+  muzzleFlashPrefab: {fileID: 6980259576133684760, guid: 1f58a1dea6bbd9347843e4935585e6a2, type: 3}
   muzzlePoint: {fileID: 0}
+  muzzleFlashScale: 0.35
+  muzzleFlashLight: 1
+  muzzleLightColor: {r: 1, g: 0.6, b: 0.25, a: 1}
+  muzzleLightDuration: 0.06
   pelletsPerShot: 8
   pelletSpread: 5
   pelletDamage: 10
