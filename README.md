@@ -133,6 +133,7 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - Enemies/FinalBoss/BossNameBanner.cs - Floating red banner above the boss to signify that he is the boss.
 - Items/DropOnDeath.cs - Spawns at item when its object dies.
 - Items/KeyPickup.cs - A spinning, bobbing key that the player picks up by walking into it.
+- UI/KeyInventoryUI.cs - A "Keys" box that shows with the inventory and lists every key the player has picked up.
 - Systems/NoiseSystem.cs - A sound system class that uses a design pattern where any object that interacts with sound can register to the interface and determine if that object cares about the sound that was made.
 
 **Level design**

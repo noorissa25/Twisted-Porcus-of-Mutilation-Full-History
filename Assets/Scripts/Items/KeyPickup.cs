@@ -42,6 +42,10 @@ namespace MagiciansForHire.Items
         // Every key the player has picked up so far
         private static readonly HashSet<string> CollectedKeys = new HashSet<string>();
 
+        // YP: The display names of the picked up keys, in the order they were picked up.
+        // Used by the Keys box in the inventory (KeyInventoryUI).
+        private static readonly List<string> CollectedKeyDisplayNames = new List<string>();
+
         private Vector3 startPosition;
         private bool collected;
         private bool playerInRange = false;
@@ -58,6 +62,21 @@ namespace MagiciansForHire.Items
         public static bool HasKey(string name)
         {
             return CollectedKeys.Contains(name);
+        }
+
+        // YP: How many keys the player has picked up
+        public static int CollectedKeyCount
+        {
+            get
+            {
+                return CollectedKeyDisplayNames.Count;
+            }
+        }
+
+        // YP: A copy of the names of every key picked up so far (like "Cafeteria Key"), for showing in the UI
+        public static List<string> GetCollectedKeyNames()
+        {
+            return new List<string>(CollectedKeyDisplayNames);
         }
 
         private void Start()
@@ -132,6 +151,13 @@ namespace MagiciansForHire.Items
             }
             CollectedKeys.Add(keyName);
 
+            // YP: Remember the name to show in the inventory's Keys box
+            string shownName = GetDisplayName();
+            if (!CollectedKeyDisplayNames.Contains(shownName))
+            {
+                CollectedKeyDisplayNames.Add(shownName);
+            }
+
             if (KeyCollected != null)
             {
                 KeyCollected.Invoke(keyName);
@@ -182,6 +208,7 @@ namespace MagiciansForHire.Items
         private static void ResetStatics()
         {
             CollectedKeys.Clear();
+            CollectedKeyDisplayNames.Clear();
             KeyCollected = null;
         }
     }
