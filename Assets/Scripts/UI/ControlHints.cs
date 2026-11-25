@@ -22,7 +22,7 @@ namespace MagiciansForHire.UI
         [Header("Look")]
         [Tooltip("Font for the tips. Uses the game's typewriter font if it can find it, otherwise the TextMeshPro default.")]
         [SerializeField] private TMP_FontAsset font;
-        [SerializeField] private float fontSize = 32f;
+        [SerializeField] private float fontSize = 40f;
         [SerializeField] private Color textColor = new Color(0.84f, 0.72f, 0.55f, 1f);
         [Tooltip("Color of the key names in the tip.")]
         [SerializeField] private Color keyColor = new Color(1f, 0.92f, 0.75f, 1f);
@@ -162,12 +162,14 @@ namespace MagiciansForHire.UI
             tipText.textWrappingMode = TextWrappingModes.Normal;
 
             // Bottom middle of the screen, above the health bar
+            // YP: Moved up and made bigger after playtesting, players said the tips were too low and small.
+            // It sits just above the door/key notification panel.
             RectTransform rect = tipText.rectTransform;
             rect.anchorMin = new Vector2(0.5f, 0f);
             rect.anchorMax = new Vector2(0.5f, 0f);
             rect.pivot = new Vector2(0.5f, 0f);
-            rect.anchoredPosition = new Vector2(0f, 160f);
-            rect.sizeDelta = new Vector2(1300f, 140f);
+            rect.anchoredPosition = new Vector2(0f, 340f);
+            rect.sizeDelta = new Vector2(1500f, 180f);
 
             tipText.gameObject.SetActive(false);
         }

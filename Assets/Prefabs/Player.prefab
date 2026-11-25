@@ -562,7 +562,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   player: {fileID: 0}
   font: {fileID: 0}
-  fontSize: 32
+  fontSize: 40
   textColor: {r: 0.84, g: 0.72, b: 0.55, a: 1}
   keyColor: {r: 1, g: 0.92, b: 0.75, a: 1}
   tipDuration: 8
