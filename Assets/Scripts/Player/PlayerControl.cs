@@ -92,6 +92,16 @@ public class PlayerControl : MonoBehaviour
     [Header("Reload Settings")]
     public float reloadTimePerShell = 0.6f;
 
+    [Header("Reload Animation")]
+    [Tooltip("YP: The animator layer that plays the reload on the arms and chest only, so the legs can keep walking")]
+    public string reloadLayerName = "Upper Body";
+    [Tooltip("YP: The reload state inside that layer")]
+    public string reloadStateName = "Reload";
+    [Tooltip("YP: How fast the reload animation fades in and out")]
+    public float reloadBlendSpeed = 6f;
+    private int reloadLayerIndex = -1;
+    private float reloadLayerWeight = 0f;
+
     private float nextFireTime = 0f;
     private bool isAmmoFull = true;
     private bool isReloading = false;
@@ -119,6 +129,12 @@ public class PlayerControl : MonoBehaviour
         characterController = GetComponent<CharacterController>();
 
         animator = GetComponentInChildren<Animator>();
+
+        // YP: -1 means the animator doesn't have the reload layer, so the reload animation is just skipped
+        if (animator != null)
+        {
+            reloadLayerIndex = animator.GetLayerIndex(reloadLayerName);
+        }
 
         characterController.height = defaultHeight;
 
@@ -171,7 +187,8 @@ public class PlayerControl : MonoBehaviour
         //if (keyboard != null && (keyboard.rKey.wasPressedThisFrame || gamepad.buttonNorth.wasPressedThisFrame)) causing errors
         if ((keyboard != null && keyboard.rKey.wasPressedThisFrame) || (gamepad != null && gamepad.buttonNorth.wasPressedThisFrame))
         {
-            if (!isReloading && totalAmmo < magazineCapacity && totalReserves > 0 && !IsGamePaused())
+            // YP: Also need a gun in hand, otherwise the reload animation would play with empty hands
+            if (!isReloading && totalAmmo < magazineCapacity && totalReserves > 0 && !IsGamePaused() && HasEquippedWeapon)
             {
                 StartCoroutine(ReloadShotgun());
             }
@@ -308,6 +325,8 @@ public class PlayerControl : MonoBehaviour
             cameraPivot.localRotation =
                 Quaternion.Euler(rotationX, 0f, 0f);
         }
+
+        UpdateReloadAnimation();
 
         // Locomotion animations
         if (animator != null)
@@ -743,9 +762,40 @@ public class PlayerControl : MonoBehaviour
         }
     }
 
+    // YP: Starts the reload animation from the beginning on the upper body layer
+    private void StartReloadAnimation()
+    {
+        if (animator == null || reloadLayerIndex < 0)
+        {
+            return;
+        }
+
+        animator.Play(reloadStateName, reloadLayerIndex, 0f);
+    }
+
+    // YP: Fades the upper body layer in while reloading and back out when done.
+    // The reload clip loops, so it keeps going for as many shells as are being loaded.
+    private void UpdateReloadAnimation()
+    {
+        if (animator == null || reloadLayerIndex < 0)
+        {
+            return;
+        }
+
+        float targetWeight = 0f;
+        if (isReloading)
+        {
+            targetWeight = 1f;
+        }
+
+        reloadLayerWeight = Mathf.MoveTowards(reloadLayerWeight, targetWeight, reloadBlendSpeed * Time.deltaTime);
+        animator.SetLayerWeight(reloadLayerIndex, reloadLayerWeight);
+    }
+
     private IEnumerator ReloadShotgun()
     {
         isReloading = true;
+        StartReloadAnimation();
 
         Debug.Log("Shotgun is reloading...");
 
