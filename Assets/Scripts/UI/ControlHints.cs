@@ -6,9 +6,9 @@ namespace MagiciansForHire.UI
 {
     // Short tips that pop up the FIRST time the player does something that needs an extra step,
     // so they learn the controls right when they need them:
-    //   - picks up a gun:   how to equip it (P, then drag it into the Weapon slot)
+    //   - picks up a gun:   how to equip it (I, then drag it into the Weapon slot)
     //   - equips a gun:     how to shoot and reload
-    //   - picks up a herb:  how to use it (P, then drag it into the Healing Item slot)
+    //   - picks up a herb:  how to use it (I, then drag it into the Healing Item slot)
     //   - picks up a key:   how to unlock a door (K at the lock)
     // Each tip only shows once per playthrough.
     //
@@ -104,7 +104,7 @@ namespace MagiciansForHire.UI
                 if (!shownWeaponTip)
                 {
                     shownWeaponTip = true;
-                    ShowTip("Press <k>P</k> to open your inventory, then drag the " + itemName + " into the <k>Weapon</k> slot to equip it.");
+                    ShowTip("Press <k>I</k> to open your inventory, then drag the " + itemName + " into the <k>Weapon</k> slot to equip it.");
                 }
             }
             else if (IsHealingItem(itemName))
@@ -112,7 +112,7 @@ namespace MagiciansForHire.UI
                 if (!shownHerbTip)
                 {
                     shownHerbTip = true;
-                    ShowTip("Press <k>P</k> to open your inventory, then drag the " + itemName + " into the <k>Healing Item</k> slot to use it.");
+                    ShowTip("Press <k>I</k> to open your inventory, then drag the " + itemName + " into the <k>Healing Item</k> slot to use it.");
                 }
             }
         }

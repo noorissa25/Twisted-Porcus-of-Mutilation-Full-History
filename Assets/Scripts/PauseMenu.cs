@@ -9,9 +9,13 @@ public class PauseMenu : MonoBehaviour
     private bool active;
     private float one = 1f;
     private float zero = 0f;
+
+    // YP: Used to close the inventory with Escape instead of opening the pause menu on top of it
+    private PlayerControl player;
   
     void Start()
     {
+        player = FindFirstObjectByType<PlayerControl>();
         pause = false;
         panel?.SetActive(false);
         HandleTime(one,CursorLockMode.Locked,false);
@@ -51,6 +55,13 @@ public class PauseMenu : MonoBehaviour
         bool pauseTrue =  Input.GetKeyDown(KeyCode.P);
         if (escTrue && PuzzleChestInspection.IsAnyChestBeingInspected)
         {
+            return;
+        }
+
+        // YP: If the inventory is open, Escape just closes it
+        if (escTrue && player != null && player.IsInventoryOpen)
+        {
+            player.CloseInventory();
             return;
         }
         

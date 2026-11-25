@@ -99,6 +99,15 @@ public class PlayerControl : MonoBehaviour
 
     public bool IsArmed { get; private set; }
 
+    // YP: Lets the pause menu check if the inventory is open, so Escape can close it
+    public bool IsInventoryOpen
+    {
+        get
+        {
+            return inventoryOpen;
+        }
+    }
+
     private void Start()
     {
         characterController = GetComponent<CharacterController>();
@@ -366,6 +375,15 @@ public class PlayerControl : MonoBehaviour
         }
 
         Debug.Log("Weapon equipped!");
+    }
+
+    // YP: Closes the inventory if it is open. Called by the pause menu when Escape is pressed.
+    public void CloseInventory()
+    {
+        if (inventoryOpen)
+        {
+            ToggleInventory();
+        }
     }
 
     private void ToggleInventory()

@@ -165,7 +165,7 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - EnemyHitFeedback.cs – hit feedback on every shot that lands: the enemy flashes red, blood/goo sprays where the bullet hit, a hurt sound plays, and the upper body jolts back without stopping the enemy (on the pigs, long neck pig and boss)
 - BossFightCues.cs – Dr. Halloway's roars and attack warnings: he leans back, shakes, glows and roars when he first sees the player and again when he enrages at half health, and his armour glows (yellow = slash, blue = shot) with a grunt right before each attack
 - ControlsScreen.cs – press H (or Select on a controller) for a full-screen list of every control; pauses the game while open, and a "Press H for controls" reminder stays in the top right corner the whole game (answers the Alpha feedback "How do you open the inventory? What button does what?")
-- ControlHints.cs – one-time tips the first time the player needs them: how to equip a gun or herb (P, then drag it into the slot), how to shoot and reload once a gun is equipped, and how to unlock a door with a key (K)
+- ControlHints.cs – one-time tips the first time the player needs them: how to equip a gun or herb (I, then drag it into the slot), how to shoot and reload once a gun is equipped, and how to unlock a door with a key (K)
 
 **Goop monster → long neck pig**
 - Swapped the goop monster's model to the Pig Demon (set up as a Humanoid rig, material and textures)

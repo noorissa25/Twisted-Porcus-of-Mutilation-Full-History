@@ -40,8 +40,9 @@ namespace MagiciansForHire.UI
             { "Shoot", "Left Click" },
             { "Pick up / open doors / read notes", "E" },
             { "Unlock a door (with its key)", "K at the lock" },
-            { "Inventory (pauses the game)", "P" },
-            { "Equip a weapon or herb", "P, then drag it to its slot" },
+            { "Inventory (pauses the game)", "I  (Esc to close)" },
+            { "Equip a weapon or herb", "I, then drag it to its slot" },
+            { "Pause menu", "Esc or P" },
             { "Show / hide this screen", "H" },
         };
 
