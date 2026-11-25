@@ -60,6 +60,10 @@ namespace MagiciansForHire.UI
 
         public static bool IsOpen { get; private set; }
 
+        // YP: The frame the screen was last closed on. The pause menu checks this so the same
+        // Escape press that closes this screen doesn't also open the pause menu.
+        public static int LastClosedFrame { get; private set; } = -1;
+
         private void Start()
         {
             if (font == null)
@@ -128,6 +132,7 @@ namespace MagiciansForHire.UI
             }
             else
             {
+                LastClosedFrame = Time.frameCount;
                 Time.timeScale = timeScaleBeforeOpening;
                 Cursor.lockState = cursorLockBeforeOpening;
                 Cursor.visible = cursorVisibleBeforeOpening;

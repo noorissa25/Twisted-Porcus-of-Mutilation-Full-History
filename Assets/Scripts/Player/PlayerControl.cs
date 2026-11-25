@@ -155,13 +155,17 @@ public class PlayerControl : MonoBehaviour
 
         if ((keyboard != null && keyboard.iKey.wasPressedThisFrame) || (gamepad != null && gamepad.startButton.wasPressedThisFrame))
         {
-            ToggleInventory();
+            // YP: Don't open the inventory on top of the pause menu or the controls screen
+            if (!PauseMenu.IsPaused && !MagiciansForHire.UI.ControlsScreen.IsOpen)
+            {
+                ToggleInventory();
+            }
         }
 
         //if (keyboard != null && (keyboard.rKey.wasPressedThisFrame || gamepad.buttonNorth.wasPressedThisFrame)) causing errors
         if ((keyboard != null && keyboard.rKey.wasPressedThisFrame) || (gamepad != null && gamepad.buttonNorth.wasPressedThisFrame))
         {
-            if (!isReloading && totalAmmo < magazineCapacity && totalReserves > 0)
+            if (!isReloading && totalAmmo < magazineCapacity && totalReserves > 0 && !IsGamePaused())
             {
                 StartCoroutine(ReloadShotgun());
             }
@@ -201,8 +205,10 @@ public class PlayerControl : MonoBehaviour
         //     !isReloading &&
         //     totalAmmo > 0 &&
         //     Time.time >= nextFireTime)
+        // YP: No shooting while the game is paused, otherwise clicking Resume in the pause menu wastes a shot
         if (equippedWeapon != null && ((mouse != null && mouse.leftButton.wasPressedThisFrame) ||
             (gamepad != null && gamepad.rightTrigger.wasPressedThisFrame)) &&
+            !IsGamePaused() &&
             !isReloading &&
             totalAmmo > 0 &&
             Time.time >= nextFireTime)
@@ -375,6 +381,23 @@ public class PlayerControl : MonoBehaviour
         }
 
         Debug.Log("Weapon equipped!");
+    }
+
+    // YP: The pause menu, inventory, controls screen and notes all set the time scale to 0 while they are open.
+    // The player shouldn't be able to shoot or reload during any of them.
+    private bool IsGamePaused()
+    {
+        if (PauseMenu.IsPaused)
+        {
+            return true;
+        }
+
+        if (Time.timeScale <= 0f)
+        {
+            return true;
+        }
+
+        return false;
     }
 
     // YP: Closes the inventory if it is open. Called by the pause menu when Escape is pressed.

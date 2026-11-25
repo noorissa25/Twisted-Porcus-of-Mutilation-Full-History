@@ -12,11 +12,15 @@ public class PauseMenu : MonoBehaviour
 
     // YP: Used to close the inventory with Escape instead of opening the pause menu on top of it
     private PlayerControl player;
+
+    // YP: Other scripts (like PlayerControl) check this so the player can't shoot while the game is paused
+    public static bool IsPaused { get; private set; }
   
     void Start()
     {
         player = FindFirstObjectByType<PlayerControl>();
         pause = false;
+        IsPaused = false;
         panel?.SetActive(false);
         HandleTime(one,CursorLockMode.Locked,false);
     }
@@ -36,6 +40,7 @@ public class PauseMenu : MonoBehaviour
                 active = false;
             }
             pause = true;
+            IsPaused = true;
             panel?.SetActive(true);
             ScreenVisible(false);
             HandleTime(zero,CursorLockMode.None,true);
@@ -64,6 +69,21 @@ public class PauseMenu : MonoBehaviour
             player.CloseInventory();
             return;
         }
+
+        // YP: Don't open the pause menu on top of the inventory or the controls screen.
+        // Pressing Resume would lock and hide the cursor while they are still open.
+        if (!pause && player != null && player.IsInventoryOpen)
+        {
+            return;
+        }
+        if (!pause && MagiciansForHire.UI.ControlsScreen.IsOpen)
+        {
+            return;
+        }
+        if (escTrue && MagiciansForHire.UI.ControlsScreen.LastClosedFrame == Time.frameCount)
+        {
+            return;
+        }
         
         if(escTrue || pauseTrue)
         {
@@ -74,6 +94,7 @@ public class PauseMenu : MonoBehaviour
    public void Resume()
     {
         pause = false;
+        IsPaused = false;
         panel?.SetActive(false);
         if (active)
         {
@@ -96,12 +117,14 @@ public class PauseMenu : MonoBehaviour
 
     public void Menu()
     {
+        IsPaused = false;
         HandleTime(one,CursorLockMode.None,true);
         SceneManager.LoadScene("StartMenu");
     }
 
     public void Quit()
     {
+        IsPaused = false;
         HandleTime(one,CursorLockMode.None,true);
         Application.Quit();
     }
