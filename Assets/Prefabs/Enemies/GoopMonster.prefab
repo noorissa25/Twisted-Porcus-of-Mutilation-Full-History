@@ -19,6 +19,7 @@ GameObject:
   - component: {fileID: 4417190362251874302}
   - component: {fileID: 7310462215559871234}
   - component: {fileID: 1243687952366733097}
+  - component: {fileID: 6082914473920175531}
   m_Layer: 0
   m_Name: GoopMonster
   m_TagString: Untagged
@@ -502,3 +503,26 @@ MonoBehaviour:
   joltBone: {fileID: 0}
   joltAngle: 12
   joltDuration: 0.25
+--- !u!114 &6082914473920175531
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1243687952366731740}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62ccd2e496274a6da27b369b5697e657, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bossName: Long Neck Monster
+  textColor: {r: 1, g: 1, b: 1, a: 1}
+  bannerColor: {r: 0.62, g: 0.02, b: 0.02, a: 0.92}
+  borderColor: {r: 0.12, g: 0, b: 0, a: 1}
+  height: 3
+  width: 2.8
+  showHealthBar: 1
+  healthColor: {r: 1, g: 0.82, b: 0.2, a: 1}
+  missingHealthColor: {r: 0.08, g: 0, b: 0, a: 1}
+  followHead: 1
+  heightAboveHead: 0.6
