@@ -92,15 +92,63 @@ public class PlayerControl : MonoBehaviour
     [Header("Reload Settings")]
     public float reloadTimePerShell = 0.6f;
 
-    [Header("Reload Animation")]
-    [Tooltip("YP: The animator layer that plays the reload on the arms and chest only, so the legs can keep walking")]
-    public string reloadLayerName = "Upper Body";
+    [Header("Upper Body Animation (reload and aim)")]
+    [Tooltip("YP: The animator layer that only moves the arms and chest, so the legs can keep walking")]
+    public string upperBodyLayerName = "Upper Body";
     [Tooltip("YP: The reload state inside that layer")]
     public string reloadStateName = "Reload";
-    [Tooltip("YP: How fast the reload animation fades in and out")]
-    public float reloadBlendSpeed = 6f;
-    private int reloadLayerIndex = -1;
-    private float reloadLayerWeight = 0f;
+    [Tooltip("YP: Holds the gun up pointing forward. Used when the player is standing still with a gun.")]
+    public string aimStateName = "Aim";
+    [Tooltip("YP: The shooting kick on the upper body, used while standing still and aiming")]
+    public string fireStateName = "Fire";
+    [Tooltip("YP: When armed and standing still, point the gun toward the crosshair instead of holding it low across the body")]
+    public bool aimWhenStandingStill = true;
+    [Tooltip("YP: How fast the upper body animations fade in and out")]
+    public float upperBodyBlendSpeed = 6f;
+    private int upperBodyLayerIndex = -1;
+    private float upperBodyLayerWeight = 0f;
+
+    // YP: True while the upper body layer is on the Reload state, so we know to go back to Aim afterwards
+    private bool upperBodyOnReload = false;
+
+    [Tooltip("YP: While aiming, turn the gun in the hand so the barrel points at the crosshair. The guns' barrels run along their +Z (blue) axis.")]
+    public bool pointGunAtCrosshair = true;
+
+    // YP: 0 = gun held the way the animation holds it, 1 = gun fully turned toward the crosshair
+    private float aimWeight = 0f;
+
+    [Header("Aiming Hands (IK)")]
+    [Tooltip("YP: How far in front of the shoulder joint the back of the shotgun sits (meters)")]
+    public float shoulderForwardOffset = 0.05f;
+    [Tooltip("YP: How far out in front of the shoulder the revolver is held (meters)")]
+    public float revolverReach = 0.45f;
+    [Tooltip("YP: How far the revolver is moved from the right shoulder toward the middle of the chest (meters)")]
+    public float revolverTowardCenter = 0.12f;
+
+    // YP: Where each wrist goes on the gun, in the gun's own space (before the gun's 0.2 scale, so 0.25 = about 5 cm).
+    // The guns point down +Z and +Y is up. Change these in Play mode to line the hands up, then copy the values here.
+    [Tooltip("YP: Right wrist on the shotgun, just behind and under the grip")]
+    public Vector3 shotgunRightHand = new Vector3(0.1f, -0.15f, -2.1f);
+    [Tooltip("YP: Left wrist on the shotgun, under the front of the pump")]
+    public Vector3 shotgunLeftHand = new Vector3(-0.25f, 0f, 0.9f);
+    [Tooltip("YP: Right wrist on the revolver, under the handle")]
+    public Vector3 revolverRightHand = new Vector3(0.05f, -0.25f, -0.8f);
+    [Tooltip("YP: Left wrist on the revolver, cupping the right hand")]
+    public Vector3 revolverLeftHand = new Vector3(-0.35f, -0.2f, -0.65f);
+
+    [Tooltip("YP: The shotgun model is about 1.25 m long, too long for the left hand to reach the pump. It is shrunk to this much of its size while held (the one lying in the world stays the same).")]
+    [Range(0.3f, 1f)] public float shotgunHeldScale = 0.6f;
+
+    [Tooltip("YP: 0 = keep the hand angles from the aim animation, 1 = turn the hands to match the gun (use the offsets below)")]
+    [Range(0f, 1f)] public float handRotationWeight = 0f;
+    public Vector3 rightHandRotationOffset = Vector3.zero;
+    public Vector3 leftHandRotationOffset = Vector3.zero;
+
+    // YP: A box around the equipped gun in its own space, used to find the back of the gun (the stock)
+    private Transform boundsWeapon;
+    private bool hasWeaponBounds;
+    private Bounds weaponBounds;
+    private Transform rightShoulder;
 
     private float nextFireTime = 0f;
     private bool isAmmoFull = true;
@@ -130,10 +178,24 @@ public class PlayerControl : MonoBehaviour
 
         animator = GetComponentInChildren<Animator>();
 
-        // YP: -1 means the animator doesn't have the reload layer, so the reload animation is just skipped
+        // YP: -1 means the animator doesn't have the upper body layer, so the reload and aim animations are just skipped
         if (animator != null)
         {
-            reloadLayerIndex = animator.GetLayerIndex(reloadLayerName);
+            upperBodyLayerIndex = animator.GetLayerIndex(upperBodyLayerName);
+
+            // YP: The shotgun is put against this shoulder while aiming
+            if (animator.isHuman)
+            {
+                rightShoulder = animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            }
+
+            // YP: Hand IK has to run from a script on the same object as the Animator, so add it there
+            WeaponHandIK handIK = animator.GetComponent<WeaponHandIK>();
+            if (handIK == null)
+            {
+                handIK = animator.gameObject.AddComponent<WeaponHandIK>();
+            }
+            handIK.Setup(this);
         }
 
         characterController.height = defaultHeight;
@@ -326,7 +388,7 @@ public class PlayerControl : MonoBehaviour
                 Quaternion.Euler(rotationX, 0f, 0f);
         }
 
-        UpdateReloadAnimation();
+        UpdateUpperBodyAnimation(movement);
 
         // Locomotion animations
         if (animator != null)
@@ -390,6 +452,13 @@ public class PlayerControl : MonoBehaviour
         weaponRoot.SetParent(weaponHoldPoint, false);
         weaponRoot.localPosition = Vector3.zero;
         weaponRoot.localRotation = Quaternion.identity;
+
+        // YP: Shrink the shotgun while it's held so both hands fit on it (see shotgunHeldScale).
+        // SetWeaponType is called right before this, so currentWeapon is already the new gun.
+        if (currentWeapon == WeaponType.Shotgun)
+        {
+            weaponRoot.localScale = weaponRoot.localScale * shotgunHeldScale;
+        }
 
         equippedWeapon = weaponRoot;
 
@@ -498,6 +567,7 @@ public class PlayerControl : MonoBehaviour
         {
             // Play shoot animation
             PlayShootAnimation();
+            PlayUpperBodyFire();
 
             // Play the gunshot sound before checking what the shot hits.
             if (weaponAudioSource != null && weaponShotSound != null)
@@ -647,60 +717,16 @@ public class PlayerControl : MonoBehaviour
         {
             if (child.name.ToLower().Contains("muzzle"))
             {
-                return child;
-            }
-        }
-
-        MeshFilter[] meshFilters = weaponRoot.GetComponentsInChildren<MeshFilter>();
-        if (meshFilters.Length == 0)
-        {
-            return null;
-        }
-
-        // YP: Put the corners of every mesh into the gun's own space, so we get a box around the whole gun
-        bool hasBounds = false;
-        Bounds gunBounds = new Bounds();
-        foreach (MeshFilter meshFilter in meshFilters)
-        {
-            if (meshFilter.sharedMesh == null)
-            {
-                continue;
-            }
-
-            Bounds meshBounds = meshFilter.sharedMesh.bounds;
-            for (int i = 0; i < 8; i++)
-            {
-                // YP: i goes through all 8 corners, each bit picks the low or high side of one axis
-                Vector3 corner = meshBounds.min;
-                if ((i & 1) != 0)
+                // YP: Skip muzzle objects that were never moved to the barrel (the revolver's sits at the gun's center)
+                if (Vector3.Distance(child.position, weaponRoot.position) > 0.01f)
                 {
-                    corner.x = meshBounds.max.x;
-                }
-                if ((i & 2) != 0)
-                {
-                    corner.y = meshBounds.max.y;
-                }
-                if ((i & 4) != 0)
-                {
-                    corner.z = meshBounds.max.z;
-                }
-
-                Vector3 worldCorner = meshFilter.transform.TransformPoint(corner);
-                Vector3 localCorner = weaponRoot.InverseTransformPoint(worldCorner);
-
-                if (!hasBounds)
-                {
-                    gunBounds = new Bounds(localCorner, Vector3.zero);
-                    hasBounds = true;
-                }
-                else
-                {
-                    gunBounds.Encapsulate(localCorner);
+                    return child;
                 }
             }
         }
 
-        if (!hasBounds)
+        Bounds gunBounds;
+        if (!TryGetWeaponLocalBounds(weaponRoot, out gunBounds))
         {
             return null;
         }
@@ -741,6 +767,57 @@ public class PlayerControl : MonoBehaviour
         return muzzleObject.transform;
     }
 
+    // YP: Puts the corners of every mesh into the gun's own space, so we get a box around the whole gun.
+    // Returns false if the gun has no meshes.
+    private bool TryGetWeaponLocalBounds(Transform weaponRoot, out Bounds gunBounds)
+    {
+        gunBounds = new Bounds();
+        bool hasBounds = false;
+
+        MeshFilter[] meshFilters = weaponRoot.GetComponentsInChildren<MeshFilter>();
+        foreach (MeshFilter meshFilter in meshFilters)
+        {
+            if (meshFilter.sharedMesh == null)
+            {
+                continue;
+            }
+
+            Bounds meshBounds = meshFilter.sharedMesh.bounds;
+            for (int i = 0; i < 8; i++)
+            {
+                // YP: i goes through all 8 corners, each bit picks the low or high side of one axis
+                Vector3 corner = meshBounds.min;
+                if ((i & 1) != 0)
+                {
+                    corner.x = meshBounds.max.x;
+                }
+                if ((i & 2) != 0)
+                {
+                    corner.y = meshBounds.max.y;
+                }
+                if ((i & 4) != 0)
+                {
+                    corner.z = meshBounds.max.z;
+                }
+
+                Vector3 worldCorner = meshFilter.transform.TransformPoint(corner);
+                Vector3 localCorner = weaponRoot.InverseTransformPoint(worldCorner);
+
+                if (!hasBounds)
+                {
+                    gunBounds = new Bounds(localCorner, Vector3.zero);
+                    hasBounds = true;
+                }
+                else
+                {
+                    gunBounds.Encapsulate(localCorner);
+                }
+            }
+        }
+
+        return hasBounds;
+    }
+
     // YP: A quick orange light at the barrel, so the shot lights up the dark hallways for a moment
     private IEnumerator MuzzleLightFlash()
     {
@@ -765,31 +842,252 @@ public class PlayerControl : MonoBehaviour
     // YP: Starts the reload animation from the beginning on the upper body layer
     private void StartReloadAnimation()
     {
-        if (animator == null || reloadLayerIndex < 0)
+        if (animator == null || upperBodyLayerIndex < 0)
         {
             return;
         }
 
-        animator.Play(reloadStateName, reloadLayerIndex, 0f);
+        animator.Play(reloadStateName, upperBodyLayerIndex, 0f);
+        upperBodyOnReload = true;
     }
 
-    // YP: Fades the upper body layer in while reloading and back out when done.
-    // The reload clip loops, so it keeps going for as many shells as are being loaded.
-    private void UpdateReloadAnimation()
+    // YP: The upper body layer is used for two things:
+    //   - Reloading: plays the reload on the arms (the clip loops for as many shells as are being loaded)
+    //   - Standing still with a gun: holds the gun up pointing forward, instead of the low rifle idle
+    // When walking or running it fades out so the normal armed animations play.
+    private void UpdateUpperBodyAnimation(Vector2 movement)
     {
-        if (animator == null || reloadLayerIndex < 0)
+        if (animator == null || upperBodyLayerIndex < 0)
         {
             return;
         }
+
+        bool standingStill = movement.sqrMagnitude < 0.01f;
+        bool wantsToAim = aimWhenStandingStill && HasEquippedWeapon && standingStill;
 
         float targetWeight = 0f;
         if (isReloading)
         {
             targetWeight = 1f;
         }
+        else if (wantsToAim)
+        {
+            // YP: Coming out of a reload, blend back into the aim pose
+            if (upperBodyOnReload)
+            {
+                animator.CrossFadeInFixedTime(aimStateName, 0.2f, upperBodyLayerIndex);
+                upperBodyOnReload = false;
+            }
 
-        reloadLayerWeight = Mathf.MoveTowards(reloadLayerWeight, targetWeight, reloadBlendSpeed * Time.deltaTime);
-        animator.SetLayerWeight(reloadLayerIndex, reloadLayerWeight);
+            targetWeight = 1f;
+        }
+
+        upperBodyLayerWeight = Mathf.MoveTowards(upperBodyLayerWeight, targetWeight, upperBodyBlendSpeed * Time.deltaTime);
+        animator.SetLayerWeight(upperBodyLayerIndex, upperBodyLayerWeight);
+
+        // YP: Only point the gun at the crosshair while aiming, not while reloading
+        float aimTarget = 0f;
+        if (wantsToAim && !isReloading)
+        {
+            aimTarget = 1f;
+        }
+        aimWeight = Mathf.MoveTowards(aimWeight, aimTarget, upperBodyBlendSpeed * Time.deltaTime);
+    }
+
+    // YP: LateUpdate runs after the Animator has posed the hands, so we can turn the gun afterwards
+    private void LateUpdate()
+    {
+        AimWeaponAtCrosshair();
+    }
+
+    // YP: The aim pose puts the arms up, but the gun's angle in the hand comes from the hold point,
+    // so the barrel ended up pointing up and to the left. While aiming, this places the gun so it points
+    // at whatever is under the crosshair (see GetAimedWeaponPose), and WeaponHandIK puts the hands on it.
+    private void AimWeaponAtCrosshair()
+    {
+        if (equippedWeapon == null)
+        {
+            return;
+        }
+
+        // YP: Start from the way the hand holds the gun this frame
+        equippedWeapon.localPosition = Vector3.zero;
+        equippedWeapon.localRotation = Quaternion.identity;
+
+        if (!pointGunAtCrosshair || aimWeight <= 0f || playerCamera == null)
+        {
+            return;
+        }
+
+        Vector3 aimedPosition;
+        Quaternion aimedRotation;
+        if (!GetAimedWeaponPose(out aimedPosition, out aimedRotation))
+        {
+            return;
+        }
+
+        Vector3 handPosition = equippedWeapon.position;
+        Quaternion handRotation = equippedWeapon.rotation;
+
+        equippedWeapon.rotation = Quaternion.Slerp(handRotation, aimedRotation, aimWeight);
+        equippedWeapon.position = Vector3.Lerp(handPosition, aimedPosition, aimWeight);
+    }
+
+    // YP: Where the gun goes while aiming, pointing at the crosshair:
+    //   - Shotgun: the back of the stock sits against the right shoulder, like a rifle
+    //   - Revolver: held out in front of the chest with both hands
+    // The hands are then moved onto the gun by WeaponHandIK, so the gun decides where the hands go
+    // instead of the other way around.
+    private bool GetAimedWeaponPose(out Vector3 position, out Quaternion rotation)
+    {
+        position = Vector3.zero;
+        rotation = Quaternion.identity;
+
+        if (equippedWeapon == null || rightShoulder == null || playerCamera == null || !UpdateWeaponBounds())
+        {
+            return false;
+        }
+
+        // YP: Where the gun is held from
+        Vector3 holdPoint = rightShoulder.position;
+        if (currentWeapon == WeaponType.Revolver)
+        {
+            Vector3 aimForward = playerCamera.transform.forward;
+            holdPoint = rightShoulder.position + aimForward * revolverReach - transform.right * revolverTowardCenter;
+        }
+
+        Vector3 aimDirection = GetCrosshairPoint() - holdPoint;
+        if (aimDirection.sqrMagnitude < 0.0001f)
+        {
+            return false;
+        }
+
+        // YP: The guns' barrels run along their +Z axis, so point +Z at the crosshair and keep the gun upright
+        rotation = Quaternion.LookRotation(aimDirection.normalized, Vector3.up);
+
+        // YP: The point on the gun that sits at the hold point
+        Vector3 anchorLocal;
+        Vector3 offset = Vector3.zero;
+        if (currentWeapon == WeaponType.Revolver)
+        {
+            anchorLocal = revolverRightHand;
+        }
+        else
+        {
+            anchorLocal = new Vector3(weaponBounds.center.x, weaponBounds.center.y, weaponBounds.min.z);
+            offset = rotation * Vector3.forward * shoulderForwardOffset;
+        }
+
+        position = holdPoint + offset - rotation * Vector3.Scale(anchorLocal, equippedWeapon.lossyScale);
+        return true;
+    }
+
+    // YP: Called by WeaponHandIK (on the character model) while the Animator works out the pose.
+    // Gives where each wrist should go on the gun and how much (0 = not aiming, 1 = fully aiming).
+    public bool GetHandIKTargets(out Vector3 rightPosition, out Quaternion rightRotation,
+        out Vector3 leftPosition, out Quaternion leftRotation, out float positionWeight, out float rotationWeight)
+    {
+        rightPosition = Vector3.zero;
+        leftPosition = Vector3.zero;
+        rightRotation = Quaternion.identity;
+        leftRotation = Quaternion.identity;
+        positionWeight = 0f;
+        rotationWeight = 0f;
+
+        if (!enabled || !pointGunAtCrosshair || aimWeight <= 0f)
+        {
+            return false;
+        }
+
+        Vector3 gunPosition;
+        Quaternion gunRotation;
+        if (!GetAimedWeaponPose(out gunPosition, out gunRotation))
+        {
+            return false;
+        }
+
+        Vector3 rightLocal = shotgunRightHand;
+        Vector3 leftLocal = shotgunLeftHand;
+        if (currentWeapon == WeaponType.Revolver)
+        {
+            rightLocal = revolverRightHand;
+            leftLocal = revolverLeftHand;
+        }
+
+        Vector3 gunScale = equippedWeapon.lossyScale;
+        rightPosition = gunPosition + gunRotation * Vector3.Scale(rightLocal, gunScale);
+        leftPosition = gunPosition + gunRotation * Vector3.Scale(leftLocal, gunScale);
+        rightRotation = gunRotation * Quaternion.Euler(rightHandRotationOffset);
+        leftRotation = gunRotation * Quaternion.Euler(leftHandRotationOffset);
+        positionWeight = aimWeight;
+        rotationWeight = aimWeight * handRotationWeight;
+        return true;
+    }
+
+    // YP: Works out the box around the equipped gun once per gun. Returns false if the gun has no meshes.
+    private bool UpdateWeaponBounds()
+    {
+        if (boundsWeapon != equippedWeapon)
+        {
+            boundsWeapon = equippedWeapon;
+            hasWeaponBounds = TryGetWeaponLocalBounds(equippedWeapon, out weaponBounds);
+        }
+
+        return hasWeaponBounds;
+    }
+
+    // YP: The spot in the world under the crosshair (same ray the shots use)
+    private Vector3 GetCrosshairPoint()
+    {
+        Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+
+        // YP: Hits closer than the gun (like a wall right behind the player) would make the gun point backwards
+        float minDistance = Vector3.Distance(ray.origin, equippedWeapon.position) + 1f;
+
+        RaycastHit hit;
+        if (Physics.Raycast(ray, out hit, shootingRange, shootableLayers, QueryTriggerInteraction.Ignore))
+        {
+            if (hit.distance > minDistance && !hit.transform.IsChildOf(transform))
+            {
+                return hit.point;
+            }
+        }
+
+        return ray.origin + ray.direction * shootingRange;
+    }
+
+    // YP: While aiming, the upper body layer covers the base layer's shooting animation.
+    // So the shooting kick is also played on the upper body layer. It goes back to Aim by itself when done.
+    private void PlayUpperBodyFire()
+    {
+        if (animator == null || upperBodyLayerIndex < 0)
+        {
+            return;
+        }
+
+        if (upperBodyOnReload || upperBodyLayerWeight <= 0f)
+        {
+            return;
+        }
+
+        animator.Play(fireStateName, upperBodyLayerIndex, 0f);
+    }
+
+    // YP: PlayerHealth turns this script off when the player dies.
+    // Drop the upper body layer so the death animation plays on the whole body.
+    private void OnDisable()
+    {
+        if (animator != null && upperBodyLayerIndex >= 0)
+        {
+            upperBodyLayerWeight = 0f;
+            animator.SetLayerWeight(upperBodyLayerIndex, 0f);
+        }
+
+        aimWeight = 0f;
+        if (equippedWeapon != null)
+        {
+            equippedWeapon.localRotation = Quaternion.identity;
+        }
     }
 
     private IEnumerator ReloadShotgun()
