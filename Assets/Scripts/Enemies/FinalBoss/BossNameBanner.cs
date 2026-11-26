@@ -9,7 +9,7 @@ namespace MagiciansForHire.Enemies
     using MagiciansForHire.Combat;
 
     // YP: A red banner that floats over a boss's head with its name (like "Dr. Halloway"), and a thin health bar under the name.
-    // Added to the bosses root object
+    // Added to the bosses root object. Also used on the Long Neck Monster so players can see its health.
 
     [DisallowMultipleComponent]
     public class BossNameBanner : MonoBehaviour
@@ -31,6 +31,12 @@ namespace MagiciansForHire.Enemies
         [SerializeField] private Color healthColor = new Color(1f, 0.82f, 0.2f, 1f);
         [SerializeField] private Color missingHealthColor = new Color(0.08f, 0f, 0f, 1f);
 
+        [Header("Follow the head")]
+        [Tooltip("YP: Float the banner above the head bone instead of at a fixed height. Good for monsters with long necks (like the Long Neck Monster), since the head moves around.")]
+        [SerializeField] private bool followHead = false;
+        [Tooltip("YP: How far above the head bone the banner floats (meters). Only used when followHead is on.")]
+        [SerializeField, Min(0f)] private float heightAboveHead = 0.6f;
+
         // The canvas is laid out in "pixels" and then scaled down, 100 pixels = 1 meter.
         // Building it at a bigger size and shrinking it keeps the text sharp.
         private const float PixelsPerMeter = 100f;
@@ -43,11 +49,17 @@ namespace MagiciansForHire.Enemies
         private Transform banner;
         private RectTransform healthFill;
         private Camera viewCamera;
+        private Transform headBone;
 
         private void Awake()
         {
             health = GetComponentInParent<Health>();
             BuildBanner();
+
+            if (followHead)
+            {
+                headBone = FindHeadBone();
+            }
         }
 
         private void LateUpdate()
@@ -59,8 +71,45 @@ namespace MagiciansForHire.Enemies
                 return;
             }
 
+            FollowHead();
             FaceCamera();
             UpdateHealthBar();
+        }
+
+        // YP: Keep the banner above the head. If there is no head bone it just stays at the fixed height.
+        private void FollowHead()
+        {
+            if (headBone == null)
+            {
+                return;
+            }
+
+            banner.position = headBone.position + Vector3.up * heightAboveHead;
+        }
+
+        // YP: Humanoid rigs can just ask the Animator for the head. Otherwise look for a bone that ends with "Head".
+        private Transform FindHeadBone()
+        {
+            Animator animator = GetComponentInChildren<Animator>();
+            if (animator != null && animator.isHuman)
+            {
+                Transform bone = animator.GetBoneTransform(HumanBodyBones.Head);
+                if (bone != null)
+                {
+                    return bone;
+                }
+            }
+
+            foreach (Transform child in GetComponentsInChildren<Transform>())
+            {
+                if (child.name.EndsWith("Head"))
+                {
+                    return child;
+                }
+            }
+
+            Debug.LogWarning("BossNameBanner: could not find a head bone on " + gameObject.name + ", using the fixed height instead.");
+            return null;
         }
 
         

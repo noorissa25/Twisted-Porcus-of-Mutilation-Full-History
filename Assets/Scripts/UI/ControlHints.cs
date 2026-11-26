@@ -6,9 +6,9 @@ namespace MagiciansForHire.UI
 {
     // Short tips that pop up the FIRST time the player does something that needs an extra step,
     // so they learn the controls right when they need them:
-    //   - picks up a gun:   how to equip it (P, then drag it into the Weapon slot)
+    //   - picks up a gun:   how to equip it (I, then drag it into the Weapon slot)
     //   - equips a gun:     how to shoot and reload
-    //   - picks up a herb:  how to use it (P, then drag it into the Healing Item slot)
+    //   - picks up a herb:  how to use it (I, then drag it into the Healing Item slot)
     //   - picks up a key:   how to unlock a door (K at the lock)
     // Each tip only shows once per playthrough.
     //
@@ -22,7 +22,7 @@ namespace MagiciansForHire.UI
         [Header("Look")]
         [Tooltip("Font for the tips. Uses the game's typewriter font if it can find it, otherwise the TextMeshPro default.")]
         [SerializeField] private TMP_FontAsset font;
-        [SerializeField] private float fontSize = 32f;
+        [SerializeField] private float fontSize = 40f;
         [SerializeField] private Color textColor = new Color(0.84f, 0.72f, 0.55f, 1f);
         [Tooltip("Color of the key names in the tip.")]
         [SerializeField] private Color keyColor = new Color(1f, 0.92f, 0.75f, 1f);
@@ -104,7 +104,7 @@ namespace MagiciansForHire.UI
                 if (!shownWeaponTip)
                 {
                     shownWeaponTip = true;
-                    ShowTip("Press <k>P</k> to open your inventory, then drag the " + itemName + " into the <k>Weapon</k> slot to equip it.");
+                    ShowTip("Press <k>I</k> to open your inventory, then drag the " + itemName + " into the <k>Weapon</k> slot to equip it.");
                 }
             }
             else if (IsHealingItem(itemName))
@@ -112,7 +112,7 @@ namespace MagiciansForHire.UI
                 if (!shownHerbTip)
                 {
                     shownHerbTip = true;
-                    ShowTip("Press <k>P</k> to open your inventory, then drag the " + itemName + " into the <k>Healing Item</k> slot to use it.");
+                    ShowTip("Press <k>I</k> to open your inventory, then drag the " + itemName + " into the <k>Healing Item</k> slot to use it.");
                 }
             }
         }
@@ -162,12 +162,14 @@ namespace MagiciansForHire.UI
             tipText.textWrappingMode = TextWrappingModes.Normal;
 
             // Bottom middle of the screen, above the health bar
+            // YP: Moved up and made bigger after playtesting, players said the tips were too low and small.
+            // It sits just above the door/key notification panel.
             RectTransform rect = tipText.rectTransform;
             rect.anchorMin = new Vector2(0.5f, 0f);
             rect.anchorMax = new Vector2(0.5f, 0f);
             rect.pivot = new Vector2(0.5f, 0f);
-            rect.anchoredPosition = new Vector2(0f, 160f);
-            rect.sizeDelta = new Vector2(1300f, 140f);
+            rect.anchoredPosition = new Vector2(0f, 340f);
+            rect.sizeDelta = new Vector2(1500f, 180f);
 
             tipText.gameObject.SetActive(false);
         }

@@ -133,6 +133,8 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - Enemies/FinalBoss/BossNameBanner.cs - Floating red banner above the boss to signify that he is the boss.
 - Items/DropOnDeath.cs - Spawns at item when its object dies.
 - Items/KeyPickup.cs - A spinning, bobbing key that the player picks up by walking into it.
+- UI/KeyInventoryUI.cs - A "Keys" box that shows with the inventory and lists every key the player has picked up.
+- UI/SkipIntro.cs - Holding Escape for 3 seconds skips the intro video and goes straight to the game.
 - Systems/NoiseSystem.cs - A sound system class that uses a design pattern where any object that interacts with sound can register to the interface and determine if that object cares about the sound that was made.
 
 **Level design**
@@ -164,8 +166,8 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - LongNeckPoseFix.cs – keeps the long neck pig's curved neck while it plays borrowed humanoid animations (restores the neck/head bones every frame after the Animator runs)
 - EnemyHitFeedback.cs – hit feedback on every shot that lands: the enemy flashes red, blood/goo sprays where the bullet hit, a hurt sound plays, and the upper body jolts back without stopping the enemy (on the pigs, long neck pig and boss)
 - BossFightCues.cs – Dr. Halloway's roars and attack warnings: he leans back, shakes, glows and roars when he first sees the player and again when he enrages at half health, and his armour glows (yellow = slash, blue = shot) with a grunt right before each attack
-- ControlsScreen.cs – press H (or Select on a controller) for a full-screen list of every control; pauses the game while open, and a "Press H for controls" reminder shows for the first 10 seconds (answers the Alpha feedback "How do you open the inventory? What button does what?")
-- ControlHints.cs – one-time tips the first time the player needs them: how to equip a gun or herb (P, then drag it into the slot), how to shoot and reload once a gun is equipped, and how to unlock a door with a key (K)
+- ControlsScreen.cs – press H (or Select on a controller) for a full-screen list of every control; pauses the game while open, and a "Press H for controls" reminder stays in the top right corner the whole game (answers the Alpha feedback "How do you open the inventory? What button does what?")
+- ControlHints.cs – one-time tips the first time the player needs them: how to equip a gun or herb (I, then drag it into the slot), how to shoot and reload once a gun is equipped, and how to unlock a door with a key (K)
 
 **Goop monster → long neck pig**
 - Swapped the goop monster's model to the Pig Demon (set up as a Humanoid rig, material and textures)

@@ -8,8 +8,8 @@ namespace MagiciansForHire.UI
     // A screen that lists every control, so the player never has to guess what a button does.
     // Press H (or Select / View on a controller) to open or close it. The game pauses while it's open.
     //
-    // It also shows a small "Press H for controls" reminder in the corner when the game starts,
-    // so players know the screen exists.
+    // It also shows a small "Press H for controls" reminder in the corner, so players know the screen exists.
+    // YP: Playtesters missed the reminder when it faded out, so by default it now stays on screen the whole game.
     //
     // Everything is built in code when the game starts (like AmmoUI), so nothing has to be set up
     // in the scene. Just put this on the Player.
@@ -27,6 +27,8 @@ namespace MagiciansForHire.UI
         [Header("Start Reminder")]
         [Tooltip("Seconds the \"Press H for controls\" reminder stays on screen at the start. 0 = don't show it.")]
         [SerializeField, Min(0f)] private float reminderDuration = 10f;
+        [Tooltip("YP: Keep the reminder on screen all the time instead of fading it out after reminderDuration.")]
+        [SerializeField] private bool alwaysShowReminder = true;
 
         // Action on the left, key on the right. Keep this in sync with PlayerControl if the keys change.
         private static readonly string[,] Controls =
@@ -38,8 +40,9 @@ namespace MagiciansForHire.UI
             { "Shoot", "Left Click" },
             { "Pick up / open doors / read notes", "E" },
             { "Unlock a door (with its key)", "K at the lock" },
-            { "Inventory (pauses the game)", "P" },
-            { "Equip a weapon or herb", "P, then drag it to its slot" },
+            { "Inventory (pauses the game)", "I  (Esc to close)" },
+            { "Equip a weapon or herb", "I, then drag it to its slot" },
+            { "Pause menu", "Esc or P" },
             { "Show / hide this screen", "H" },
         };
 
@@ -56,6 +59,10 @@ namespace MagiciansForHire.UI
         private bool cursorVisibleBeforeOpening;
 
         public static bool IsOpen { get; private set; }
+
+        // YP: The frame the screen was last closed on. The pause menu checks this so the same
+        // Escape press that closes this screen doesn't also open the pause menu.
+        public static int LastClosedFrame { get; private set; } = -1;
 
         private void Start()
         {
@@ -125,6 +132,7 @@ namespace MagiciansForHire.UI
             }
             else
             {
+                LastClosedFrame = Time.frameCount;
                 Time.timeScale = timeScaleBeforeOpening;
                 Cursor.lockState = cursorLockBeforeOpening;
                 Cursor.visible = cursorVisibleBeforeOpening;
@@ -211,6 +219,14 @@ namespace MagiciansForHire.UI
         {
             if (reminderText == null)
             {
+                return;
+            }
+
+            // YP: Always on, so just make sure it is fully visible
+            if (alwaysShowReminder)
+            {
+                reminderText.alpha = 1f;
+                reminderText.gameObject.SetActive(true);
                 return;
             }
 
