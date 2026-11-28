@@ -5,6 +5,7 @@ public class PauseMenu : MonoBehaviour
 {
     [SerializeField] private GameObject panel;
     [SerializeField] private GameObject screen;
+    [SerializeField] private GameObject optionsScreen;
     private bool pause = false;
     private bool active;
     private float one = 1f;
@@ -22,6 +23,7 @@ public class PauseMenu : MonoBehaviour
         pause = false;
         IsPaused = false;
         panel?.SetActive(false);
+        optionsScreen.SetActive(false);
         HandleTime(one,CursorLockMode.Locked,false);
     }
 
@@ -127,6 +129,18 @@ public class PauseMenu : MonoBehaviour
         IsPaused = false;
         HandleTime(one,CursorLockMode.None,true);
         Application.Quit();
+    }
+
+    public void Options()
+    {
+        optionsScreen.SetActive(true);
+        panel?.SetActive(false);
+    }
+
+    public void Back()
+    {
+        optionsScreen.SetActive(false);
+        panel?.SetActive(true);
     }
 
     private void HandleTime(float timeScale, CursorLockMode lockState, bool cursorVisible){
