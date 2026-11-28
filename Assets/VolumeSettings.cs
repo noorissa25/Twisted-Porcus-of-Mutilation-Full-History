@@ -9,12 +9,26 @@ public class VolumeSettings : MonoBehaviour
 
     private void Start()
     {
-        SetMusicVolume();
+        if (PlayerPrefs.HasKey("musicVolume"))
+        {
+            LoadVolume();
+        }
+        else {
+            SetMusicVolume();
+        }
     }
 
     public void SetMusicVolume()
     {
         float volume = musicSlider.value;
         audioMixer.SetFloat("Music", Mathf.Log10(volume)*20);
+        PlayerPrefs.SetFloat("musicVolume", volume);
+    }
+
+    private void LoadVolume()
+    {
+        musicSlider.value = PlayerPrefs.GetFloat("musicVolume");
+
+        SetMusicVolume();
     }
 }
