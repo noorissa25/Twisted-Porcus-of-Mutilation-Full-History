@@ -88,6 +88,7 @@ public class PlayerControl : MonoBehaviour
     public int magazineCapacity = 6; // Max number of shells loaded
     public int totalAmmo = 6; // Number of shells currently loaded
     public int totalReserves = 10;
+    public int maxReserves = 25;
 
     [Header("Reload Settings")]
     public float reloadTimePerShell = 0.6f;
@@ -1125,6 +1126,7 @@ public class PlayerControl : MonoBehaviour
                 magazineCapacity = 5;
                 totalAmmo = magazineCapacity;
                 totalReserves = 10;
+                maxReserves = 17;
                 weaponShotSound = shotgunShotSound;
                 pelletSpread = shotgunPelletSpread;
                 pelletsPerShot = shotgunPelletsPerShot;
@@ -1139,6 +1141,7 @@ public class PlayerControl : MonoBehaviour
                 magazineCapacity = 12;
                 totalAmmo = magazineCapacity;
                 totalReserves = 8;
+                maxReserves = 25;
                 weaponShotSound = revolverShotSound;
                 pelletSpread = revolverSpread;
                 pelletsPerShot = revolverPelletsPerShot;
@@ -1151,5 +1154,26 @@ public class PlayerControl : MonoBehaviour
                 weaponShotSound = null;
                 break;
         }
+    }
+
+    public bool AddAmmo(WeaponType targetWeapon, int amount)
+    {
+        // Only add ammo if the player's reserve capacity is not full and has that weapon type attached
+        if (currentWeapon != targetWeapon)
+        {
+            Debug.Log("Cannot pick up " + targetWeapon + " ammo while holding " + currentWeapon);
+            return false;
+        }
+
+        // Don't [ick up ammo if reserves are full
+        if (totalReserves >= maxReserves)
+        {
+            Debug.Log(targetWeapon + " reserves are already full (" + totalReserves + "/" + maxReserves + ").");
+            return false;
+        }
+
+        totalReserves = Mathf.Clamp(totalReserves + amount, 0, maxReserves);
+        Debug.Log("Picked up " + amount + " ammo. Reserves: " + totalReserves + "/" + maxReserves);
+        return true;
     }
 }
