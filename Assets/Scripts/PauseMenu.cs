@@ -5,6 +5,9 @@ public class PauseMenu : MonoBehaviour
 {
     [SerializeField] private GameObject panel;
     [SerializeField] private GameObject screen;
+    [SerializeField] private GameObject mapScreen;
+    [SerializeField] private GameObject floorMap1;
+    [SerializeField] private GameObject floorMap2;
     [SerializeField] private GameObject optionsScreen;
     private bool pause = false;
     private bool active;
@@ -131,6 +134,26 @@ public class PauseMenu : MonoBehaviour
         Application.Quit();
     }
 
+    public void Map()
+    {
+        mapScreen.SetActive(true);
+        floorMap1.SetActive(true);
+        floorMap2.SetActive(false);
+        panel?.SetActive(false);
+    }
+
+    public void Floor1()
+    {
+        floorMap1.SetActive(true);
+        floorMap2.SetActive(false);
+    }
+
+    public void Floor2()
+    {
+        floorMap1.SetActive(false);
+        floorMap2.SetActive(true);
+    }
+
     public void Options()
     {
         optionsScreen.SetActive(true);
@@ -140,6 +163,7 @@ public class PauseMenu : MonoBehaviour
     public void Back()
     {
         optionsScreen.SetActive(false);
+        mapScreen.SetActive(false);
         panel?.SetActive(true);
     }
 
