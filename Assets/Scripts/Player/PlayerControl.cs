@@ -75,6 +75,10 @@ public class PlayerControl : MonoBehaviour
     public float shotgunFireCooldown = 0.8f;
     public float shotgunKnockback = 2f;
 
+    [Header("Shotgun Ammo")]
+    private int shotgunAmmo = 5;
+    private int shotgunReserves = 10;
+
     [Header("Revolver Settings")]
     public float revolverSpread = 1f;
     public int revolverPelletsPerShot = 1;
@@ -84,11 +88,15 @@ public class PlayerControl : MonoBehaviour
     public float revolverFireCooldown = 0.8f;
     public float revolverKnockback = 0.4f;
 
-    [Header("Ammo")]
-    public int magazineCapacity = 6; // Max number of shells loaded
-    public int totalAmmo = 6; // Number of shells currently loaded
-    public int totalReserves = 10;
-    public int maxReserves = 25;
+    [Header("Revolver Ammo")]
+    private int revolverAmmo = 12;
+    private int revolverReserves = 8;
+
+    [Header("Active Weapon Ammo")]
+    public int totalAmmo = 0;
+    public int totalReserves = 0;
+    public int magazineCapacity = 0;
+    public int maxReserves = 0;
 
     [Header("Reload Settings")]
     public float reloadTimePerShell = 0.6f;
@@ -1115,33 +1123,57 @@ public class PlayerControl : MonoBehaviour
         Debug.Log("Shotgun finished reloading!");
     }
 
+    private void SaveCurrentWeaponAmmo()
+    {
+        switch (currentWeapon)
+        {
+            case WeaponType.Shotgun:
+                shotgunAmmo = totalAmmo;
+                shotgunReserves = totalReserves;
+                break;
+
+            case WeaponType.Revolver:
+                revolverAmmo = totalAmmo;
+                revolverReserves = totalReserves;
+                break;
+        }
+    }
+
     public void SetWeaponType(WeaponType weaponType)
     {
-        currentWeapon = weaponType; 
+        // Save the previous weapon's ammunition before switching.
+        SaveCurrentWeaponAmmo();
+
+        currentWeapon = weaponType;
 
         switch (currentWeapon)
         {
             case WeaponType.Shotgun:
                 fireCooldown = 0.8f;
                 magazineCapacity = 5;
-                totalAmmo = magazineCapacity;
-                totalReserves = 10;
                 maxReserves = 17;
+
+                // Restore the shotgun's saved ammunition.
+                totalAmmo = shotgunAmmo;
+                totalReserves = shotgunReserves;
+
                 weaponShotSound = shotgunShotSound;
                 pelletSpread = shotgunPelletSpread;
                 pelletsPerShot = shotgunPelletsPerShot;
                 shootingRange = shotgunRange;
                 pelletDamage = shotgunDamage;
                 pelletKnockback = shotgunKnockback;
-                
                 break;
 
             case WeaponType.Revolver:
                 fireCooldown = 0.35f;
                 magazineCapacity = 12;
-                totalAmmo = magazineCapacity;
-                totalReserves = 8;
                 maxReserves = 25;
+
+                // Restore the revolver's saved ammunition.
+                totalAmmo = revolverAmmo;
+                totalReserves = revolverReserves;
+
                 weaponShotSound = revolverShotSound;
                 pelletSpread = revolverSpread;
                 pelletsPerShot = revolverPelletsPerShot;
@@ -1151,9 +1183,17 @@ public class PlayerControl : MonoBehaviour
 
             case WeaponType.None:
                 totalAmmo = 0;
+                totalReserves = 0;
+                magazineCapacity = 0;
+                maxReserves = 0;
                 weaponShotSound = null;
                 break;
         }
+
+        Debug.Log(
+            $"Equipped {currentWeapon}: " +
+            $"{totalAmmo}/{magazineCapacity} | Reserves: {totalReserves}"
+        );
     }
 
     public bool AddAmmo(WeaponType targetWeapon, int amount)
@@ -1165,7 +1205,7 @@ public class PlayerControl : MonoBehaviour
             return false;
         }
 
-        // Don't [ick up ammo if reserves are full
+        // Don't pick up ammo if reserves are full
         if (totalReserves >= maxReserves)
         {
             Debug.Log(targetWeapon + " reserves are already full (" + totalReserves + "/" + maxReserves + ").");
