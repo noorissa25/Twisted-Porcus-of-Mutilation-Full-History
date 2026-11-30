@@ -172,6 +172,10 @@ public class PlayerControl : MonoBehaviour
         }
     }
 
+    public void SetMovementEnabled(bool enabled)
+    {
+        canMove = enabled; //enable or diable player movement
+    }
     private void Start()
     {
         characterController = GetComponent<CharacterController>();
@@ -387,7 +391,10 @@ public class PlayerControl : MonoBehaviour
             cameraPivot.localRotation =
                 Quaternion.Euler(rotationX, 0f, 0f);
         }
-
+        if (!canMove)
+        {
+            movement = Vector2.zero; //prevents walking animations when movement is disabled
+        }
         UpdateUpperBodyAnimation(movement);
 
         // Locomotion animations
