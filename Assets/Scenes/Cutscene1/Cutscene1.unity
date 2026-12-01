@@ -307,7 +307,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   videoPlayer: {fileID: 161834088}
-  sceneToLoad: LockerRoom
+  sceneToLoad: Tutorial
   holdDuration: 3
   font: {fileID: 0}
   fontSize: 30

@@ -18,7 +18,7 @@ namespace MagiciansForHire.UI
         [SerializeField] private VideoPlayer videoPlayer;
 
         [Tooltip("SkipIntro::sceneToLoad: The scene to go to when the intro is skipped. Should match the one in Timer.")]
-        [SerializeField] private string sceneToLoad = "LockerRoom";
+        [SerializeField] private string sceneToLoad = "Tutorial";
 
         [Tooltip("SkipIntro::holdDuration: Seconds the player has to hold Escape to skip.")]
         [SerializeField, Min(0.1f)] private float holdDuration = 3f;
