@@ -4,6 +4,9 @@ using UnityEngine.InputSystem;
 public class AutomaticDoor : MonoBehaviour
 {
     public Animator doorAnimator;
+    public string roomName;
+    public string interactionPrompt = "E Interact";
+    private static TMPro.TextMeshProUGUI roomNameText;
     public bool isLocked = false;
     private bool playerNearby = false; //is the player near the door
     private static GameObject shareDoorCanvas; //e to interact prompt
@@ -23,6 +26,10 @@ public class AutomaticDoor : MonoBehaviour
                     break;
                 }
             }
+        }
+        if (shareDoorCanvas != null && roomNameText == null)
+        {
+            roomNameText = shareDoorCanvas.transform.Find("RoomNameText").GetComponent<TMPro.TextMeshProUGUI>();
         }
     }
     private void Update()
@@ -48,8 +55,10 @@ public class AutomaticDoor : MonoBehaviour
             //     doorCreakAudio.Play();
             // }
             playerNearby = true;
-            if (!isLocked && shareDoorCanvas != null)
+            if (shareDoorCanvas != null)
             {
+                roomNameText.text = isLocked ? roomName : roomName + "\n" + interactionPrompt;
+                //shareDoorCanvas.transform.Find("KeyInteractionText").gameObject.SetActive(!isLocked);
                 shareDoorCanvas.SetActive(true); //show prompt
             }
         }
