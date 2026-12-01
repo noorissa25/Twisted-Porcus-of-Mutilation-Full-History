@@ -12,7 +12,8 @@ public class PaulDialogue : MonoBehaviour
     [Header("Dialogue Settings")]
     public float typingSpeed = 0.03f; //delay between characters
     public float displayDuration = 8f; //reading time after typing
-
+    public QuestManager questManager; //manages the player's curr obj
+    public PlayerControl playerControl; //controls player movement during dialogue
     [Header("Incoming Call")]
     public bool callOnStart = true; //call the player when the game starts
     public AudioSource buzzAudio; //phone vibration sound
@@ -69,6 +70,7 @@ public class PaulDialogue : MonoBehaviour
         {
             StopCoroutine(dialogueCoroutine); //stopp prev dialogue
             dialogueCoroutine = null;
+            playerControl.SetMovementEnabled(true); //restore if call is interrupted
         }
         currentDialogue = messages;
         waitingForAnswer = true;
@@ -82,6 +84,7 @@ public class PaulDialogue : MonoBehaviour
     private void AnswerCall() //answer paul's call
     {
         waitingForAnswer = false;
+        playerControl.SetMovementEnabled(false); //disable player movement
         if (buzzAudio != null) //stop the phone buzzing sound
         {
             buzzAudio.Stop();
@@ -113,5 +116,18 @@ public class PaulDialogue : MonoBehaviour
     }
         dialoguePanel.SetActive(false); //hide
         dialogueCoroutine = null;
+        playerControl.SetMovementEnabled(true); //restore player movement
+        if (messages == openingDialogue)
+        {
+            questManager.UpdateObjective(1, "Head to the Security Office.");
+        }
+        else if (messages == longNeckDialogue)
+        {
+            questManager.UpdateObjective(13, "Head to the Morgue in the Basement.");
+        } 
+        else if (messages == cafeDialogue)
+        {
+            questManager.UpdateObjective(21, "Head to the Auditorium.");
+        }
     }
 }
