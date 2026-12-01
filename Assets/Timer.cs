@@ -11,7 +11,7 @@ public class Timer : MonoBehaviour
 
         if(remainingTime <= 0)
         {
-            SceneManager.LoadScene("LockerRoom");
+            SceneManager.LoadScene("Tutorial");
         }
     }
 }

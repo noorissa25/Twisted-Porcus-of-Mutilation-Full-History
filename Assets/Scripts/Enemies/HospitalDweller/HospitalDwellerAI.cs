@@ -6,6 +6,7 @@ namespace MagiciansForHire.Enemies
 {
     [RequireComponent(typeof(NavMeshAgent))]
     [RequireComponent(typeof(Animator))]
+    [RequireComponent(typeof(MagiciansForHire.Combat.Health))]
     public class HospitalDwellerAI : MonoBehaviour
     {
         [SerializeField] private float walk = 0.8f;
@@ -27,10 +28,9 @@ namespace MagiciansForHire.Enemies
 
         [SerializeField] private bool canAttack = true;
 
-        [SerializeField] private float aliveHealth = 100f;
-
         private NavMeshAgent agent;
         private Animator animator;
+        private MagiciansForHire.Combat.Health health;
         private Vector3 startPos;
         private Vector3 lastPlayerPos;
 
@@ -38,13 +38,34 @@ namespace MagiciansForHire.Enemies
         private float chaseTimer;
         private bool dwellerDead;
 
-
         private string currState = "Walk";
 
         private void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
             animator = GetComponent<Animator>();
+            health = GetComponent<MagiciansForHire.Combat.Health>();
+        }
+
+        private void OnEnable()
+        {
+            if (health != null)
+            {
+                health.Died += HealthDeath;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (health != null)
+            {
+                health.Died -= HealthDeath;
+            }
+        }
+
+        private void HealthDeath(MagiciansForHire.Combat.DamageInfo damage)
+        {
+            Death();
         }
 
         private void Start()
@@ -294,7 +315,7 @@ namespace MagiciansForHire.Enemies
                 currState = "Walk";
             }
         }
-    
+
     public void damageEffect()
         {
             if (dwellerDead) return;
