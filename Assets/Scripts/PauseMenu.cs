@@ -5,6 +5,10 @@ public class PauseMenu : MonoBehaviour
 {
     [SerializeField] private GameObject panel;
     [SerializeField] private GameObject screen;
+    [SerializeField] private GameObject mapScreen;
+    [SerializeField] private GameObject floorMap1;
+    [SerializeField] private GameObject floorMap2;
+    [SerializeField] private GameObject optionsScreen;
     private bool pause = false;
     private bool active;
     private float one = 1f;
@@ -22,6 +26,7 @@ public class PauseMenu : MonoBehaviour
         pause = false;
         IsPaused = false;
         panel?.SetActive(false);
+        optionsScreen.SetActive(false);
         HandleTime(one,CursorLockMode.Locked,false);
     }
 
@@ -127,6 +132,39 @@ public class PauseMenu : MonoBehaviour
         IsPaused = false;
         HandleTime(one,CursorLockMode.None,true);
         Application.Quit();
+    }
+
+    public void Map()
+    {
+        mapScreen.SetActive(true);
+        floorMap1.SetActive(true);
+        floorMap2.SetActive(false);
+        panel?.SetActive(false);
+    }
+
+    public void Floor1()
+    {
+        floorMap1.SetActive(true);
+        floorMap2.SetActive(false);
+    }
+
+    public void Floor2()
+    {
+        floorMap1.SetActive(false);
+        floorMap2.SetActive(true);
+    }
+
+    public void Options()
+    {
+        optionsScreen.SetActive(true);
+        panel?.SetActive(false);
+    }
+
+    public void Back()
+    {
+        optionsScreen.SetActive(false);
+        mapScreen.SetActive(false);
+        panel?.SetActive(true);
     }
 
     private void HandleTime(float timeScale, CursorLockMode lockState, bool cursorVisible){

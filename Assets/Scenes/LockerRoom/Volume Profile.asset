@@ -21,7 +21,7 @@ MonoBehaviour:
     m_Value: 0.73
   intensity:
     m_OverrideState: 1
-    m_Value: 0.38
+    m_Value: 0.75
   scatter:
     m_OverrideState: 1
     m_Value: 0.383
@@ -164,7 +164,7 @@ MonoBehaviour:
     m_Value: 0.644
   response:
     m_OverrideState: 1
-    m_Value: 0.19
+    m_Value: 0.204
   texture:
     m_OverrideState: 0
     m_Value: {fileID: 0}
