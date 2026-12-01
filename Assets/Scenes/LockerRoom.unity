@@ -16891,27 +16891,13 @@ GameObject:
   - component: {fileID: 1041038729}
   - component: {fileID: 1041038728}
   - component: {fileID: 1041038727}
-  - component: {fileID: 1041038726}
   m_Layer: 5
-  m_Name: Floor2_Map_Camera
+  m_Name: Floor1_Map_Camera
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1041038726
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1041038725}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7932c88e9ff915d41824f249df4af5a1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  player: {fileID: 1926134045}
 --- !u!114 &1041038727
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17005,7 +16991,7 @@ Camera:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RenderingPath: -1
-  m_TargetTexture: {fileID: 8400000, guid: 3146151de03191f42890130478bef998, type: 2}
+  m_TargetTexture: {fileID: 8400000, guid: 9b3835710d5749d4a9205151ef2315e4, type: 2}
   m_TargetDisplay: 0
   m_TargetEye: 3
   m_HDR: 1
@@ -18408,27 +18394,13 @@ GameObject:
   - component: {fileID: 1228230068}
   - component: {fileID: 1228230067}
   - component: {fileID: 1228230066}
-  - component: {fileID: 1228230065}
   m_Layer: 5
-  m_Name: Floor1_Map_Camera
+  m_Name: Floor2_Map_Camera
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1228230065
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1228230064}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7932c88e9ff915d41824f249df4af5a1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  player: {fileID: 1926134045}
 --- !u!114 &1228230066
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18522,7 +18494,7 @@ Camera:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RenderingPath: -1
-  m_TargetTexture: {fileID: 8400000, guid: a3dd114a6b654e14199dcb3eb921400a, type: 2}
+  m_TargetTexture: {fileID: 8400000, guid: fe980929c986c144bbb018ab8e7506de, type: 2}
   m_TargetDisplay: 0
   m_TargetEye: 3
   m_HDR: 1
@@ -20522,7 +20494,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 8400000, guid: 3146151de03191f42890130478bef998, type: 2}
+  m_Texture: {fileID: 8400000, guid: fe980929c986c144bbb018ab8e7506de, type: 2}
   m_UVRect:
     serializedVersion: 2
     x: 0
@@ -21226,7 +21198,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 8400000, guid: a3dd114a6b654e14199dcb3eb921400a, type: 2}
+  m_Texture: {fileID: 8400000, guid: 9b3835710d5749d4a9205151ef2315e4, type: 2}
   m_UVRect:
     serializedVersion: 2
     x: 0
@@ -34963,8 +34935,8 @@ SceneRoots:
   - {fileID: 526405800}
   - {fileID: 1455506885}
   - {fileID: 231597225}
-  - {fileID: 1228230069}
   - {fileID: 1041038730}
+  - {fileID: 1228230069}
   - {fileID: 828853294}
   - {fileID: 1320113387}
   - {fileID: 210147770}
