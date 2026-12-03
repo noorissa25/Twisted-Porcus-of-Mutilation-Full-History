@@ -87,6 +87,12 @@ namespace MagiciansForHire.UI
             // Escape also closes it, since that's what most players try first
             bool closePressed = keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
 
+            // Not on top of the Game Over screen (closing it would put the game's speed back)
+            if (togglePressed && !isOpen && GameOverScreen.IsShowing)
+            {
+                togglePressed = false;
+            }
+
             if (togglePressed)
             {
                 SetOpen(!isOpen);

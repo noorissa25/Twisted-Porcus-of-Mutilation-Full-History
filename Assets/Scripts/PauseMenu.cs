@@ -85,6 +85,11 @@ public class PauseMenu : MonoBehaviour
         {
             return;
         }
+        // NI: Don't pause on top of the Game Over screen. Resume would unpause the game while the player is dead.
+        if (!pause && MagiciansForHire.UI.GameOverScreen.IsShowing)
+        {
+            return;
+        }
         if (escTrue && MagiciansForHire.UI.ControlsScreen.LastClosedFrame == Time.frameCount)
         {
             return;
