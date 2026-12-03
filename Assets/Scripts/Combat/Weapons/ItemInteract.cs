@@ -139,6 +139,11 @@ public class ItemInteract : MonoBehaviour
 
     private void HideOnFloor()
     {
+        Transform itemSparkle = transform.Find("ItemSparkle"); //need to hide sparkles
+        if (itemSparkle != null)
+        {
+            itemSparkle.gameObject.SetActive(false);
+        }
         foreach (Renderer itemRenderer in GetComponentsInChildren<Renderer>(true))
         {
             itemRenderer.enabled = false;

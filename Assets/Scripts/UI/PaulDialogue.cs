@@ -8,7 +8,8 @@ public class PaulDialogue : MonoBehaviour
     [Header("Dialogue UI")]
     public GameObject dialoguePanel; //Paul's dialogue panel
     public TextMeshProUGUI dialogueText; //Paul's dialogue text
-
+    public GameObject skipDialogueText; //skip Paul's yap
+    
     [Header("Dialogue Settings")]
     public float typingSpeed = 0.03f; //delay between characters
     public float displayDuration = 8f; //reading time after typing
@@ -28,6 +29,8 @@ public class PaulDialogue : MonoBehaviour
     private bool waitingForAnswer = false; //waiting for an answer
     private Coroutine dialogueCoroutine; //current dialog coroutine
     private string[] currentDialogue;
+    private bool isTyping = false;
+    private bool advanceDialogue = false;
     private void Awake()
     {
         dialoguePanel.SetActive(false); //hide the dialogue panel 
@@ -42,12 +45,29 @@ public class PaulDialogue : MonoBehaviour
     }
     private void Update()
     {
-        //wait for the player to press E to answer the call
-        if (waitingForAnswer && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
-        {
-            AnswerCall();
+        // //wait for the player to press E to answer the call
+        // if (waitingForAnswer && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+        // {
+        //     AnswerCall();
+        // }
+        if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) {
+            if (waitingForAnswer)
+            {
+                AnswerCall();
+            }
+            else if (dialogueCoroutine != null)
+            {
+                if (isTyping)
+                {
+                    isTyping = false;
+                }
+                else{
+                    advanceDialogue = true;
+                }
+            }
         }
     }
+    
     public void OpeningCall() //call at beginning of the game
     {
         IncomingCall(openingDialogue);
@@ -75,6 +95,7 @@ public class PaulDialogue : MonoBehaviour
         currentDialogue = messages;
         waitingForAnswer = true;
         dialoguePanel.SetActive(true);
+        skipDialogueText.SetActive(false); //hide skip text during incoming call
         dialogueText.text = "*Buzz... *Buzz.. \nPress E to answer";
         if (buzzAudio != null) //play the phone buzzing sound
         {
@@ -89,6 +110,7 @@ public class PaulDialogue : MonoBehaviour
         {
             buzzAudio.Stop();
         }
+        skipDialogueText.SetActive(true); //show skip
         dialogueCoroutine = StartCoroutine(DisplayDialogue(currentDialogue)); //start the convo
         //ShowDialogue(openingDialogue); //display a new dialogue message
     }
@@ -106,15 +128,40 @@ public class PaulDialogue : MonoBehaviour
         foreach(string message in messages)
         {
         dialogueText.text = ""; //clear the prev message
-        
+        isTyping = true;
+        advanceDialogue = false;
         foreach(char letter in message)
         {
+            if (!isTyping)
+            {
+                break;
+            }
             dialogueText.text += letter;
             yield return new WaitForSeconds(typingSpeed);
         }
-        yield return new WaitForSeconds(displayDuration);
+        // yield return new WaitForSeconds(displayDuration);
+        dialogueText.text = message;
+        isTyping = false;
+        float elapsedTime = 0f;
+        while (elapsedTime < displayDuration && !advanceDialogue)
+        {
+            elapsedTime += Time.deltaTime;
+            yield return null;
+        }
+
+        }
+        FinishDialogue(messages);
     }
+
+    // private void SkipDialogue()
+    // {
+    //     StopCoroutine(dialogueCoroutine); //stop paul's curr dialogue
+    //     FinishDialogue(currentDialogue);
+    // }
+    private void FinishDialogue(string[] messages)
+    {
         dialoguePanel.SetActive(false); //hide
+        skipDialogueText.SetActive(false);
         dialogueCoroutine = null;
         playerControl.SetMovementEnabled(true); //restore player movement
         if (messages == openingDialogue)
