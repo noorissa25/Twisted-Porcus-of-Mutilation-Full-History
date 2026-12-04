@@ -10,4 +10,11 @@ public class CafeMonsterTrigger : MonoBehaviour
             monster.ActivateMonster();
         }
     }
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            monster.PlayerExitedCafe();
+        }
+    }
 }
