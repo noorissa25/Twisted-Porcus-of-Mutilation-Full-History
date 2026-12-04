@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.AI;
+using System.Collections.Generic;
 
 public class CafeMonsterAI : MonoBehaviour
 {
@@ -7,6 +8,7 @@ public class CafeMonsterAI : MonoBehaviour
     public float attackRange = 12f; //distance the monster can start attacking
     public float meleeRange = 3f;
     public float meleeDamage = 20f; //damage by each melee hit
+    public LayerMask meleeObstacleMask; //walls and doors blocks attacks
     public float tableDamage = 30f; //damage when a thrown table hits the player
     public float tablePickupRange = 2f; //distance the monster must be from the table to pick up
     public float attackCooldown = 5f; // seconds between attacks
@@ -29,6 +31,10 @@ public class CafeMonsterAI : MonoBehaviour
     private bool isApproachingTable = false; //is moving toward a table
     private bool isMeleeAttacking = false; //the current attack is melee
     private bool playerEnteredCafe = false;
+    private bool playerInsideCafe = false; //tracks if player is currently inside cafe
+    public float cafeSpeed = 2f; //normal speed inside cafe
+    public float hallwaySpeed = 4f; //faster speed when chasing outsides
+    private HashSet<GameObject> thrownTables = new HashSet<GameObject>(); //keep track of tables thrown
     
     void Start()
     {
@@ -43,7 +49,7 @@ public class CafeMonsterAI : MonoBehaviour
     {
         if (player == null || !agent.isOnNavMesh)
         return; //stop if player is not assigned or the monster isnt pos
-
+        agent.speed = playerEnteredCafe && !playerInsideCafe ? hallwaySpeed : cafeSpeed;
         if (isAttacking)
         {
             agent.isStopped = true; //stop moving while attacking
@@ -52,6 +58,13 @@ public class CafeMonsterAI : MonoBehaviour
         }
         if (isApproachingTable)
         {
+            if (currentTable == null || !currentTable.activeInHierarchy)
+            {
+                isApproachingTable = false;
+                currentTable = null;
+                nextAttackTime = Time.time + attackCooldown;
+                return;
+            }
             agent.isStopped = false; //allow monster to walk toward the table
             agent.SetDestination(currentTable.transform.position); //follow selected table
             bool isWalkingToTable = agent.velocity.magnitude > 0.1f; //check if monster is moving
@@ -68,25 +81,31 @@ public class CafeMonsterAI : MonoBehaviour
         return; //dont chase player while approaching a table
         }
         float distanceToPlayer = Vector3.Distance(transform.position, player.position); //calc dist to player
+        // if (!playerEnteredCafe)
+        // {
+        //     Patrol();
+        //     animator.SetBool("IsWalking", agent.velocity.magnitude > 0.1f);
+        //     return;
+        // }
+        // if (distanceToPlayer > detectionRange)
+        // {
+        //     Patrol(); //wander when the player is too far away
+        //     bool isPatrolling = agent.velocity.magnitude > 0.1f;
+        //     animator.SetBool("IsWalking", isPatrolling);
+        //     return; //dont chase or attack the player
+        // }
         if (!playerEnteredCafe)
         {
             Patrol();
             animator.SetBool("IsWalking", agent.velocity.magnitude > 0.1f);
             return;
         }
-        if (distanceToPlayer > detectionRange)
-        {
-            Patrol(); //wander when the player is too far away
-            bool isPatrolling = agent.velocity.magnitude > 0.1f;
-            animator.SetBool("IsWalking", isPatrolling);
-            return; //dont chase or attack the player
-        }
-            if (distanceToPlayer <= meleeRange)
+            if (distanceToPlayer <= meleeRange && !IsMeleeBlocked())
             {
                 StartMeleeAttack(); //use melee attack when player is close
                 return;
             }
-            else if (distanceToPlayer <= attackRange && Time.time >= nextAttackTime)
+            else if (playerInsideCafe && distanceToPlayer <= attackRange && Time.time >= nextAttackTime)
             {
                 StartAttack();
                 if (isApproachingTable)
@@ -126,19 +145,33 @@ public class CafeMonsterAI : MonoBehaviour
         animator.SetTrigger("MeleeAttack"); //play the throwing animation without a table
     }
 
+    private bool IsMeleeBlocked()
+    {
+        Vector3 origin = agent.nextPosition + Vector3.up * 1.2f;
+        Vector3 target = player.position + Vector3.up * 1.2f;
+        Vector3 direction = target - origin;
+        RaycastHit[] hits = Physics.RaycastAll(origin, direction.normalized, direction.magnitude, meleeObstacleMask, QueryTriggerInteraction.Ignore);
+        foreach(RaycastHit hit in hits)
+        {
+            if (hit.transform.IsChildOf(transform) || hit.transform.IsChildOf(player))
+                continue;
+            return true;
+            }
+        return false;
+    }
     public void DealMeleeDamage()
     {
         if (!isMeleeAttacking || player == null)
-        return; //stop if player
-    float distanceToPlayer = Vector3.Distance(transform.position, player.position);
-    if (distanceToPlayer <= meleeRange)
-    {
-        PlayerHealth playerHealth = player.GetComponent<PlayerHealth>();
-        if (playerHealth != null && playerHealth.IsAlive)
+            return; //stop if player
+        float distanceToPlayer = Vector3.Distance(transform.position, player.position);
+        if (distanceToPlayer <= meleeRange && !IsMeleeBlocked())
         {
-            playerHealth.TakeDamage(meleeDamage); //damage the player
+            PlayerHealth playerHealth = player.GetComponent<PlayerHealth>();
+            if (playerHealth != null && playerHealth.IsAlive)
+            {
+                playerHealth.TakeDamage(meleeDamage); //damage the player
+            }
         }
-    }
     }
 
     public void FinishAttack()
@@ -180,6 +213,7 @@ public class CafeMonsterAI : MonoBehaviour
         Vector3 throwDirection = (player.position - currentTable.transform.position).normalized; //aim toward player
         Vector3 throwVelocity = throwDirection * throwForce + Vector3.up * throwUpwardForce; //add forward and upward motion
         tableRb.AddForce(throwVelocity, ForceMode.Impulse); //launch table toward player
+        thrownTables.Add(currentTable); //mark table as already thrown
         currentTable = null; //clear table after throwing
         tableRb = null; //clear rb ref
     }
@@ -190,9 +224,14 @@ public class CafeMonsterAI : MonoBehaviour
         float nearestDistance = Mathf.Infinity; //start with the largest possible distance
         foreach(GameObject table in throwableTables)
         {
-            if (table == null || !table.activeInHierarchy)
+            if (table == null || !table.activeInHierarchy || thrownTables.Contains(table))
             continue; //skip missing or inactive tables
             Rigidbody rb = table.GetComponent<Rigidbody>();
+            // NavMeshPath tablePath = new NavMeshPath();
+            // if (!agent.CalculatePath(table.transform.position, tablePath) || tablePath.status != NavMeshPathStatus.PathComplete)
+            // {
+            //     continue;
+            // }
             if (!table.transform.IsChildOf(tableHoldPoint) && (rb.isKinematic || rb.IsSleeping()))
             {
                 float distance = Vector3.Distance(transform.position, table.transform.position); //distance from monster to table
@@ -222,6 +261,16 @@ public class CafeMonsterAI : MonoBehaviour
     public void ActivateMonster()
     {
         playerEnteredCafe = true; //player has entered the cafe
+        playerInsideCafe = true;
+    }
+    public void PlayerExitedCafe()
+    {
+        playerInsideCafe = false;
+        if (isApproachingTable)
+        {
+            isApproachingTable = false;
+            currentTable = null;
+        }
     }
     public void Die()
     {
