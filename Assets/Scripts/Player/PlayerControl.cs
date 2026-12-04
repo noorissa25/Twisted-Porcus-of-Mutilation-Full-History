@@ -63,14 +63,14 @@ public class PlayerControl : MonoBehaviour
     public float muzzleLightDuration = 0.06f;
 
     [Header("Shotgun Settings")]
-    public int pelletsPerShot = 8; // 8 pellets are fired per trigger pull 
+    public int pelletsPerShot = 6; // 8 pellets are fired per trigger pull 
     public float pelletSpread = 5f; // Controls how widely the pellets fan out
     public float pelletDamage = 10f; // Each pellet deals 10 damage when it hits
     public float fireCooldown = 0.8f; // Cooldown time between shots fired
     public float shotgunPelletSpread = 5f;
     public int shotgunPelletsPerShot = 8;
     public AudioClip shotgunShotSound;
-    public float shotgunDamage = 10f;
+    public float shotgunDamage = 12f;
     public float shotgunRange = 30f;
     public float shotgunFireCooldown = 0.8f;
     public float shotgunKnockback = 2f;
@@ -83,7 +83,7 @@ public class PlayerControl : MonoBehaviour
     public float revolverSpread = 1f;
     public int revolverPelletsPerShot = 1;
     public AudioClip revolverShotSound;
-    public float revolverDamage = 2.5f;
+    public float revolverDamage = 6f;
     public float revolverRange = 12f;
     public float revolverFireCooldown = 0.8f;
     public float revolverKnockback = 0.4f;
