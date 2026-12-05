@@ -12,6 +12,8 @@ namespace MagiciansForHire.Enemies
     //                    The game drops into slow motion for a moment, so the kill feels huge.
     //   2. Burn out:     his armour glow dies out (his enrage red goes too), and the slow motion ends.
     //   3. Collapse:     his death clip plays and he crashes to the floor with a heavy thud.
+    //                    If he's somehow still standing when he should hit the floor (a teammate saw this in testing),
+    //                    he topples over backwards in code instead, so he always ends up on the floor.
     //
     // Setup: put this on Dr. Halloway next to DrHallowayAI and EnemyHitFeedback (it uses EnemyHitFeedback
     // for the glow and to find his spine bone). Drag in the scream and thud sounds.
@@ -50,6 +52,16 @@ namespace MagiciansForHire.Enemies
         [SerializeField, Range(0f, 1f)] private float thudVolume = 1f;
         [SerializeField, Range(0.3f, 1.5f)] private float thudPitch = 0.5f;
 
+        [Header("Backup Fall")]
+        [Tooltip("Name of his death state in the Animator. It's played directly, so he collapses even if the transition doesn't fire.")]
+        [SerializeField] private string deathStateName = "Death";
+        [Tooltip("If he's still standing when he should hit the floor, he topples over in code instead (like the long neck pig).")]
+        [SerializeField] private bool backupFall = true;
+        [Tooltip("How far he tips over in the backup fall (degrees). 90 = flat on the floor.")]
+        [SerializeField, Range(30f, 100f)] private float backupFallAngle = 85f;
+        [Tooltip("Seconds the backup fall takes to hit the floor.")]
+        [SerializeField, Min(0.1f)] private float backupFallDuration = 0.6f;
+
         private enum Phase { Alive, Throes, Collapse, Done }
 
         private Health health;
@@ -62,6 +74,14 @@ namespace MagiciansForHire.Enemies
         private Phase phase = Phase.Alive;
         private float phaseTimer;
         private bool thudPlayed;
+
+        // Backup fall: used only if his death clip leaves him standing
+        private Transform hips;
+        private float standingHipHeight;
+        private bool toppling;
+        private float toppleTimer;
+        private Vector3 toppleAxis;
+        private Quaternion toppleStartRotation;
 
         // Slow motion is timed in real seconds, so it ends on time no matter how slow the game is
         private float slowMotionTimer;
@@ -84,6 +104,8 @@ namespace MagiciansForHire.Enemies
             {
                 spineBone = looks.JoltBone;
             }
+
+            hips = FindHips();
         }
 
         private void OnEnable()
@@ -108,6 +130,12 @@ namespace MagiciansForHire.Enemies
 
             phase = Phase.Throes;
             phaseTimer = 0f;
+
+            // Remember how high his hips are standing up, to check later that he really fell
+            if (hips != null)
+            {
+                standingHipHeight = hips.position.y - transform.position.y;
+            }
 
             // Freeze him in the pose he died in. His death clip waits until the throes are over.
             if (animator != null)
@@ -158,10 +186,19 @@ namespace MagiciansForHire.Enemies
                 float fade = 1f - Mathf.Clamp01(phaseTimer / glowFadeDuration);
                 SetGlow(flareColor, fade * fade);
 
-                if (!thudPlayed && phaseTimer >= thudTime)
+                if (!thudPlayed && !toppling && phaseTimer >= thudTime)
                 {
-                    thudPlayed = true;
-                    PlayThud();
+                    if (backupFall && StillStanding())
+                    {
+                        // His death clip didn't put him on the floor, so knock him over ourselves.
+                        // The thud plays when this fall lands instead.
+                        StartTopple();
+                    }
+                    else
+                    {
+                        thudPlayed = true;
+                        PlayThud();
+                    }
                 }
 
                 if (thudPlayed && fade <= 0f)
@@ -174,6 +211,12 @@ namespace MagiciansForHire.Enemies
         // LateUpdate runs after the Animator, so the shake goes on top of the frozen pose
         private void LateUpdate()
         {
+            if (toppling)
+            {
+                UpdateTopple();
+                return;
+            }
+
             if (phase != Phase.Throes || spineBone == null)
             {
                 return;
@@ -203,13 +246,101 @@ namespace MagiciansForHire.Enemies
                 looks.SetRestingGlow(Color.black);
             }
 
-            // Let his death clip play now
+            // Let his death clip play now. Play it directly, in case the Animator's
+            // "Dead" transition didn't fire while he was frozen.
             if (animator != null)
             {
                 animator.speed = 1f;
+
+                int deathState = Animator.StringToHash(deathStateName);
+                if (!string.IsNullOrEmpty(deathStateName) && animator.HasState(0, deathState))
+                {
+                    animator.CrossFade(deathState, 0.1f, 0);
+                }
             }
 
             EndSlowMotion();
+        }
+
+        // ---------- Backup fall ----------
+
+        // True if his hips are still more than about half as high as when he was standing
+        private bool StillStanding()
+        {
+            if (hips == null || standingHipHeight <= 0.01f)
+            {
+                return false;
+            }
+
+            float hipHeight = hips.position.y - transform.position.y;
+            return hipHeight > standingHipHeight * 0.6f;
+        }
+
+        private void StartTopple()
+        {
+            toppling = true;
+            toppleTimer = 0f;
+
+            // Freeze whatever pose the clip left him in, then tip him backwards like a falling tree
+            if (animator != null)
+            {
+                animator.speed = 0f;
+            }
+
+            Transform model = animator != null ? animator.transform : transform;
+            Vector3 backwards = -transform.forward;
+            backwards.y = 0f;
+            if (backwards.sqrMagnitude < 0.0001f)
+            {
+                backwards = Vector3.back;
+            }
+            toppleAxis = Vector3.Cross(Vector3.up, backwards.normalized);
+            toppleStartRotation = model.rotation;
+        }
+
+        private void UpdateTopple()
+        {
+            toppleTimer += Time.deltaTime;
+            float progress = Mathf.Clamp01(toppleTimer / backupFallDuration);
+
+            // Slow lean, then it drops (like gravity)
+            float angle = backupFallAngle * progress * progress;
+            Transform model = animator != null ? animator.transform : transform;
+            model.rotation = Quaternion.AngleAxis(angle, toppleAxis) * toppleStartRotation;
+
+            if (progress >= 1f && !thudPlayed)
+            {
+                thudPlayed = true;
+                PlayThud();
+            }
+        }
+
+        // His hip bone. The Cyber Monster rig calls it "Character1_Hips"; any bone with "hips" in the name works.
+        private Transform FindHips()
+        {
+            if (animator == null)
+            {
+                return null;
+            }
+
+            if (animator.isHuman)
+            {
+                Transform humanHips = animator.GetBoneTransform(HumanBodyBones.Hips);
+                if (humanHips != null)
+                {
+                    return humanHips;
+                }
+            }
+
+            foreach (Transform bone in animator.GetComponentsInChildren<Transform>(true))
+            {
+                if (bone.name.ToLowerInvariant().Contains("hips"))
+                {
+                    return bone;
+                }
+            }
+
+            return null;
         }
 
         private void SetGlow(Color color, float strength)
