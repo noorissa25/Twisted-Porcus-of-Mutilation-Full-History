@@ -201,7 +201,7 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - Created and configured reusable particle systems and lighting effects.
 - Imported and configured kitchen horror props, dead pigs, hanging bodies, and animated fire assets.
 - Configured shared UI assets for phone conversations, quest objectives, room names, interaction prompts, and notifications.
-- Modified door placements, environmental objects, collectible items, materials, colliders, and gameplay configurations in `LockerRoom.unity` and the Asylum environment. 
+- Modified door placements, environmental objects, collectible items, materials, colliders, and gameplay configurations in LockerRoom.unity and the Asylum environment. 
 
 ### Yash 
 **Scripts**
