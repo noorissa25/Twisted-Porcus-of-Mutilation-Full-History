@@ -158,6 +158,7 @@ GameObject:
   - component: {fileID: 2544890130658696132}
   - component: {fileID: 4711265063981572210}
   - component: {fileID: 2544890130658697001}
+  - component: {fileID: 2544890130658697002}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -622,3 +623,17 @@ MonoBehaviour:
   stingSound: {fileID: 8300000, guid: 39226a23412204c8bab0c99970fa1feb, type: 3}
   stingVolume: 0.8
   stingPitch: 0.5
+--- !u!114 &2544890130658697002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2544890130658688354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65fb25841fab4e73a7cc6de5bb715b6b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  player: {fileID: 0}
+  sortOrderWhileOpen: 4
