@@ -321,8 +321,11 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 ## Asset References
 
 **Abandoned Asylum**
+
 - https://assetstore.unity.com/packages/3d/environments/urban/abandoned-asylum-49137
+  
 **Models**
+
 -Pig Monsters: https://assetstore.unity.com/packages/3d/characters/creatures/creep-horror-creature-244853
  - Goop Monster (Long Neck Pig): This work is based on "Pig Demon" (https://sketchfab.com/3d-models/pig-demon-bba636efaee04b3ea988b2ae4487cfc1) by Lexinator117 (https://sketchfab.com/Lexinator117) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - Dr.Halloway: https://assetstore.unity.com/packages/3d/characters/creatures/cyber-monsters-2-161380
@@ -334,8 +337,10 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - Pig Head: шкатулки - A 3D model collection by Rikki_Bro - Sketchfab 
 - Dead body Material: шкатулки - A 3D model collection by Rikki_Bro - Sketchfab 
 - Dead pig: шкатулки - A 3D model collection by Rikki_Bro - Sketchfab 
-- Dead bodies and hanging bodies: Deadbody 3D Lite | 3D Characters | Unity Asset Store 
+- Dead bodies and hanging bodies: Deadbody 3D Lite | 3D Characters | Unity Asset Store
+  
 **Item Models**
+
 - Key: This work is based on "Old Rusty Key" (https://sketchfab.com/3d-models/old-rusty-key-8a43dbbd400740a886cc58d0831edc2c) by James Gorman (https://sketchfab.com/gormangallery) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - Chains: This work is based on "Rusty Chains" (https://sketchfab.com/3d-models/rusty-chains-be9648f8e0324bbd967c10b44007bee1) by amanda_98 (https://sketchfab.com/amanda_98) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - PadLock: This work is based on "Rusty Steel Door Lock" (https://sketchfab.com/3d-models/rusty-steel-door-lock-a36ce37e97c843a78a48b08adbf322e8) by Incg5764 (https://sketchfab.com/incg5764) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
@@ -343,14 +348,20 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - Weapons: https://assetstore.unity.com/packages/3d/props/weapons/m1911-hd-101318
 - Guns: https://assetstore.unity.com/packages/3d/props/guns/guns-pack-low-poly-guns-collection-192553
 - Puzzle box: шкатулки - A 3D model collection by Rikki_Bro - Sketchfab 
-- CandleStick: шкатулки - A 3D model collection by Rikki_Bro - Sketchfab 
+- CandleStick: шкатулки - A 3D model collection by Rikki_Bro - Sketchfab
+  
 **Lighting**
+
 - https://assetstore.unity.com/packages/tools/level-design/light-master-light-animation-212801
+  
 **Tools**
+
 - Healthbar: https://assetstore.unity.com/packages/tools/gui/microbar-animated-health-bar-framework-239154
 - Inventory: https://assetstore.unity.com/packages/tools/gui/inventory-framework-free-283656
 - Crosshair: https://assetstore.unity.com/packages/2d/gui/icons/too-many-crosshairs-126069
+  
 **Audio**
+
 - Footsteps: https://assetstore.unity.com/packages/audio/sound-fx/foley/footsteps-essentials-189879
 - Weapon Sounds: https://assetstore.unity.com/packages/audio/sound-fx/weapons/free-weapon-sound-effects-388474
 - Chain Sound Asset: https://pixabay.com/sound-effects/search/chain/
@@ -363,5 +374,7 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - Phone vibration: https://pixabay.com/sound-effects/technology-mobile-phone-vibration-77849/
 - Body Sinking noise: https://pixabay.com/sound-effects/people-stomach-gurgle-1-75206/
 - HospitalDoor sound: https://pixabay.com/sound-effects/household-trying-to-open-a-locked-door-104302/
+  
 **Decoration**
+
 - Fire: Free Fire VFX - URP | Fire & Explosions | Unity Asset Store 
