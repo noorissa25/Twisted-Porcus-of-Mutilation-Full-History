@@ -32,11 +32,14 @@ public class QTEvent : MonoBehaviour
         "Press [R] to reload your weapon."
     };
 
+    [SerializeField] private GameObject crosshairs;
+
     void Start()
     {
         introduction.SetActive(true);
         QTEPanel.SetActive(false);
         finished.SetActive(false);
+        crosshairs.SetActive(false);
 
         stepNumber = 0;
         bool available = false;
@@ -110,8 +113,10 @@ public class QTEvent : MonoBehaviour
         //equip weapon
         else if (stepNumber == 4)
         {
-            if (player.HasEquippedWeapon)
+            if (player.HasEquippedWeapon){
+                crosshairs.SetActive(true);
                 AdvanceStep();
+            }
         }
         //close inventory
         else if (stepNumber == 5)

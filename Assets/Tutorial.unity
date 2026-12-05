@@ -2920,6 +2920,7 @@ MonoBehaviour:
   stepNumber: 0
   finished: {fileID: 1305736722}
   healthBar: {fileID: 1708566748}
+  crosshairs: {fileID: 1712922615}
 --- !u!4 &1582960567
 Transform:
   m_ObjectHideFlags: 0
@@ -3349,6 +3350,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09da2f98b89e85d4daf792708bdc0f06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1 &1712922615 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2685544249825072099, guid: 2793ed1284d3159439e57af806924a57, type: 3}
+  m_PrefabInstance: {fileID: 1640457233}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1756794454
 GameObject:
   m_ObjectHideFlags: 0
