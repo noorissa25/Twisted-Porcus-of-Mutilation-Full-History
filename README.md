@@ -111,6 +111,9 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - QuestObjectiveEvent.cs – Developed an event-based objective progression system that integrates with key pickups, document interactions, and gameplay events.
 - ItemInteract.cs – Modified the existing item interaction system to disable item sparkle effects after successful item collection.
 - ShotgunAmbush.cs – Developed an event-based ambush system that activates a hidden monster when the player collects the shotgun.
+- HangingBodyDrop.cs – Implemented a proximity-triggered environmental jump scare that releases a hanging body using physics and plays a sound effect.
+- TVStaticEffect.cs – Implemented procedurally generated, animated television static using dynamically updated textures.
+- TVGunTrigger.cs – Implemented an event-driven system that activates the television static animation and audio when the player collects the revolver.
 
 **Level Design – Hospital Environment and Gameplay (LockerRoom.unity)**
 
@@ -147,6 +150,12 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - Adjusted key placements and interaction collider sizes to improve item accessibility.
 - Implemented post-playtesting improvements to navigation, objective clarity, item visibility, enemy behavior, and player interactions.
 - Repaired scene configurations, collider issues, and gameplay interaction conflicts.
+- Implemented a hanging body jump scare to enhance the hospital's horror atmosphere.
+- Added an interactive environmental scare involving a television that activates after the revolver is collected.
+- Added E Interact prompts to health herbs and ammunition throughout the hospital to improve item visibility and interaction clarity.
+- Added invisible boundary colliders to prevent players from becoming trapped behind doors.
+- Adjusted hanging body physics to create a more convincing falling effect.
+- Improved environmental immersion and gameplay accessibility through final level polishing.
 
 **Animations and Animator Controllers**
 
@@ -166,6 +175,8 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - Configured animation transitions, parameters, and looping settings for door and monster animations.
 - Resolved door animation glitches, incorrect rotation pivots, animation looping issues, and Cafe Monster movement problems.
 - Integrated animated environmental fire effects into the kitchen.
+- Created a procedural television static animation using dynamically generated textures.
+- Implemented a physics-based falling body sequence triggered by player proximity.
 
 **Audio**
 
@@ -180,6 +191,9 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - Configured spatial audio, volume, pitch, and distance-based audio attenuation for monster and environmental sounds.
 - Configured Audio Sources and gameplay events to synchronize sound effects with player interactions and monster behaviors.
 - Troubleshot and resolved environmental and monster audio issues caused by multiple active Audio Listeners on minimap cameras.
+- HangingBodyDrop.mp3 – Added spatial audio for the falling body jump scare.
+- TVStatic.mp3 – Added looping spatial television static audio triggered by revolver collection.
+- Configured audio sources, playback triggers, and distance-based attenuation for environmental sound effects.
 
 **Prefabs and Shared Assets**
 
@@ -201,7 +215,11 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - Created and configured reusable particle systems and lighting effects.
 - Imported and configured kitchen horror props, dead pigs, hanging bodies, and animated fire assets.
 - Configured shared UI assets for phone conversations, quest objectives, room names, interaction prompts, and notifications.
-- Modified door placements, environmental objects, collectible items, materials, colliders, and gameplay configurations in LockerRoom.unity and the Asylum environment. 
+- Modified door placements, environmental objects, collectible items, materials, colliders, and gameplay configurations in LockerRoom.unity and the Asylum environment.
+- ItemPickupCanvas.prefab – Created a reusable world-space E Interact canvas for health herbs and ammunition.
+- TVStatic_Mat.mat – Created a television screen material supporting procedurally animated static.
+- TVStaticScreen – Created and configured a television screen object for the static effect.
+- Updated LockerRoom.unity with environmental scares, item interaction prompts, and boundary colliders. 
 
 ### Yash 
 **Scripts**
@@ -304,16 +322,19 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 
 **Abandoned Asylum**
 - https://assetstore.unity.com/packages/3d/environments/urban/abandoned-asylum-49137
-
 **Models**
-- Pig Monsters: https://assetstore.unity.com/packages/3d/characters/creatures/creep-horror-creature-244853
-- Goop Monster (Long Neck Pig): This work is based on "Pig Demon" (https://sketchfab.com/3d-models/pig-demon-bba636efaee04b3ea988b2ae4487cfc1) by Lexinator117 (https://sketchfab.com/Lexinator117) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-Pig Monsters: https://assetstore.unity.com/packages/3d/characters/creatures/creep-horror-creature-244853
+ - Goop Monster (Long Neck Pig): This work is based on "Pig Demon" (https://sketchfab.com/3d-models/pig-demon-bba636efaee04b3ea988b2ae4487cfc1) by Lexinator117 (https://sketchfab.com/Lexinator117) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - Dr.Halloway: https://assetstore.unity.com/packages/3d/characters/creatures/cyber-monsters-2-161380
-- HospitalDwellers: https://assetstore.unity.com/packages/3d/characters/humanoids/zombie-30232 
+- HospitalDwellers: https://assetstore.unity.com/packages/3d/characters/humanoids/zombie-30232
 - Player:
 - Plague Doctor: "Plague Doctor - Bone Mask & Warding Cane" (https://skfb.ly/pLOwE) by Pigcraft is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
-- NPC: https://assetstore.unity.com/packages/3d/characters/humanoids/humans/npc-casual-set-00-326131?utm_source=chatgpt.com
-
+- NPC: https://assetstore.unity.com/packages/3d/characters/humanoids/humans/npc-casual-set-00-326131
+- CafeMonster: шкатулки - A 3D model collection by Rikki_Bro - Sketchfab 
+- Pig Head: шкатулки - A 3D model collection by Rikki_Bro - Sketchfab 
+- Dead body Material: шкатулки - A 3D model collection by Rikki_Bro - Sketchfab 
+- Dead pig: шкатулки - A 3D model collection by Rikki_Bro - Sketchfab 
+- Dead bodies and hanging bodies: Deadbody 3D Lite | 3D Characters | Unity Asset Store 
 **Item Models**
 - Key: This work is based on "Old Rusty Key" (https://sketchfab.com/3d-models/old-rusty-key-8a43dbbd400740a886cc58d0831edc2c) by James Gorman (https://sketchfab.com/gormangallery) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - Chains: This work is based on "Rusty Chains" (https://sketchfab.com/3d-models/rusty-chains-be9648f8e0324bbd967c10b44007bee1) by amanda_98 (https://sketchfab.com/amanda_98) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
@@ -321,18 +342,26 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - Healing Herbs: https://assetstore.unity.com/packages/3d/props/retro-psx-horror-healing-item-pack-icon-lowpoly-251611
 - Weapons: https://assetstore.unity.com/packages/3d/props/weapons/m1911-hd-101318
 - Guns: https://assetstore.unity.com/packages/3d/props/guns/guns-pack-low-poly-guns-collection-192553
-
+- Puzzle box: шкатулки - A 3D model collection by Rikki_Bro - Sketchfab 
+- CandleStick: шкатулки - A 3D model collection by Rikki_Bro - Sketchfab 
 **Lighting**
 - https://assetstore.unity.com/packages/tools/level-design/light-master-light-animation-212801
-
 **Tools**
 - Healthbar: https://assetstore.unity.com/packages/tools/gui/microbar-animated-health-bar-framework-239154
 - Inventory: https://assetstore.unity.com/packages/tools/gui/inventory-framework-free-283656
 - Crosshair: https://assetstore.unity.com/packages/2d/gui/icons/too-many-crosshairs-126069
-
 **Audio**
 - Footsteps: https://assetstore.unity.com/packages/audio/sound-fx/foley/footsteps-essentials-189879
 - Weapon Sounds: https://assetstore.unity.com/packages/audio/sound-fx/weapons/free-weapon-sound-effects-388474
 - Chain Sound Asset: https://pixabay.com/sound-effects/search/chain/
 - Door Creaking Asset: https://pixabay.com/sound-effects/search/creaking%20door/
-
+- Tv Static: https://pixabay.com/sound-effects/technology-cheap-tv-staticmp3-14523/
+- Body drop: https://pixabay.com/sound-effects/film-special-effects-body-hit-ground-250958/
+- Cafe Monster Ingeneral noise: https://pixabay.com/sound-effects/nature-pig-grunt-scream-sow-farm-animal-barnyard-creature-vocalizations-429777/
+- Cafe Monster Death: https://pixabay.com/sound-effects/film-special-effects-pig-squeal-horror-229155/
+- Cafe Monster Hurt: https://pixabay.com/sound-effects/horror-monster-shriek-100292/
+- Phone vibration: https://pixabay.com/sound-effects/technology-mobile-phone-vibration-77849/
+- Body Sinking noise: https://pixabay.com/sound-effects/people-stomach-gurgle-1-75206/
+- HospitalDoor sound: https://pixabay.com/sound-effects/household-trying-to-open-a-locked-door-104302/
+**Decoration**
+- Fire: Free Fire VFX - URP | Fire & Explosions | Unity Asset Store 
