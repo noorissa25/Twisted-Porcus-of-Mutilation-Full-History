@@ -233,18 +233,31 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 
 ### Aditi
 **Scripts**
-- HospitalDwellerAI.cs –  Monster that moves slowly around the hospital and attacks the player when they come into view.
-- StartGame.cs - Initializes the start menu for the Game.
-- QTEvent.cs - Created a QTE tutorial for the user to understand the controls.
-- PauseMenu.cs - Implemented the pause menu for the game.
+- HospitalDwellerAI.cs –  Developed the Hospital Dweller NPC Enemy AI, encompassing wandering, player detection, chasing, attacking, and searching for the player. Implemented radius for the dweller to constrict movement. 
+- StartGame.cs - Initialized the start menu for the Game and transitions between scenes. 
+- QTEvent.cs - Created a QTE tutorial for the user to understand player movement, control for the camera, how to pick up weapons,aim,reload,and shoot. 
+- PauseMenu.cs - Implemented the pause menu for the game to include keyboard shortcuts and pause/resume gameplay. 
 
 **Level design**
-- Created StartMenu.unity, which became the start game scene.
-- Placed the hospital dweller and developed the animations as well as movements for it that occur within a strict radius
+- Created StartMenu.unity, which is the start game scene.
+- Designed and placed documents in the hospital office.
+- Developed an interactive tutorial scene, added weapon placement, NPC for demonstration, prompts, and a button to transition into the hospital.
+- Placed hospital dwellesr and developed the animations as well as movements for it that occur within a strict radius
+- Configured animations for enemies that includes running,walking, attacking, and death animations.
+- Implemented damage from enemies to the player and vice versa.
 
 **Prefabs and Shared Assets**
 - HospitalNPC.prefab: added the dweller monster
-  
+- Implemented both male and female NPCs.
+- HospitalDweller Animator Controller: Added animation states and transitions for NPC behavior.
+- Created the artwork for the start screen and integrated it into the rest of the game.
+- Designed the tutorial and pause menu UI.
+
+**Testing and Bug Fixes**
+- Tested and fixed enemy detection, chase time, and attack behavior.
+- Debugged enemy to player damage, transitions between animations, and player navigation.
+- Resolved UI visibility issues and inventory related issues.
+- Tested transitions between scenes.  
 
 ### Noor 
 **Scripts**
