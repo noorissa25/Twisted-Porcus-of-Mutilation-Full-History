@@ -312,6 +312,7 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - HospitalDwellers: https://assetstore.unity.com/packages/3d/characters/humanoids/zombie-30232 
 - Player:
 - Plague Doctor: "Plague Doctor - Bone Mask & Warding Cane" (https://skfb.ly/pLOwE) by Pigcraft is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+- NPC: https://assetstore.unity.com/packages/3d/characters/humanoids/humans/npc-casual-set-00-326131?utm_source=chatgpt.com
 
 **Item Models**
 - Key: This work is based on "Old Rusty Key" (https://sketchfab.com/3d-models/old-rusty-key-8a43dbbd400740a886cc58d0831edc2c) by James Gorman (https://sketchfab.com/gormangallery) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
