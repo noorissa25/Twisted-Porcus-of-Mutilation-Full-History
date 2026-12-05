@@ -81,39 +81,127 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - Weapon.prefab - reusbale shotgun game object for the player to pick up, store and equip in their inventory 
 - Revolver.prefab - reusbale revolver game object for the player to pick up, store and equip in their inventory
 
-### Monia 
+### Monia
+
 **Scripts**
-- AutomaticDoor.cs - proximity-based automatic door system using Unity Animator; supports locked doors, opening and closing animations, and door creaking audio
-- DoorLockSystem.cs - manages five key-locked doors (Cafeteria, Bedroom, Locker Room, Office, Surgery Room), checks required keys, removes chains and padlocks after unlocking, and handles lock interaction prompts and chain rattling audio.
-- NotificationUI.cs - reusable typewriter notification system for key pcikups, missing keys, and sucessful door unlocking
-- InteractionNotification.cs - modified the existing key-pickup script to integrate interaction prompts based on player proximity
-- KeyPickupNotificationUI.cs - an early notification system prototype that displays a message for 3 seconds after a key is collected; later replaced by the reusuable typewriter-style NotificationUI.cs system
-- KeyPickup.cs - extended the existing key-pickup system to support "[E] Interact" proximity prompts and key collection notifcations. 
-- PlayerControl.cs - fixed NullReferenceException errors cause by accessing gamepad controls when no controller was connected; added null checks for inventory, reloading, interaction, shooting, and camera controls so keyboard and mouse input works without requiring a connected gamepad. Made modifications during the eariler door implementation work.
 
-**Level design - Hospital doors and key interactions (LockerRoom.unity)**
-- implemented automatic single and double doors throughout the hospital (21 doors and all levels of the scene) 
-- Configured five locked areas requiring corresponding collectible keys
-- Added chains and padlocks that disappear when doors are unlocked
-- Added "[E] Interact" prompts for collectible keys and "[K] Interact" prompts for locked doors
-- Integrated typewriter notifcations for key collection, missing keys, and successful unlocking
-- Configured door triggers, colliders, animations, and Inspector references throughout the scene
+- AutomaticDoor.cs – Developed a reusable proximity-based door system using Unity Animator. Initially supported automatic opening and closing, later modified to support manual "[E] Interact" controls, locked doors, room name displays, and door creaking audio.
+- DoorLockSystem.cs – Manages key-locked doors, checks required keys, removes chains and padlocks after unlocking, and handles lock interaction prompts and chain rattling audio. Extended the system to support multiple independent locks on a single door.
+- NotificationUI.cs – Developed a reusable typewriter-style notification system for key pickups, missing keys, and successful door unlocking.
+- InteractNotification.cs – Modified the existing interaction notification system to integrate interaction prompts based on player proximity.
+- KeyPickupNotificationUI.cs – Developed an early notification system prototype that displays a message for three seconds after a key is collected; later replaced by the reusable typewriter-style NotificationUI.cs system.
+- KeyPickup.cs – Extended the existing key-pickup system to support "[E] Interact" proximity prompts and key collection notifications.
+- PlayerControl.cs – Fixed NullReferenceException errors caused by accessing gamepad controls when no controller was connected. Added null checks for inventory, reloading, interaction, shooting, and camera controls. Modified player controls to prevent unwanted movement during puzzle inspection, paused gameplay, and phone conversations.
+- SlidingTilePuzzle.cs – Developed the interactive sliding-tile puzzle, including tile movement, puzzle completion detection, and unlocking the puzzle chest after successful completion.
+- PuzzleChestInspection.cs – Developed the puzzle chest inspection system, including entering and exiting inspection mode, puzzle camera interactions, chest opening, and access to the Cafeteria Key. Resolved shooting and crosshair visibility issues during puzzle interactions.
+- PuzzleChestRotation.cs – Developed rotation controls for inspecting the puzzle chest.
+- PauseMenu.cs – Modified the existing pause menu system to resolve conflicts between the Escape key and puzzle chest inspection.
+- CandleFlicker.cs – Developed a flickering candlelight effect to enhance the hospital's horror atmosphere.
+- CafeMonsterAI.cs – Developed the Cafeteria miniboss AI using Unity NavMeshAgent and reactive decision-making. Implemented patrolling, chasing, table retrieval, ranged table-throwing attacks, melee attacks, and death behavior. Added tracking of previously thrown tables, dynamic movement speed, and obstacle detection for melee attacks.
+- CafeTableDamage.cs – Developed collision-based damage interactions for tables thrown by the Cafe Monster.
+- CafeMonsterTrigger.cs – Developed a trigger-based activation system that detects when the player enters or exits the cafeteria and adjusts the monster's behavior accordingly.
+- CafeteriaNavMeshLinkController.cs – Developed a dynamic NavMesh Link controller that enables or disables monster navigation through the cafeteria doorway based on the door's open or closed state.
+- CafeMonsterAudio.cs – Developed a spatial audio system for the Cafe Monster, including randomized sound intervals, pitch variation, and death audio.
+- FinalBossDoorController.cs – Developed a three-lock system requiring players to collect and use all three miniboss keys before accessing the final boss area.
+- HospitalExit.cs – Developed the final hospital entrance interaction, requiring Dr. Halloway's Master Key to unlock the exit. Integrated locked-door audio, interaction prompts, notifications, and a UnityEvent for connecting the ending cutscene.
+- PaulDialogue.cs – Developed Paul's phone conversation system, including incoming calls, typewriter-style dialogue, phone buzzing audio, player movement restrictions, dialogue fast-forwarding, and quest progression.
+- BedroomMonsterTracker.cs – Developed a system that tracks defeated bedroom monsters and triggers Paul's phone conversation after all required monsters are defeated.
+- QuestManager.cs – Developed a dynamic quest objective system containing 23 progressive objectives that guide players throughout the hospital.
+- QuestTrigger.cs – Developed reusable location-based triggers that update the player's current objective when entering designated areas.
+- QuestObjectiveEvent.cs – Developed an event-based objective progression system that integrates with key pickups, document interactions, and gameplay events.
+- ItemInteract.cs – Modified the existing item interaction system to disable item sparkle effects after successful item collection.
+- ShotgunAmbush.cs – Developed an event-based ambush system that activates a hidden monster when the player collects the shotgun.
 
-**Animations and Animator controllers**
-- Created automatic door opening, closing, and idle animations
-- Confugured Animator state transitions for proximity-based door behavior
-- Created and modified door Animator controllers, including DoubleDoorTest.controller and Door.controller
+**Level Design – Hospital Environment and Gameplay (LockerRoom.unity)**
+
+- Implemented automatic single and double doors throughout the hospital, including 21 doors across all levels of the scene.
+- Configured five initial locked areas requiring corresponding collectible keys: Cafeteria, Bedroom, Locker Room, Office, and Surgery Room.
+- Added chains and padlocks that disappear when doors are successfully unlocked.
+- Added "[E] Interact" prompts for collectible keys and unlocked doors, and "[K] Interact" prompts for locked doors.
+- Integrated typewriter notifications for key collection, missing keys, and successful unlocking.
+- Configured door triggers, colliders, animations, and Inspector references throughout the scene.
+- Modified door behavior from automatic proximity-based opening to manual player-controlled opening and closing.
+- Added room name displays and physical room signage to improve navigation throughout the hospital.
+- Designed and implemented the interactive sliding-tile puzzle and puzzle chest in the kitchen/pantry area.
+- Configured puzzle cameras, inspection controls, UI elements, and key collection interactions.
+- Decorated the kitchen with horror-themed environmental props, including dead pigs, hanging bodies, and animated fire effects.
+- Added candles and flickering lighting effects throughout designated hospital areas.
+- Customized and integrated the Cafe Monster model and rig using Blender and Unity.
+- Configured the Cafe Monster's NavMeshAgent, colliders, attack ranges, patrol behavior, throwable tables, and animation references.
+- Implemented environmental interactions that allow the Cafe Monster to retrieve and physically throw tables at the player.
+- Configured the cafeteria entrance trigger and dynamic NavMesh Link to support monster pursuit outside the cafeteria.
+- Integrated the existing boss name banner, health bar, enemy hit feedback, health, and key-drop systems with the Cafe Monster.
+- Configured Cafe Monster death events to trigger animations, audio, key drops, and Paul's phone conversation.
+- Configured three independent chains and padlocks for the Auditorium entrance, requiring all three miniboss keys before accessing the final boss.
+- Implemented the final hospital entrance interaction requiring Dr. Halloway's Master Key to escape.
+- Wrote and placed narrative documents, letters, medical records, and environmental clues throughout the hospital.
+- Developed narrative content involving Dr. Halloway, Dr. Layze, Chef Danny Williams, hospital patients, and security personnel.
+- Incorporated hints within documents to help players discover weapons, keys, rooms, and gameplay objectives.
+- Created and configured Paul's phone conversation UI, including incoming call notifications, contact icon, dialogue panel, and continuation prompts.
+- Integrated four phone conversations with the game's narrative, monster defeat events, and gameplay progression.
+- Created and configured a dynamic quest objective UI with 23 progressive gameplay objectives.
+- Configured objective triggers throughout the hospital and connected objective progression to key pickups, document interactions, and monster defeat events.
+- Created a shotgun pickup ambush that replaces an apparently dead body with an active monster.
+- Added particle sparkle effects to collectible documents, weapons, and keys to improve visibility.
+- Added glowing effects to collectible keys.
+- Adjusted key placements and interaction collider sizes to improve item accessibility.
+- Implemented post-playtesting improvements to navigation, objective clarity, item visibility, enemy behavior, and player interactions.
+- Repaired scene configurations, collider issues, and gameplay interaction conflicts.
+
+**Animations and Animator Controllers**
+
+- Created automatic single and double-door opening, closing, and idle animations.
+- Configured Animator state transitions for door opening and closing behavior.
+- Created and modified door Animator controllers, including DoubleDoorTest.controller and Door.controller.
+- DoubleDoor_Open.anim – Created the double-door opening animation.
+- DoubleDoor_Close.anim – Created the double-door closing animation.
+- DoubleDoor_IdleClosed.anim – Created the closed-door idle animation to maintain the correct initial door position.
+- CafeMonsterController.controller – Configured and modified the Cafe Monster Animator Controller to support idle, walking, table pickup, throwing, melee attacks, and death behaviors.
+- CafeMonsterIdle.anim – Configured the Cafe Monster idle animation.
+- CafeMonsterPickup.anim – Configured the Cafe Monster table pickup animation.
+- CafeMonsterWalk.anim – Configured and modified the Cafe Monster walking animation, resolving positioning and patrol movement issues.
+- CafeMonsterDeath.anim – Created and integrated the Cafe Monster death animation.
+- CafePuzzleBox_Open – Configured the puzzle chest opening animation to play after successful puzzle completion.
+- Configured animation events to synchronize Cafe Monster table pickup, table throwing, melee damage, and attack completion with AI behavior.
+- Configured animation transitions, parameters, and looping settings for door and monster animations.
+- Resolved door animation glitches, incorrect rotation pivots, animation looping issues, and Cafe Monster movement problems.
+- Integrated animated environmental fire effects into the kitchen.
 
 **Audio**
-- Sourced and integrated chain rattling sound effects for locked door interactions
-- Sourced and integrated door creaking sound effects for automatic doors
 
-**Prefabs and shared assests**
-- DoubleDoorTest.prefab - reusable automatic double-door prefab
-- DoubleMetalDoors.prefab - double-door prefav used during door implementation
-- SingleDoor_Automatic.prefab - reusable automatic single door prefab
-- CafeKeyInteractionCanvas.prefab -reusable world-space interaction prompt UI
-- Modified door placements and configurations in LockerRoom.unity and the Asylum enviroment. 
+- Sourced and integrated chain rattling sound effects for locked-door interactions.
+- Sourced and integrated door creaking sound effects for automatic doors.
+- PhoneBuzz.mp3 – Sourced and integrated phone buzzing audio for Paul's incoming calls.
+- CafeMonsterIngeneral.mp3 – Sourced and integrated general Cafe Monster sounds with randomized playback intervals and pitch variation.
+- CafeMonsterHurt.mp3 – Sourced and integrated damage audio using the existing enemy hit feedback system.
+- CafeMonsterDeath.mp3 – Sourced and integrated dedicated Cafe Monster death audio.
+- HospitalDoorLocked.mp3 – Sourced and integrated a locked-door sound effect for unsuccessful hospital exit interactions.
+- Integrated and configured kitchen fire sound effects.
+- Configured spatial audio, volume, pitch, and distance-based audio attenuation for monster and environmental sounds.
+- Configured Audio Sources and gameplay events to synchronize sound effects with player interactions and monster behaviors.
+- Troubleshot and resolved environmental and monster audio issues caused by multiple active Audio Listeners on minimap cameras.
+
+**Prefabs and Shared Assets**
+
+- DoubleDoorTest.prefab – Reusable automatic double-door prefab.
+- DoubleMetalDoors.prefab – Double-door prefab used during door implementation.
+- SingleDoor_Automatic.prefab – Reusable automatic single-door prefab.
+- CafeKeyInteractionCanvas.prefab – Reusable world-space interaction prompt UI.
+- CandleStick prefab – Reusable candle asset with flickering light effects for environmental decoration.
+- ItemSparkle.prefab – Reusable particle effect for highlighting collectible documents, keys, and weapons.
+- Sparkle_Mat.mat – Created and configured the material used for collectible item sparkle effects.
+- Sparkle_Texture.png – Texture used for collectible item sparkle effects.
+- CafeteriaBossKey.prefab – Modified the interaction collider radius to improve accessibility after defeating the Cafe Monster.
+- CafeMonsterRig.fbx – Customized and integrated the Cafe Monster model and rig using Blender and Unity.
+- Sign_DrLayze.png – Created a room signage texture for Dr. Layze's private office.
+- Sign_DrLayze_Mat.mat – Created and configured the material for Dr. Layze's office sign.
+- Sign_Brass.mat – Configured the brass material used for physical room signage.
+- Imported and configured the Special Elite font for horror-themed UI and narrative elements.
+- Created and configured puzzle chest models, materials, shaders, textures, render textures, and UI assets.
+- Created and configured reusable particle systems and lighting effects.
+- Imported and configured kitchen horror props, dead pigs, hanging bodies, and animated fire assets.
+- Configured shared UI assets for phone conversations, quest objectives, room names, interaction prompts, and notifications.
+- Modified door placements, environmental objects, collectible items, materials, colliders, and gameplay configurations in `LockerRoom.unity` and the Asylum environment. 
 
 ### Yash 
 **Scripts**
