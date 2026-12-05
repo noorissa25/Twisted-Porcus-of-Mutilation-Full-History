@@ -147,13 +147,16 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 **Scripts**
 - HospitalDwellerAI.cs –  Monster that moves slowly around the hospital and attacks the player when they come into view.
 - StartGame.cs - Initializes the start menu for the Game.
+- QTEvent.cs - Created a QTE tutorial for the user to understand the controls.
+- PauseMenu.cs - Implemented the pause menu for the game.
 
 **Level design**
 - Created StartMenu.unity, which became the start game scene.
 - Placed the hospital dweller and developed the animations as well as movements for it that occur within a strict radius
 
 **Prefabs and Shared Assets**
-- HospitalDweller.prefab: added the dweller monster
+- HospitalNPC.prefab: added the dweller monster
+  
 
 ### Noor 
 **Scripts**
