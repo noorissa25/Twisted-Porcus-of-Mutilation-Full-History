@@ -18,6 +18,12 @@ public class PaulDialogue : MonoBehaviour
     [Header("Incoming Call")]
     public bool callOnStart = true; //call the player when the game starts
     public AudioSource buzzAudio; //phone vibration sound
+    public AudioSource voiceAudio; //Paul's voice
+    public AudioClip[] openingVoice = new AudioClip[3];
+    public AudioClip[] bedroomVoice = new AudioClip[3];
+    public AudioClip[] longNeckVoice = new AudioClip[3];
+    public AudioClip[] cafeVoice = new AudioClip[3];
+    private AudioClip[] currentVoice; //current clip
     [TextArea(3, 6)]
     public string[] openingDialogue = new string[3]; // Paul's first message
     [TextArea(3, 6)]
@@ -70,18 +76,22 @@ public class PaulDialogue : MonoBehaviour
     
     public void OpeningCall() //call at beginning of the game
     {
+        currentVoice = openingVoice;
         IncomingCall(openingDialogue);
     }
     public void BedroomCall() //call after defeating bedroom monsters
     {
+        currentVoice = bedroomVoice;
         IncomingCall(bedroomDialogue);
     }
     public void LongNeckCall() //call after defeating long neck monster
     {
+        currentVoice = longNeckVoice;
         IncomingCall(longNeckDialogue);
     }
     public void CafeCall() //call after defeating the cafe monster
     {
+        currentVoice = cafeVoice;
         IncomingCall(cafeDialogue);
     }
     public void IncomingCall(string[] messages) //display the incoming call notification
@@ -89,6 +99,10 @@ public class PaulDialogue : MonoBehaviour
         if (dialogueCoroutine != null)
         {
             StopCoroutine(dialogueCoroutine); //stopp prev dialogue
+            if (voiceAudio != null)
+            {
+                voiceAudio.Stop(); //stop the prev voiceover
+            }
             dialogueCoroutine = null;
             playerControl.SetMovementEnabled(true); //restore if call is interrupted
         }
@@ -125,31 +139,59 @@ public class PaulDialogue : MonoBehaviour
     private IEnumerator DisplayDialogue(string[] messages) //display the message using a typewriter effect
     {
         dialoguePanel.SetActive(true);
-        foreach(string message in messages)
+        for (int i = 0; i < messages.Length; i++)
         {
-        dialogueText.text = ""; //clear the prev message
-        isTyping = true;
-        advanceDialogue = false;
-        foreach(char letter in message)
-        {
-            if (!isTyping)
+            string message = messages[i];
+            dialogueText.text = ""; //clear the prev message
+            isTyping = true;
+            advanceDialogue = false;
+            AudioClip clip = null;
+            if (currentVoice != null && i < currentVoice.Length) //find the voiceover for the curr message
             {
-                break;
+                clip = currentVoice[i];
             }
+            bool hasVoice = clip != null && voiceAudio != null;
+            if (hasVoice)
+            {
+                voiceAudio.clip = clip;
+                voiceAudio.Play(); //play Paul's voice
+                while (voiceAudio.isPlaying && isTyping) //sync the typing with voiceover
+                {
+                    float progress = voiceAudio.time / clip.length;
+                    int letters = Mathf.Clamp(Mathf.FloorToInt(progress * message.Length), 0, message.Length);
+                    dialogueText.text = message.Substring(0, letters);
+                    yield return null;
+                }
+            } else{
+            foreach(char letter in message)
+            {
+                if (!isTyping)
+                {
+                    break;
+                }
             dialogueText.text += letter;
             yield return new WaitForSeconds(typingSpeed);
+            }
         }
         // yield return new WaitForSeconds(displayDuration);
         dialogueText.text = message;
         isTyping = false;
-        float elapsedTime = 0f;
-        while (elapsedTime < displayDuration && !advanceDialogue)
+        if (hasVoice)
         {
-            elapsedTime += Time.deltaTime;
-            yield return null;
+            while (voiceAudio.isPlaying && !advanceDialogue) //wait for Paul to finish speaking
+            {
+                yield return null;
+            }
+            voiceAudio.Stop(); //stop audio if skipped
+        } else {
+            float elapsedTime = 0f;
+            while (elapsedTime < displayDuration && !advanceDialogue)
+            {
+                elapsedTime += Time.deltaTime;
+                yield return null;
+            }
         }
-
-        }
+    }
         FinishDialogue(messages);
     }
 
