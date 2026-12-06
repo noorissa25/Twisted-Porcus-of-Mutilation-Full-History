@@ -278,7 +278,7 @@ public class PlayerControl : MonoBehaviour
 
             // Interact with the nearby object by pressing E.
             //if (keyboard.eKey.wasPressedThisFrame || gamepad.buttonSouth.wasPressedThisFrame)
-            if (keyboard.eKey.wasPressedThisFrame || (gamepad != null && gamepad.buttonSouth.wasPressedThisFrame))
+            if (keyboard.eKey.wasPressedThisFrame ||  gamepad.buttonSouth.wasPressedThisFrame)
             {
                 if (nearbyInteractable != null)
                 {
