@@ -17,6 +17,7 @@ public class BathtubSink : MonoBehaviour
         if (!hasStarted) //only start if the animation isnt already playing
         {
             hasStarted = true;
+            GetComponent<AudioSource>().Play();
             StartCoroutine(SinkAnimation()); //begin the sinking animation
         }
     }
