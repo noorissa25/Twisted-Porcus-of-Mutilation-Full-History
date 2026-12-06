@@ -53,6 +53,10 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - ListBagView.cs - modified the inventory initialization process by adding an Initialize() method to ensure the ListBag is properly initialized when the inventory UI is inactive, and updated PlayerControl.Start() to initialize the inventory panel while keeping it hidden and non-interactable using a CanvasGroup.
 - GunConfig.cs - defines a ScriptableObject that stores configuarable attributes belonging to the weapon, such as name, type, base firing rate, shot recoil, continous firing, override level and the reticle sprite. 
 - GunInteract.cs - inherits from the ItemInteract class and specifies for gun objects the player is within range.
+- InputManager.cs - defines the input states for the controller and keyboard
+- LimitCamera.cs - limits the area that seen on the minimap camera
+- AmmoSystem.cs - manages the ammo interaction and functionality
+- VolumeSettings.cs - created a slider system to adjust the volume of the music
 
 
 **Technical Design**
@@ -62,6 +66,9 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - Designed the efects for each healing item provides for the player 
 - Configured post-processing components and settings to develop an eerie atmosphere
 - Developed the system for the player to pick up weapons and healing items
+- Developed both the opening and ending cutscenes
+- Added music in all scenes
+- Created an options menu to change the music volume and brightness exposure
 
 
 **Animations and Animator Controllers**
@@ -70,6 +77,7 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 **Audio**
 - Sourced and integrated sfx for player's movement with the involement of footsteps
 - Sourced and implemented distinct sfx for the weapons present in the game
+- Created voiceover for both cutscenes
 
 **Prefabs and Shared Assets**  
 - Player.prefab - reusable player gameObject equipped with appropriate component settings
@@ -80,6 +88,7 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - Gun_Root.prefab - the source of where the weapons will be transformed in relative to the player
 - Weapon.prefab - reusbale shotgun game object for the player to pick up, store and equip in their inventory 
 - Revolver.prefab - reusbale revolver game object for the player to pick up, store and equip in their inventory
+- Ammo.prefab - reusable ammo pickup object for the player to pick up and store ammo
 
 ### Monia
 
