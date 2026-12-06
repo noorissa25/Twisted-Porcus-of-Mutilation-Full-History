@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 public class PauseMenu : MonoBehaviour
@@ -19,7 +20,9 @@ public class PauseMenu : MonoBehaviour
 
     // YP: Other scripts (like PlayerControl) check this so the player can't shoot while the game is paused
     public static bool IsPaused { get; private set; }
-  
+
+    Gamepad gamepad = Gamepad.current;
+
     void Start()
     {
         player = FindFirstObjectByType<PlayerControl>();
@@ -62,7 +65,7 @@ public class PauseMenu : MonoBehaviour
         }
 
         bool escTrue = Input.GetKeyDown(KeyCode.Escape);
-        bool pauseTrue =  Input.GetKeyDown(KeyCode.P);
+        bool pauseTrue =  (Input.GetKeyDown(KeyCode.P) || gamepad.leftShoulder.wasPressedThisFrame);
         if (escTrue && PuzzleChestInspection.IsAnyChestBeingInspected)
         {
             return;
