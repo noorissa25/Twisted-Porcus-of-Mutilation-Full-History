@@ -37,6 +37,9 @@ public class PaulDialogue : MonoBehaviour
     private string[] currentDialogue;
     private bool isTyping = false;
     private bool advanceDialogue = false;
+
+    Gamepad gamepad = Gamepad.current;
+
     private void Awake()
     {
         dialoguePanel.SetActive(false); //hide the dialogue panel 
@@ -56,7 +59,7 @@ public class PaulDialogue : MonoBehaviour
         // {
         //     AnswerCall();
         // }
-        if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) {
+        if ((Keyboard.current != null || gamepad != null)  && (Keyboard.current.eKey.wasPressedThisFrame || gamepad.buttonSouth.wasPressedThisFrame)) {
             if (waitingForAnswer)
             {
                 AnswerCall();

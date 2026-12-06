@@ -7380,7 +7380,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 197963597863147557, guid: 0f8d460d9b9d7b04487a79aed69d9fb7, type: 3}
       propertyPath: m_Radius
-      value: 0.5
+      value: 0.61
       objectReference: {fileID: 0}
     - target: {fileID: 744576772155302728, guid: 0f8d460d9b9d7b04487a79aed69d9fb7, type: 3}
       propertyPath: m_Name
@@ -9130,7 +9130,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 197963597863147557, guid: 0f8d460d9b9d7b04487a79aed69d9fb7, type: 3}
       propertyPath: m_Radius
-      value: 0.8
+      value: 0.9
       objectReference: {fileID: 0}
     - target: {fileID: 744576772155302728, guid: 0f8d460d9b9d7b04487a79aed69d9fb7, type: 3}
       propertyPath: m_Name
@@ -9608,7 +9608,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 197963597863147557, guid: 0f8d460d9b9d7b04487a79aed69d9fb7, type: 3}
       propertyPath: m_Radius
-      value: 0.8
+      value: 1.19
       objectReference: {fileID: 0}
     - target: {fileID: 744576772155302728, guid: 0f8d460d9b9d7b04487a79aed69d9fb7, type: 3}
       propertyPath: m_Name
@@ -10228,7 +10228,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 197963597863147557, guid: 0f8d460d9b9d7b04487a79aed69d9fb7, type: 3}
       propertyPath: m_Radius
-      value: 0.8
+      value: 1.03
       objectReference: {fileID: 0}
     - target: {fileID: 744576772155302728, guid: 0f8d460d9b9d7b04487a79aed69d9fb7, type: 3}
       propertyPath: m_Name
@@ -27167,7 +27167,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 197963597863147557, guid: 0f8d460d9b9d7b04487a79aed69d9fb7, type: 3}
       propertyPath: m_Radius
-      value: 0.5
+      value: 0.58
       objectReference: {fileID: 0}
     - target: {fileID: 744576772155302728, guid: 0f8d460d9b9d7b04487a79aed69d9fb7, type: 3}
       propertyPath: m_Name
@@ -29089,7 +29089,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 197963597863147557, guid: 0f8d460d9b9d7b04487a79aed69d9fb7, type: 3}
       propertyPath: m_Radius
-      value: 0.5
+      value: 0.66
       objectReference: {fileID: 0}
     - target: {fileID: 744576772155302728, guid: 0f8d460d9b9d7b04487a79aed69d9fb7, type: 3}
       propertyPath: m_Name
@@ -38077,7 +38077,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 197963597863147557, guid: 0f8d460d9b9d7b04487a79aed69d9fb7, type: 3}
       propertyPath: m_Radius
-      value: 0.5
+      value: 0.77
       objectReference: {fileID: 0}
     - target: {fileID: 744576772155302728, guid: 0f8d460d9b9d7b04487a79aed69d9fb7, type: 3}
       propertyPath: m_Name
@@ -40365,11 +40365,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 197963597863147557, guid: 0f8d460d9b9d7b04487a79aed69d9fb7, type: 3}
       propertyPath: m_Radius
-      value: 0.5
+      value: 0.85
       objectReference: {fileID: 0}
     - target: {fileID: 744576772155302728, guid: 0f8d460d9b9d7b04487a79aed69d9fb7, type: 3}
       propertyPath: m_Name
       value: ShotgunAmmo (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 2986762499894124451, guid: 0f8d460d9b9d7b04487a79aed69d9fb7, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3.272
       objectReference: {fileID: 0}
     - target: {fileID: 3697533356243972575, guid: 0f8d460d9b9d7b04487a79aed69d9fb7, type: 3}
       propertyPath: m_LocalPosition.x
@@ -46686,7 +46690,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 197963597863147557, guid: 0f8d460d9b9d7b04487a79aed69d9fb7, type: 3}
       propertyPath: m_Radius
-      value: 0.5
+      value: 0.75
       objectReference: {fileID: 0}
     - target: {fileID: 744576772155302728, guid: 0f8d460d9b9d7b04487a79aed69d9fb7, type: 3}
       propertyPath: m_Name

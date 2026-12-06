@@ -13,6 +13,8 @@ public class AutomaticDoor : MonoBehaviour
     [Header("Door Sound Effects")]
     [SerializeField] private AudioSource doorCreakAudio; //sound played when the door opens
 
+    Gamepad gamepad = Gamepad.current;
+
     private void Awake()
     {
         if (shareDoorCanvas == null)
@@ -34,7 +36,7 @@ public class AutomaticDoor : MonoBehaviour
     }
     private void Update()
     {
-        if (playerNearby && !isLocked && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+        if (playerNearby && !isLocked && Keyboard.current != null && (Keyboard.current.eKey.wasPressedThisFrame || gamepad.buttonSouth.wasPressedThisFrame))
         {
             bool isOpen = doorAnimator.GetBool("IsOpen");
             doorAnimator.SetBool("IsOpen", !isOpen); //toggle door open/closed

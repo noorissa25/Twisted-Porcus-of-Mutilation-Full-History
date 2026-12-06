@@ -50,6 +50,8 @@ namespace MagiciansForHire.Items
         private bool collected;
         private bool playerInRange = false;
 
+        Gamepad gamepad = Gamepad.current;
+
         public string KeyName
         {
             get
@@ -103,8 +105,8 @@ namespace MagiciansForHire.Items
             transform.Rotate(0f, spinSpeed * Time.deltaTime, 0f, Space.World);
             float bob = Mathf.Sin(Time.time * bobSpeed) * bobHeight;
             transform.position = startPosition + Vector3.up * bob;
-            if (playerInRange && !collected && Keyboard.current != null &&
-                Keyboard.current.eKey.wasPressedThisFrame) //collect the key only when the player is nearby and presses E
+            if (playerInRange && !collected && (Keyboard.current != null || gamepad != null) &&
+                (Keyboard.current.eKey.wasPressedThisFrame || gamepad.buttonSouth.wasPressedThisFrame)) //collect the key only when the player is nearby and presses E
                 {
                     Collect();
                 }

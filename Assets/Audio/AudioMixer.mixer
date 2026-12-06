@@ -17,7 +17,7 @@ AudioMixerController:
   m_UpdateMode: 0
   m_ExposedParameters:
   - guid: 2116b7d7f181b8e419f523c8480cb80c
-    name: Music
+    name: MyExposedParam
   m_AudioMixerGroupViews:
   - guids:
     - c173f9d066b105841b6f3b8a87bcc297
@@ -76,7 +76,7 @@ AudioMixerSnapshotController:
     5e815375e5af7e948b260b3b99748108: 0.802
     efb6a1d6f7e4ac74884d7a9e7feb2b81: 62
     517a4197beb4bc74b98dd4a6f8dfe456: 0.24
-    2116b7d7f181b8e419f523c8480cb80c: -2.1027656
+    2116b7d7f181b8e419f523c8480cb80c: 2.0487132
     fa7b9eca06540434dacdad4544812b69: 0.75
     1de00d4c008be754e8381aa5d460f303: 2.9
     f6e32d6d5db77c8458afb10c40ad1b33: 4.2
