@@ -14848,6 +14848,7 @@ GameObject:
   - component: {fileID: 694628241}
   - component: {fileID: 694628242}
   - component: {fileID: 694628243}
+  - component: {fileID: 694628244}
   m_Layer: 5
   m_Name: PaulDialogueCanvas
   m_TagString: Untagged
@@ -14959,6 +14960,23 @@ MonoBehaviour:
   playerControl: {fileID: 1971531516}
   callOnStart: 1
   buzzAudio: {fileID: 694628243}
+  voiceAudio: {fileID: 694628244}
+  openingVoice:
+  - {fileID: 8300000, guid: 35984e5adca3dd546bfde6ac29bd280a, type: 3}
+  - {fileID: 8300000, guid: 3d0f9b5678476a7458b9f20c8c22ec96, type: 3}
+  - {fileID: 8300000, guid: fd142eca31f734740b120204c0d8de49, type: 3}
+  bedroomVoice:
+  - {fileID: 8300000, guid: 0d3a3f94d1c526a458897be42b1f79e0, type: 3}
+  - {fileID: 8300000, guid: 3588ed854e1b5f94595f8711771ccd4c, type: 3}
+  - {fileID: 8300000, guid: ff67092b373221840b4c1a5d6e22d3d2, type: 3}
+  longNeckVoice:
+  - {fileID: 8300000, guid: 6a7bc82b019478c43946bfee497f9938, type: 3}
+  - {fileID: 8300000, guid: 902f02c3fd5e9d7448e4afb365c1326e, type: 3}
+  - {fileID: 8300000, guid: 6204a20d58dce9947bee594c826fcd72, type: 3}
+  cafeVoice:
+  - {fileID: 8300000, guid: 96b69897f3d68c3409f60f807257cf4a, type: 3}
+  - {fileID: 8300000, guid: 7c3d938580ec4cd448ea82c08dd36a8f, type: 3}
+  - {fileID: 8300000, guid: 3de7626743b7fb44ab71ba2152643225, type: 3}
   openingDialogue:
   - Hey, pal. How've you been? It's been eight months since you cut yourself off
     from everyone. Yeah, I saw you arrive through the window.
@@ -15021,6 +15039,103 @@ AudioSource:
   m_Volume: 0.5
   m_Pitch: 1
   Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!82 &694628244
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 694628236}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
