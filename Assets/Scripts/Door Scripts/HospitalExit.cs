@@ -3,6 +3,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.Events;
 using MagiciansForHire.Items;
 using TMPro;
+using UnityEngine.SceneManagement;
 
 public class HospitalExit : MonoBehaviour
 {
@@ -27,6 +28,8 @@ public class HospitalExit : MonoBehaviour
             if (KeyPickup.HasKey("MasterKey")) //check if player has the master key
             {
                 UnlockExit(); //unlock the hospital entrance
+                SceneManager.LoadScene(4);
+
             }
             else{
                 if (lockedDoorAudio != null)
