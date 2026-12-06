@@ -157,6 +157,8 @@ GameObject:
   - component: {fileID: 2544890130658696131}
   - component: {fileID: 2544890130658696132}
   - component: {fileID: 4711265063981572210}
+  - component: {fileID: 2544890130658697001}
+  - component: {fileID: 2544890130658697002}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -592,3 +594,46 @@ MonoBehaviour:
   backgroundColor: {r: 0.05, g: 0.04, b: 0.04, a: 0.9}
   boxPosition: {x: 32, y: -420}
   boxSize: {x: 875, y: 320}
+--- !u!114 &2544890130658697001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2544890130658688354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 136d676b50524b8181b19a9df216f759, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  playerHealth: {fileID: 0}
+  backgroundArt: {fileID: 21300000, guid: 04aed02fccb8b414c8088e38114bd3be, type: 3}
+  artTint: {r: 0.55, g: 0.18, b: 0.18, a: 1}
+  font: {fileID: 0}
+  titleColor: {r: 0.75, g: 0.05, b: 0.05, a: 1}
+  textColor: {r: 0.84, g: 0.72, b: 0.55, a: 1}
+  title: YOU DIED
+  subtitle: The hospital claims another patient...
+  buttonColor: {r: 0.08235294, g: 0.14117648, b: 0.18039216, a: 0.95}
+  buttonHoverColor: {r: 0.2, g: 0.32, b: 0.4, a: 1}
+  buttonTextColor: {r: 0.8862745, g: 0.9098039, b: 0.92941177, a: 1}
+  mainMenuScene: StartMenu
+  fadeInDuration: 1.2
+  buttonsDelay: 1.6
+  stingSound: {fileID: 8300000, guid: 39226a23412204c8bab0c99970fa1feb, type: 3}
+  stingVolume: 0.8
+  stingPitch: 0.5
+--- !u!114 &2544890130658697002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2544890130658688354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65fb25841fab4e73a7cc6de5bb715b6b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  player: {fileID: 0}
+  sortOrderWhileOpen: 4

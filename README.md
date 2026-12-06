@@ -290,18 +290,26 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - BossFightCues.cs – Dr. Halloway's roars and attack warnings: he leans back, shakes, glows and roars when he first sees the player and again when he enrages at half health, and his armour glows (yellow = slash, blue = shot) with a grunt right before each attack
 - ControlsScreen.cs – press H (or Select on a controller) for a full-screen list of every control; pauses the game while open, and a "Press H for controls" reminder stays in the top right corner the whole game (answers the Alpha feedback "How do you open the inventory? What button does what?")
 - ControlHints.cs – one-time tips the first time the player needs them: how to equip a gun or herb (I, then drag it into the slot), how to shoot and reload once a gun is equipped, and how to unlock a door with a key (K)
+- DeathFall.cs – the long neck pig clearly falls over when it dies (playtesters couldn't tell it was dead until it sank into the floor): the body stiffens, tips over away from the killing shot (slow lean, then it drops), and hits the floor with a thud and a small bounce. Works on any monster
+- BossDeathSequence.cs – Dr. Halloway's dramatic death: he freezes, shakes and screams while his armour flares white-hot and the game drops into slow motion, then his glow burns out and he collapses with a heavy thud. If his death clip leaves him standing, he topples over in code so he always ends up on the floor
+- GameOverScreen.cs – a new Game Over screen that matches the start screen (replaces the plain black panel): the title art fades in with a dark red tint, "YOU DIED" settles into place, a sting plays, and Try Again / Main Menu / Quit buttons appear after a short delay so a panicked click doesn't restart by accident. Built in code on the Player; PlayerHealth still decides when it shows
+- PauseMenu.cs and ControlsScreen.cs (small changes): they don't open on top of the Game Over screen, so they can't unpause the game while the player is dead
+- InventoryOnTop.cs – while the inventory is open, its canvas draws above the quest objective box, door/notification prompts and Paul's dialogue (they used to show over it), then goes back to normal when it closes
 
 **Goop monster → long neck pig**
 - Swapped the goop monster's model to the Pig Demon (set up as a Humanoid rig, material and textures)
 - LongNeckPig.controller: built the animator by reusing zombie/Mixamo clips (idle, walk, run, throw, hit, death) with the same states and parameters GoopMonsterAI expects
 - Moved the goop ThrowPoint onto the pig's head so goop comes out of its head
 - Added PigMonsterAudio to the goop monster so it uses the pig sounds
+- Death animation: replaced its borrowed "falling back" clip (which didn't read on the pig's body) with a procedural fall (DeathFall)
+- Named it "Anna Longenecker" on its health bar
 
 **Final boss (Dr. Halloway) – addressing the Alpha feedback ("died so fast", "needs feedback when shooting", "meaningful behavioral differences")**
 - DrHallowayAI.cs (changes): intro roar (no attacks for 2.5 s the first time he sees the player), rage roar at half health before he speeds up, and a 0.5 s warning before every slash/shot so attacks can be dodged
 - Lowered his damage (slash 30 → 20, shot 15 → 10) so the player survives long enough to fight back
 - Boss animations: the intro roar, rage roar and hit reactions are procedural animations (BossFightCues and EnemyHitFeedback move his spine bone in code after the Animator runs, layered on top of his idle/attack clips), since the boss model has no roar or hit clip. If a "Roar" state is added to his animator later, it plays instead automatically
 - Added EnemyHitFeedback and BossFightCues to DrHalloway.prefab
+- Death animation: a dramatic, procedural death sequence (BossDeathSequence) so the player knows they beat him, instead of the instant collapse clip
 
 **Level design – 2nd floor patient ward (PatientRooms.prefab, placed in LockerRoom)**
 - Designed the ward as a stealth room: glass at the entrance and crates in the walkway punish rushing, ward pigs only see 6 m so sneaking works
@@ -317,6 +325,10 @@ In Twisted Porcus of Mutilation, the player's main goal is to explorer the Aband
 - PigMonster, GoopMonster and DrHalloway prefabs: added EnemyHitFeedback
 - Weapon.prefab and Revolver.prefab: bigger pickup zone (about 0.5 m → 1.25 m) so guns are easier to grab
 - Player.prefab: added ControlsScreen and ControlHints (built in code, so no scene setup needed)
+- GoopMonster.prefab: added DeathFall (with thud sounds)
+- DrHalloway.prefab: added BossDeathSequence (with scream and thud sounds)
+- Player.prefab: added GameOverScreen (uses the start screen's title art and a scream sting)
+- Player.prefab: added InventoryOnTop
 
 ## Asset References
 

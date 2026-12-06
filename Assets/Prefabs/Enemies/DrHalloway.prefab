@@ -20,6 +20,7 @@ GameObject:
   - component: {fileID: 4547401904975559936}
   - component: {fileID: 4841404478390313811}
   - component: {fileID: 4841404478390314922}
+  - component: {fileID: 4841404478390315033}
   m_Layer: 0
   m_Name: DrHalloway
   m_TagString: Untagged
@@ -434,3 +435,34 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 400198, guid: a4544f3443b35324db34bf13819a2a48, type: 3}
   m_PrefabInstance: {fileID: 8070336759799118492}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4841404478390315033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4841404478390312454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df3a28f338c64536b5da59632b049e1a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  throesDuration: 1.6
+  shakeAngle: 9
+  archAngle: 18
+  screamSounds:
+  - {fileID: 8300000, guid: d13362b3f124c44949e77485eaedc5f9, type: 3}
+  - {fileID: 8300000, guid: 39226a23412204c8bab0c99970fa1feb, type: 3}
+  - {fileID: 8300000, guid: 278fa65e30e3347a5b6c6e81b25af40a, type: 3}
+  screamVolume: 1
+  screamPitch: 0.45
+  flareColor: {r: 10, g: 6, b: 4, a: 1}
+  slowMotionSpeed: 0.4
+  slowMotionDuration: 1.2
+  glowFadeDuration: 1.5
+  thudTime: 1.3
+  thudSounds:
+  - {fileID: 8300000, guid: caffa4f0ec88d4a7e853fc7098ca990c, type: 3}
+  - {fileID: 8300000, guid: 1f080a1e65d584c4ca3e3c75fbb406b3, type: 3}
+  thudVolume: 1
+  thudPitch: 0.5

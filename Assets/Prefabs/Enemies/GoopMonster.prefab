@@ -20,6 +20,7 @@ GameObject:
   - component: {fileID: 7310462215559871234}
   - component: {fileID: 1243687952366733097}
   - component: {fileID: 6082914473920175531}
+  - component: {fileID: 1243687952366735001}
   m_Layer: 0
   m_Name: GoopMonster
   m_TagString: Untagged
@@ -515,7 +516,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 62ccd2e496274a6da27b369b5697e657, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bossName: Long Neck Monster
+  bossName: Anna Longenecker
   textColor: {r: 1, g: 1, b: 1, a: 1}
   bannerColor: {r: 0.62, g: 0.02, b: 0.02, a: 0.92}
   borderColor: {r: 0.12, g: 0, b: 0, a: 1}
@@ -526,3 +527,28 @@ MonoBehaviour:
   missingHealthColor: {r: 0.08, g: 0, b: 0, a: 1}
   followHead: 1
   heightAboveHead: 0.6
+--- !u!114 &1243687952366735001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1243687952366731740}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ed17e91f3e940b5a5948bb1e2976375, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  model: {fileID: 0}
+  freezeAnimation: 1
+  delay: 0.15
+  fallAngle: 85
+  fallDuration: 0.7
+  bounceAngle: 7
+  bounceDuration: 0.35
+  fallAwayFromShot: 1
+  thudSounds:
+  - {fileID: 8300000, guid: caffa4f0ec88d4a7e853fc7098ca990c, type: 3}
+  - {fileID: 8300000, guid: 3d8f480d252db9449b2f978284506f8e, type: 3}
+  thudVolume: 1
+  thudPitch: 0.6
